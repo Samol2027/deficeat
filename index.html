@@ -134,6 +134,9 @@ input:checked+.slider:before{transform:translateX(18px);}
 .ingredient-row .ing-row2{display:flex;gap:6px;align-items:center;}
 .ingredient-row .mini{width:90px;flex:none;}
 .ingredient-row .ing-addnew{flex:1;font-size:12.5px;cursor:pointer;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ingredient-row .ing-stats{margin-top:6px;}
+.ingredient-row .ing-stats:empty{margin-top:0;}
+.ingredient-row .ing-stats .mb{font-size:11px;}
 .ic-del{background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;flex:none;}
 .linklike{color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;}
 .nutriscore{display:inline-flex;font-weight:800;color:#fff;border-radius:6px;width:20px;height:20px;align-items:center;justify-content:center;font-size:11px;margin-left:6px;}
@@ -1954,7 +1957,8 @@ function addIngredientRow(ing){
       <input type="number" class="ing-amount mini" placeholder="g" value="${ing?ing.amount:''}">
       <span class="ing-addnew">${t('add_new_ingredient')}</span>
       <button class="ic-del">✕</button>
-    </div>`;
+    </div>
+    <div class="ing-stats macro-badges"></div>`;
   row.dataset.per100 = ing ? JSON.stringify(ing.per100) : '';
   const nameInput = row.querySelector('.ing-name');
   row.querySelector('.ing-addnew').addEventListener('click', ()=>{
@@ -2015,13 +2019,13 @@ function updateRecipeSum(){
     const per100 = row.dataset.per100 ? JSON.parse(row.dataset.per100) : null;
     const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
     massSum += amt;
-    if(per100){
+    const statsEl = row.querySelector('.ing-stats');
+    if(per100 && amt>0){
       const f = amt/100;
-      totalKcal += (per100.kcal||0)*f;
-      totalProt += (per100.prot||0)*f;
-      totalFat  += (per100.fat||0)*f;
-      totalCarb += (per100.carb||0)*f;
-    }
+      const kcal = (per100.kcal||0)*f, prot = (per100.prot||0)*f, fat = (per100.fat||0)*f, carb = (per100.carb||0)*f;
+      totalKcal += kcal; totalProt += prot; totalFat += fat; totalCarb += carb;
+      if(statsEl) statsEl.innerHTML = `<span class="mb" style="background:var(--cal)">${Math.round(kcal)} kcal</span><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(carb)} g</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(fat)} g</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(prot)} g</span>`;
+    } else if(statsEl) statsEl.innerHTML = '';
   });
   const massField = document.getElementById('rcp-totalmass');
   if(recipeMassAuto){ massField.value = massSum ? Math.round(massSum*10)/10 : ''; }
