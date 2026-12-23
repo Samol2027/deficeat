@@ -1482,6 +1482,27 @@ function toggleFavoriteFood(id){
   saveDB();
   renderOwnList();
 }
+// Matches an Open Food Facts search result to a product already saved under "Saját termékek",
+// by barcode when OFF gave one, else by exact name — used so the star in the Alle tab can tell
+// whether an OFF result is already one of your own (favorited) products.
+function findLocalMatchForOffProduct(p){
+  if(p.code){ const m = DB.customFoods.find(x=>x.barcode===p.code); if(m) return m; }
+  return DB.customFoods.find(x=>x.name.toLowerCase()===(p.product_name||'').toLowerCase());
+}
+// Starring an OFF result directly in the Alle tab: if you already saved this product, just toggle
+// its favorite flag; otherwise save it as a new "Saját termék" (marked favorite right away), so it
+// is remembered and shows up first everywhere afterwards — including the recipe ingredient search.
+function favoriteOffProduct(p, per100){
+  let f = findLocalMatchForOffProduct(p);
+  if(f){
+    f.favorite = !f.favorite;
+  } else {
+    f = {id:uid(), name:p.product_name, brand:cleanBrands(p.brands)||'', per100, tags:[], barcode:p.code||'', favorite:true};
+    DB.customFoods.push(f);
+  }
+  saveDB();
+  renderOwnList(); renderProfileCustomList();
+}
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
   const sortedProducts = [...DB.customFoods].sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
@@ -1566,9 +1587,15 @@ async function doFoodSearch(q){
     el.appendChild(label);
     localProducts.forEach(f=>{
       const row = document.createElement('div'); row.className='searchresult';
-      const star = f.favorite ? '<span style="color:#f2a33d;">★</span> ' : '';
-      row.innerHTML = `<div><div class="n">${star}📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
+      row.innerHTML = `<div><div class="n">📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
+        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>
+        <div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
+      row.querySelector('.fav-star').addEventListener('click',(ev)=>{
+        ev.stopPropagation();
+        toggleFavoriteFood(f.id);
+        doFoodSearch(q);
+      });
       el.appendChild(row);
     });
     localRecipes.forEach(r=>{
@@ -1606,10 +1633,19 @@ async function doFoodSearch(q){
     }
     products.slice(0,20).forEach(p=>{
       const per100 = offToNutrition(p.nutriments);
+      const existing = findLocalMatchForOffProduct(p);
+      const isFav = !!(existing && existing.favorite);
       const row = document.createElement('div'); row.className='searchresult';
       const ns = p.nutriscore_grade;
-      row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(cleanBrands(p.brands))}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
+      row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(cleanBrands(p.brands))}</div></div>
+        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${isFav?'#f2a33d':'#bbb'};" title="${isFav?t('fav_remove'):t('fav_add')}">${isFav?'★':'☆'}</span>
+        <div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:p.product_name, per100, unitHint:'g', source:'off', barcode:p.code}));
+      row.querySelector('.fav-star').addEventListener('click',(ev)=>{
+        ev.stopPropagation();
+        favoriteOffProduct(p, per100);
+        doFoodSearch(q);
+      });
       offBox.appendChild(row);
     });
   }catch(err){
