@@ -1482,12 +1482,19 @@ function toggleFavoriteFood(id){
   saveDB();
   renderOwnList();
 }
-// Matches an Open Food Facts search result to a product already saved under "Saját termékek",
-// by barcode when OFF gave one, else by exact name — used so the star in the Alle tab can tell
-// whether an OFF result is already one of your own (favorited) products.
+// Matches an Open Food Facts search result to a product already saved under "Saját termékek" —
+// used so the star in the Alle tab can tell whether an OFF result is already one of your own
+// (favorited) products. Matching on name alone is unsafe: OFF frequently returns several distinct
+// products (different brands/barcodes) that share the exact same display name (e.g. several plain
+// "Granny Smith" entries), which would make starring one of them wrongly show ALL of them as
+// starred. So: match by barcode when OFF gave one (barcodes are unique); otherwise require both the
+// name AND the brand to match, and only against a locally saved product that likewise has no
+// barcode of its own.
 function findLocalMatchForOffProduct(p){
-  if(p.code){ const m = DB.customFoods.find(x=>x.barcode===p.code); if(m) return m; }
-  return DB.customFoods.find(x=>x.name.toLowerCase()===(p.product_name||'').toLowerCase());
+  if(p.code) return DB.customFoods.find(x=>x.barcode && x.barcode===p.code);
+  const name = (p.product_name||'').toLowerCase();
+  const brand = (cleanBrands(p.brands)||'').toLowerCase();
+  return DB.customFoods.find(x=>!x.barcode && x.name.toLowerCase()===name && (x.brand||'').toLowerCase()===brand);
 }
 // Starring an OFF result directly in the Alle tab: if you already saved this product, just toggle
 // its favorite flag; otherwise save it as a new "Saját termék" (marked favorite right away), so it
