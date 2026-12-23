@@ -1000,7 +1000,7 @@ function renderDashboard(){
     const entries = (DB.diary[viewDate]||[]).filter(e=>e.mealId===cat.id);
     const kcalSum = entries.reduce((s,e)=>s+e.nutrition.kcal,0);
     const card = document.createElement('div'); card.className='card meal-card';
-    let html = `<div class="meal-head"><span class="name">${mealName(cat)}</span><div style="display:flex;align-items:center;gap:8px;">${entries.length?`<span class="linklike copy-meal-btn" data-meal="${cat.id}" style="font-size:14px;">📋</span>`:''}<span class="kcal">${fmtKcal(kcalSum)}</span><button class="add-mini" data-meal="${cat.id}">+</button></div></div>`;
+    let html = `<div class="meal-head"><span class="name">${mealName(cat)}</span><div style="display:flex;align-items:center;gap:8px;">${entries.length?`<span class="linklike copy-meal-btn" data-meal="${cat.id}" style="font-size:11.5px;white-space:nowrap;" title="${t('copy_meal_from')}">📋 ${t('copy_btn')}</span>`:''}<span class="kcal">${fmtKcal(kcalSum)}</span><button class="add-mini" data-meal="${cat.id}">+</button></div></div>`;
     if(entries.length===0) html += `<div class="empty">${t('no_entries')}</div>`;
     else entries.forEach(e=>{
       const hungerIcon = e.hunger ? ({1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'}[e.hunger]||'') : '';
