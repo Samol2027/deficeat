@@ -71,6 +71,8 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .entry .amt{color:var(--muted);font-size:11.5px;}
 .entry .kc{font-weight:700;font-size:13px;white-space:nowrap;margin-left:8px;}
 .entry .del{color:var(--danger);font-size:16px;margin-left:8px;cursor:pointer;background:none;border:none;}
+.entry .macro-badges{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+.entry .mb{font-size:10px;font-weight:800;color:#fff;border-radius:4px;padding:1px 5px;white-space:nowrap;line-height:1.5;}
 .empty{color:var(--muted);font-size:12.5px;padding:8px 0;text-align:center;}
 .search-section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:10px 2px 4px;}
 nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:40;}
@@ -704,6 +706,7 @@ de:{
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
+  mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -768,6 +771,7 @@ en:{
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
+  mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -1004,7 +1008,7 @@ function renderDashboard(){
     if(entries.length===0) html += `<div class="empty">${t('no_entries')}</div>`;
     else entries.forEach(e=>{
       const hungerIcon = e.hunger ? ({1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'}[e.hunger]||'') : '';
-      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${e.amountG}${e.unitLabel||'g'} ${hungerIcon}</div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
+      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${e.amountG}${e.unitLabel||'g'} ${hungerIcon}</div><div class="macro-badges"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
     });
     card.innerHTML = html;
     mc.appendChild(card);
