@@ -515,6 +515,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <label data-i18n="total_mass">Gesamtgewicht fertiges Gericht (g)</label>
     <input type="number" id="rcp-totalmass">
     <div class="help" id="rcp-sum-hint"></div>
+    <div class="macro-badges" id="rcp-sum-macros"></div>
     <button class="btn" id="rcp-save" data-i18n="save_btn">Speichern</button>
     <button class="btn secondary" id="rcp-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
@@ -2009,12 +2010,18 @@ function addIngredientRow(ing){
   wrap.appendChild(row);
 }
 function updateRecipeSum(){
-  let totalKcal=0, massSum=0, rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
+  let totalKcal=0, totalProt=0, totalFat=0, totalCarb=0, massSum=0, rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
   rows.forEach(row=>{
     const per100 = row.dataset.per100 ? JSON.parse(row.dataset.per100) : null;
     const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
     massSum += amt;
-    if(per100) totalKcal += per100.kcal*(amt/100);
+    if(per100){
+      const f = amt/100;
+      totalKcal += (per100.kcal||0)*f;
+      totalProt += (per100.prot||0)*f;
+      totalFat  += (per100.fat||0)*f;
+      totalCarb += (per100.carb||0)*f;
+    }
   });
   const massField = document.getElementById('rcp-totalmass');
   if(recipeMassAuto){ massField.value = massSum ? Math.round(massSum*10)/10 : ''; }
@@ -2025,6 +2032,12 @@ function updateRecipeSum(){
     hint.textContent = `Σ ${Math.round(totalKcal)} kcal aus allen Zutaten (${Math.round(massSum*10)/10} g) → automatisch ${Math.round(per100kcal)} kcal/100g`;
   } else {
     hint.textContent = `Σ ${Math.round(totalKcal)} kcal aus allen Zutaten (Zutaten wiegen zusammen ${Math.round(massSum*10)/10} g) · manuelles Endgewicht ${finalMass} g → ${Math.round(per100kcal)} kcal/100g. Tipp: Gewicht nach dem Kochen (z. B. wegen verdampftem Wasser) kann abweichen — leere das Feld, um es wieder automatisch zu berechnen.`;
+  }
+  const macros = document.getElementById('rcp-sum-macros');
+  if(rows.length===0 || totalKcal===0){
+    macros.innerHTML = '';
+  } else {
+    macros.innerHTML = `<span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(totalCarb)} g</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(totalFat)} g</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(totalProt)} g</span>`;
   }
 }
 document.getElementById('rcp-save').addEventListener('click',()=>{
