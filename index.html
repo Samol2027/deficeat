@@ -328,7 +328,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card">
         <div class="section-title" data-i18n="settings">Einstellungen</div>
         <div class="settings-row"><span data-i18n="language">Sprache</span>
-          <select id="set-lang" style="width:auto;"><option value="de">Deutsch</option><option value="en">English</option></select>
+          <select id="set-lang" style="width:auto;"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option></select>
         </div>
         <div class="settings-row"><span data-i18n="units">Einheit</span>
           <select id="set-unit" style="width:auto;"><option value="kcal">kcal</option><option value="kj">kJ</option></select>
@@ -656,10 +656,10 @@ function defaultData(){
     profile: null, // UserProfile
     settings: { lang:'de', unit:'kcal', dark:false, calorieBank:false, reminder:false, onboarded:false },
     mealCategories: [
-      {id:'breakfast', name:{de:'Frühstück',en:'Breakfast'}},
-      {id:'lunch', name:{de:'Mittagessen',en:'Lunch'}},
-      {id:'dinner', name:{de:'Abendessen',en:'Dinner'}},
-      {id:'snack', name:{de:'Snack',en:'Snack'}}
+      {id:'breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
+      {id:'lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
+      {id:'dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
+      {id:'snack', name:{de:'Snack',en:'Snack',hu:'Snack'}}
     ],
     customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[]}
     recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived)}
@@ -730,6 +730,28 @@ const MOTIVATION_QUOTES = {
     'Motivation gets you started — habit keeps you going.',
     'You\'ve already accomplished more today than you realize.',
     'Don\'t give up. The beginning is always the hardest part.'
+  ],
+  hu:[
+    'Apró lépések, minden nap — ez az egész titok.',
+    'Nem kell tökéletesnek lenned. Csak ki kell tartanod.',
+    'A fejlődés nem mindig látszik a mérlegen — légy türelmes magaddal.',
+    'Egy jó nap egy jó döntéssel kezdődik. Ma meghoztad.',
+    'Nem minden nap lesz könnyű. De minden nap számít.',
+    'A jövőbeli éned hálás lesz a mai napért.',
+    'A fegyelem azt jelenti, hogy megteszed, amit meg kell tenned, akkor is, ha nincs kedved hozzá.',
+    'Ne hasonlítsd magad másokhoz — csak a tegnapi önmagadhoz.',
+    'Egy visszaesés nem visszalépés, amíg folytatod.',
+    'Az egészség nem büntetés, hanem befektetés önmagadba.',
+    'Erősebb vagy, mint a kifogásaid.',
+    'Nem a gyors sikerekről szól, hanem a tartós változásról.',
+    'Minden étkezés egy új lehetőség, hogy gondoskodj magadról.',
+    'Legyél következetes — az eredmények maguktól jönnek.',
+    'Ma abba a verzióba fektetsz, aki holnap szeretnél lenni.',
+    'A siker apró erőfeszítések összege, nap mint nap megismételve.',
+    'Légy büszke minden lépésre, bármilyen kicsi is.',
+    'A motiváció elindít — a megszokás életben tart.',
+    'Ma már többet értél el, mint gondolnád.',
+    'Ne add fel. A kezdet mindig a legnehezebb rész.'
   ]
 };
 function dailyQuote(dateStr){
@@ -875,6 +897,74 @@ en:{
   alcohol_title:'Log alcohol', alcohol_short:'Alcohol', beer:'Beer (0.5l)', wine:'Wine (0.2l)', spirit:'Spirit (4cl)', custom_drink:'Custom drink',
   hunger_label:'Hunger level before eating (optional)', hunger_1:'Very hungry', hunger_2:'Hungry', hunger_3:'Neutral', hunger_4:'Full', hunger_5:'Very full',
   today_total_short:'Today total'
+},
+hu:{
+  onb_subtitle:'A személyes kalória- és étrendnaplód',
+  gender:'Nem', female:'Nő', male:'Férfi', age:'Életkor (év)', height:'Magasság (cm)',
+  weight_current:'Jelenlegi testsúly (kg)', weight_goal:'Célsúly (kg)', activity:'Aktivitási szint',
+  act_1:'Ülő életmód (kevés mozgás)', act_2:'Enyhén aktív (heti 1-3x sport)', act_3:'Mérsékelten aktív (heti 3-5x sport)',
+  act_4:'Nagyon aktív (heti 6-7x sport)', act_5:'Rendkívül aktív (fizikai munka/élsportoló)',
+  goal:'Cél', goal_lose:'Fogyás', goal_maintain:'Testsúly tartása', goal_gain:'Hízás',
+  weekly_rate:'Kívánt heti változás (kg)',
+  gdpr_hint:'Minden adat kizárólag helyben, a készülékeden tárolódik (regisztráció nem szükséges). A "Kezdjük!" gombra kattintva elfogadod az adatvédelmi tájékoztatót.',
+  start_btn:'Kezdjük!', privacy_link:'Adatvédelmi tájékoztató megtekintése',
+  kcal_left:'kcal maradt', weight_short:'Testsúly', water_short:'Víz', exercise_short:'Sport',
+  copy_day:'📋 Nap másolása', manage_meals:'Kategóriák kezelése',
+  stats_title:'Statisztikák','7days':'7 nap','30days':'30 nap','90days':'90 nap',
+  calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend',
+  exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések',
+  profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
+  daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
+  settings:'Beállítások', language:'Nyelv', units:'Mértékegység', dark_mode:'Sötét mód', calorie_bank:'Kalória-bank (heti)', reminder:'Napi emlékeztető',
+  data_privacy:'Adatok & adatvédelem (GDPR)',
+  gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
+  export_btn:'📤 Adatok exportálása (JSON)', import_btn:'📥 Adatok importálása', delete_all_btn:'🗑 Összes adat törlése',
+  manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
+  nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
+  add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
+  tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Saját', tab_barcode:'Vonalkód',
+  tab_photo:'📷 AI-fotó',
+  photo_intro:'Fotózd le az ételed. Az AI megbecsüli az ételt, az adagméretet és a tápértékeket — ez egy durva becslés (jellemzően ±20-40%), nem pontos mérés. Kérjük, utána szükség esetén igazítsd ki a mennyiséget/tápértékeket.',
+  photo_analyze_btn:'🔎 AI-becslés indítása', photo_analyzing:'Az AI elemzi a fotót...', photo_pick_first:'Kérjük, először válassz egy fotót.',
+  photo_unavailable:'Az AI-fotóbecslés nem elérhető ebben a nézetben.', photo_not_granted:'A hozzáférés az AI-hoz nincs engedélyezve.',
+  photo_rate_limited:'Elérted a limitet — kérjük, próbáld újra később.', photo_error:'A becslés sikertelen. Kérjük, próbáld újra vagy add meg kézzel.',
+  photo_use_estimate:'Becslés átvétele', photo_disclaimer_short:'AI-becslés',
+  new_product:'+ Saját termék', new_recipe:'+ Recept', search_btn:'Keresés', scan_camera:'📷 Beolvasás kamerával',
+  amount:'Mennyiség', add_favorite:'☆ Kedvenc', add_btn:'Hozzáadás', cancel_btn:'Mégse',
+  new_product_title:'Saját termék', product_name:'Termék neve', brand_optional:'Márka (opcionális)',
+  per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
+  new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
+  total_mass:'Kész étel össztömege (g)', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
+  custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
+  auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát',
+  log_weight:'Testsúly rögzítése', log_water:'Víz rögzítése', custom_amount:'Egyéni mennyiség (ml)', close_btn:'Bezárás',
+  manage_meals2:'Kategóriák kezelése', copy_day_title:'Nap másolása', copy_from:'Ettől a dátumtól', copy_to:'Erre a dátumra',
+  copy_hint:'A célnapon meglévő bejegyzések megmaradnak; a másolt bejegyzések hozzáadódnak.', copy_btn:'Másolás',
+  copy_meal_title:'Étkezés másolása', target_category:'Célkategória', copy_meal_from:'Másolás',
+  privacy_title:'Adatvédelmi tájékoztató',
+  privacy_text:'A DEFICEAT minden felhasználói, étrendi és egészségügyi adatot (testsúly, kalória, étkezések) kizárólag a böngésződ helyi tárhelyén (localStorage) tárol. Nem történik adattovábbítás saját szerverek felé, és fiók sem szükséges. Az élelmiszerkeresés során a keresési kérések az Open Food Facts API-hoz (nonprofit uniós projekt) kerülnek elküldésre a termékadatok lekéréséhez. Bármikor jogod van a betekintéshez, helyesbítéshez, törléshez ("Összes adat törlése" funkció) és adathordozhatósághoz ("Adatok exportálása" funkció, JSON formátum a GDPR 20. cikke szerint). Mivel nincs fiók, az adatmentés a te felelősséged – használd rendszeresen az exportálás funkciót.',
+  good_morning:'Jó reggelt!', good_day:'Szia!', good_evening:'Jó estét!',
+  today:'Ma', yesterday:'Tegnap', kcal_remaining:'kcal maradt', kcal_over:'kcal a cél felett',
+  no_entries:'Még nincs bejegyzés', delete_confirm:'Biztosan törlöd?', delete_all_confirm:'Biztosan véglegesen törlöd AZ ÖSSZES adatot? Előtte exportálj egy biztonsági mentést!',
+  saved:'Mentve', deleted:'Törölve', added:'Hozzáadva', exported:'Export letöltve', imported:'Sikeres importálás',
+  streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
+  eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
+  nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
+  mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
+  day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
+  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra',
+  search_placeholder:'pl. teljes kiőrlésű kenyér, joghurt, alma...', searching:'Keresés folyamatban...', no_results:'Nincs találat.',
+  offline_note:'Offline: az Open Food Facts keresés nem elérhető.', search_failed_note:'A keresés sikertelen (a szerver nem érhető el). Kérjük, próbáld újra később.', camera_not_supported:'A kamerás vonalkódolvasást ez a böngésző nem támogatja. Kérjük, add meg a vonalkódot kézzel.',
+  low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
+  plateau_title:'Lehetséges plató észlelve', plateau_lose:'A testsúlyod az elmúlt hetekben alig változott a kalóriadeficit ellenére. Ez normális (pl. vízvisszatartás, lassabb anyagcsere fogyás után). Fontold meg a céljaid frissítését a Profil → „Célok újraszámítása" menüben.',
+  plateau_gain:'A testsúlyod az elmúlt hetekben alig változott a kalóriatöbblet ellenére. Fontold meg a céljaid frissítését a Profil → „Célok újraszámítása" menüben.',
+  plateau_none:'Nem észlelhető plató — csak így tovább!', plateau_need_data:'Még nincs elég adat (14 napon belül legalább 10 testsúlybejegyzés szükséges).',
+  weekly_avg:'7 napos átlag', measurements_title:'Testméretek & haladási fotók', waist:'Derék (cm)', hips:'Csípő (cm)', chest:'Mellkas (cm)', arm:'Kar (cm)', thigh:'Comb (cm)',
+  add_measurement:'Méretek rögzítése', measurement_saved:'Méretek mentve', no_measurements:'Még nincsenek rögzített méretek.', since_first:'az első mérés óta',
+  progress_photos:'Haladási fotók', add_photo:'+ Fotó hozzáadása', no_photos:'Még nincsenek fotók.', photos_privacy_note:'A fotók kizárólag a készülékeden, helyben tárolódnak.',
+  alcohol_title:'Alkohol rögzítése', alcohol_short:'Alkohol', beer:'Sör (0,5l)', wine:'Bor (0,2l)', spirit:'Tömény ital (4cl)', custom_drink:'Saját ital',
+  hunger_label:'Éhségérzet evés előtt (opcionális)', hunger_1:'Nagyon éhes', hunger_2:'Éhes', hunger_3:'Semleges', hunger_4:'Jóllakott', hunger_5:'Nagyon jóllakott/tele',
+  today_total_short:'Mai összesen'
 }
 };
 function t(key){ const l = DB.settings.lang||'de'; return (I18N[l]&&I18N[l][key]) || I18N.de[key] || key; }
@@ -886,6 +976,7 @@ function applyI18n(){
   });
 }
 function mealName(cat){ return cat.name[DB.settings.lang] || cat.name.de; }
+function localeTag(){ return DB.settings.lang==='de' ? 'de-DE' : (DB.settings.lang==='hu' ? 'hu-HU' : 'en-GB'); }
 
 /* ---------------- toast ---------------- */
 let toastTimer;
@@ -986,7 +1077,7 @@ function fmtDateLabel(d){
   const y=new Date(); y.setDate(y.getDate()-1);
   if(d===toLocalISODate(y)) return t('yesterday');
   const dt = new Date(d+'T00:00:00');
-  return dt.toLocaleDateString(DB.settings.lang==='de'?'de-DE':'en-GB',{day:'2-digit',month:'short',weekday:'short'});
+  return dt.toLocaleDateString(localeTag(),{day:'2-digit',month:'short',weekday:'short'});
 }
 document.getElementById('date-prev').addEventListener('click',()=>{ shiftDate(-1); });
 document.getElementById('date-next').addEventListener('click',()=>{ shiftDate(1); });
@@ -1299,7 +1390,7 @@ function renderMealsManage(){
 document.getElementById('meal-add-btn').addEventListener('click',()=>{
   const name = document.getElementById('meal-new-name').value.trim();
   if(!name) return;
-  DB.mealCategories.push({id:'cat_'+uid(), name:{de:name,en:name}});
+  DB.mealCategories.push({id:'cat_'+uid(), name:{de:name,en:name,hu:name}});
   document.getElementById('meal-new-name').value='';
   saveDB(); renderMealsManage();
 });
@@ -1573,7 +1664,7 @@ document.getElementById('photo-analyze').addEventListener('click', async ()=>{
     if(!__sampleCap){ resEl.innerHTML = `<div class="empty">${t('photo_unavailable')}</div>`; return; }
     const limits = (typeof __sampleCap.limits==='function') ? await __sampleCap.limits() : {images:true};
     if(limits && limits.images===false){ resEl.innerHTML = `<div class="empty">${t('photo_unavailable')}</div>`; return; }
-    const lang = DB.settings.lang==='en' ? 'English' : 'German (Deutsch)';
+    const lang = DB.settings.lang==='en' ? 'English' : (DB.settings.lang==='hu' ? 'Hungarian (magyar)' : 'German (Deutsch)');
     const prompt = `You are a nutrition estimation assistant inside a calorie-tracking app. Look at the attached photo of a meal/food item.
 Identify the dish and estimate its nutrition. Respond ONLY with strict JSON (no markdown, no prose) in exactly this shape:
 {"name": "short dish name in ${lang}", "estimated_portion_g": number, "per_100g": {"kcal": number, "prot": number, "fat": number, "carb": number, "fiber": number, "sugar": number, "salt": number}, "confidence": "low"|"medium"|"high", "note": "one short caveat sentence in ${lang} about what could make this estimate inaccurate (e.g. hidden oil, unclear portion size)"}
@@ -2002,7 +2093,7 @@ function renderStats(n){
   const dates = lastNDates(n);
   const cals = dates.map(d=>dayTotals(d).food.kcal);
   const goal = DB.profile.targets.kcal;
-  const labels = dates.map(d=>new Date(d+'T00:00:00').toLocaleDateString(DB.settings.lang==='de'?'de-DE':'en-GB',{day:'2-digit',month:'2-digit'}));
+  const labels = dates.map(d=>new Date(d+'T00:00:00').toLocaleDateString(localeTag(),{day:'2-digit',month:'2-digit'}));
 
   const ctx1 = document.getElementById('chart-cal').getContext('2d');
   if(chartCal) chartCal.destroy();
@@ -2066,7 +2157,7 @@ function renderStats(n){
       const daysNeeded = (goalW-lastY)/slope;
       if(daysNeeded>0 && daysNeeded<1000){
         const etaDate = new Date(x0 + (lastX+daysNeeded)*86400000);
-        etaTxt = `${t('eta_text')} ${etaDate.toLocaleDateString(DB.settings.lang==='de'?'de-DE':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}`;
+        etaTxt = `${t('eta_text')} ${etaDate.toLocaleDateString(localeTag(),{day:'2-digit',month:'short',year:'numeric'})}`;
       }
     }
   }
