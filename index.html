@@ -811,6 +811,7 @@ de:{
   photo_rate_limited:'Limit erreicht — bitte später erneut versuchen.', photo_error:'Schätzung fehlgeschlagen. Bitte erneut versuchen oder manuell eingeben.',
   photo_use_estimate:'Schätzung übernehmen', photo_disclaimer_short:'KI-Schätzung',
   new_product:'+ Eigenes Produkt', new_recipe:'+ Rezept', search_btn:'Suchen', scan_camera:'📷 Mit Kamera scannen', add_new_ingredient:'+ Neues Produkt',
+  fav_add:'Als Favorit markieren (erscheint zuerst)', fav_remove:'Favorit entfernen',
   amount:'Menge', add_favorite:'☆ Favorit', add_btn:'Hinzufügen', cancel_btn:'Abbrechen',
   new_product_title:'Eigenes Produkt', product_name:'Produktname', brand_optional:'Marke (optional)',
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
@@ -879,6 +880,7 @@ en:{
   photo_rate_limited:'Limit reached — please try again later.', photo_error:'Estimate failed. Please try again or enter manually.',
   photo_use_estimate:'Use this estimate', photo_disclaimer_short:'AI estimate',
   new_product:'+ Own product', new_recipe:'+ Recipe', search_btn:'Search', scan_camera:'📷 Scan with camera', add_new_ingredient:'+ New product',
+  fav_add:'Mark as favorite (shows first)', fav_remove:'Remove favorite',
   amount:'Amount', add_favorite:'☆ Favorite', add_btn:'Add', cancel_btn:'Cancel',
   new_product_title:'Custom product', product_name:'Product name', brand_optional:'Brand (optional)',
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
@@ -947,6 +949,7 @@ hu:{
   photo_rate_limited:'Elérted a limitet — kérjük, próbáld újra később.', photo_error:'A becslés sikertelen. Kérjük, próbáld újra vagy add meg kézzel.',
   photo_use_estimate:'Becslés átvétele', photo_disclaimer_short:'AI-becslés',
   new_product:'+ Saját termék', new_recipe:'+ Recept', search_btn:'Keresés', scan_camera:'📷 Beolvasás kamerával', add_new_ingredient:'+ Új termék',
+  fav_add:'Megjelölés kedvencként (elöl jelenik meg)', fav_remove:'Kedvenc eltávolítása',
   amount:'Mennyiség', add_favorite:'☆ Kedvenc', add_btn:'Hozzáadás', cancel_btn:'Mégse',
   new_product_title:'Saját termék', product_name:'Termék neve', brand_optional:'Márka (opcionális)',
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
@@ -1472,22 +1475,38 @@ function renderFavorites(){
     el.appendChild(row);
   });
 }
+function toggleFavoriteFood(id){
+  const f = DB.customFoods.find(x=>x.id===id);
+  if(!f) return;
+  f.favorite = !f.favorite;
+  saveDB();
+  renderOwnList();
+}
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
-  const all = [...DB.customFoods.map(f=>({type:'product',data:f})), ...DB.recipes.map(r=>({type:'recipe',data:r}))];
+  const sortedProducts = [...DB.customFoods].sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
+  const all = [...sortedProducts.map(f=>({type:'product',data:f})), ...DB.recipes.map(r=>({type:'recipe',data:r}))];
   if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
   all.forEach(item=>{
     const f = item.data;
     const row = document.createElement('div'); row.className='searchresult';
     const icon = item.type==='recipe' ? '🍲' : '📦';
     const thumb = (item.type==='recipe' && f.image) ? `<img class="sr-thumb" src="${f.image}">` : '';
+    const favStar = item.type==='product'
+      ? `<span class="fav-star" data-fav="${f.id}" style="margin-left:6px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>`
+      : '';
     row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
       <span class="k">${fmtKcal(f.per100.kcal)}/100g</span>
+      ${favStar}
       <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
     row.querySelector('div').addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:item.type, refId:f.id}));
     el.appendChild(row);
   });
+  el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',(ev)=>{
+    ev.stopPropagation();
+    toggleFavoriteFood(b.dataset.fav);
+  }));
   el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
     if(b.dataset.type==='product') openProductModal(b.dataset.edit); else openRecipeModal(b.dataset.edit);
@@ -1539,14 +1558,16 @@ async function doFoodSearch(q){
   const ql = q.toLowerCase();
 
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
-  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql));
+  // favorites (starred in the Eigene list) are sorted to the top of your own products
+  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
   const localRecipes = DB.recipes.filter(r=>r.name.toLowerCase().includes(ql));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
     localProducts.forEach(f=>{
       const row = document.createElement('div'); row.className='searchresult';
-      row.innerHTML = `<div><div class="n">📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
+      const star = f.favorite ? '<span style="color:#f2a33d;">★</span> ' : '';
+      row.innerHTML = `<div><div class="n">${star}📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
       el.appendChild(row);
     });
@@ -1976,10 +1997,14 @@ function addIngredientRow(ing){
     if(q.length<2){ results.innerHTML=''; return; }
     dbnc = setTimeout(async ()=>{
       results.innerHTML = `<div class="empty">${t('searching')}</div>`;
-      // search local custom foods + OFF
-      const localMatches = DB.customFoods.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).slice(0,5);
+      // search local custom foods + OFF — favorites (starred in the Eigene list) are sorted first
+      const localMatches = DB.customFoods.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()))
+        .sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0)).slice(0,5);
       let html='';
-      localMatches.forEach(f=>{ html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`; });
+      localMatches.forEach(f=>{
+        const star = f.favorite ? '<span style="color:#f2a33d;">★</span> ' : '';
+        html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${star}${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`;
+      });
       try{
         // Try to keep this list to raw/minimally processed ingredients, not composite dishes or ready
         // meals, using three signals together (OFF's data is too inconsistent to rely on just one):
