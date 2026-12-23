@@ -1290,15 +1290,18 @@ async function doFoodSearch(q){
   el.appendChild(offBox);
   const hasLocal = localProducts.length>0 || localRecipes.length>0;
   try{
-    const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&countries_tags_en=Germany&fields=product_name,brands,nutriments,code,nutriscore_grade,nova_group`;
+    // Open Food Facts retired the old /cgi/search.pl full-text endpoint; search now
+    // goes through its Elasticsearch-backed "Search-a-licious" service instead.
+    const fields = 'code,product_name,brands,nutriments,nutriscore_grade';
+    const url = `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=de,en&page_size=20&boost_phrase=true&fields=${fields}`;
     const res = await fetch(url);
     const data = await res.json();
-    let products = (data.products||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
+    let products = (data.hits||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
     if(products.length===0){
-      // fallback: drop the country filter, broaden
-      const url2 = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=product_name,brands,nutriments,code,nutriscore_grade`;
+      // fallback: drop the language restriction, broaden
+      const url2 = `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=20&boost_phrase=true&fields=${fields}`;
       const res2 = await fetch(url2); const data2 = await res2.json();
-      products = (data2.products||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
+      products = (data2.hits||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
     }
     offBox.innerHTML='';
     if(products.length===0){
@@ -1614,9 +1617,9 @@ function addIngredientRow(ing){
       let html='';
       localMatches.forEach(f=>{ html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`; });
       try{
-        const res = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,nutriments`);
+        const res = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=de,en&page_size=8&boost_phrase=true&fields=product_name,nutriments`);
         const data = await res.json();
-        (data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments['energy-kcal_100g']!=null).slice(0,8).forEach(p=>{
+        (data.hits||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments['energy-kcal_100g']!=null).slice(0,8).forEach(p=>{
           const per100 = offToNutrition(p.nutriments);
           html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(per100)}' data-name="${escapeHtml(p.product_name)}"><div class="n">${escapeHtml(p.product_name)}</div><div class="k">${Math.round(per100.kcal)}/100g</div></div>`;
         });
