@@ -73,6 +73,10 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .entry .del{color:var(--danger);font-size:16px;margin-left:8px;cursor:pointer;background:none;border:none;}
 .macro-badges{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
 .mb{display:inline-block;font-size:10px;font-weight:800;color:#fff;border-radius:4px;padding:1px 5px;white-space:nowrap;line-height:1.5;}
+.ds-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-top:1px solid var(--border);}
+.ds-row:first-of-type{border-top:none;}
+.ds-row .muted{color:var(--muted);font-size:12px;}
+.ds-quote{margin-top:10px;padding:10px 12px;background:var(--bg2,rgba(47,174,122,0.08));border-radius:10px;font-size:13px;font-style:italic;color:var(--text);line-height:1.5;}
 .empty{color:var(--muted);font-size:12.5px;padding:8px 0;text-align:center;}
 .search-section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:10px 2px 4px;}
 nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:40;}
@@ -218,6 +222,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <span class="linklike" id="btn-copy-day" data-i18n="copy_day">📋 Tag kopieren</span>
         <span class="linklike" id="btn-manage-meals" data-i18n="manage_meals">Kategorien verwalten</span>
       </div>
+      <div class="card" id="day-summary-card" style="margin-bottom:20px;"></div>
     </div>
   </div>
 
@@ -653,6 +658,59 @@ function loadDB(){
 }
 function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
 
+/* ---------------- daily motivational quotes ---------------- */
+const MOTIVATION_QUOTES = {
+  de:[
+    'Kleine Schritte, jeden Tag — das ist der ganze Trick.',
+    'Du musst nicht perfekt sein. Du musst nur dranbleiben.',
+    'Fortschritt ist nicht immer sichtbar auf der Waage — sei geduldig mit dir.',
+    'Ein guter Tag beginnt mit einer guten Entscheidung. Du hast sie heute getroffen.',
+    'Nicht jeder Tag wird leicht. Aber jeder Tag zählt.',
+    'Dein zukünftiges Ich wird dir für heute danken.',
+    'Disziplin ist, das zu tun, was getan werden muss, auch wenn du keine Lust hast.',
+    'Vergleiche dich nicht mit anderen — nur mit dir von gestern.',
+    'Ein Rückschlag ist kein Rückschritt, solange du weitermachst.',
+    'Gesundheit ist keine Bestrafung, sondern eine Investition in dich selbst.',
+    'Du bist stärker als deine Ausreden.',
+    'Es geht nicht um schnelle Erfolge, sondern um dauerhafte Veränderung.',
+    'Jede Mahlzeit ist eine neue Chance, gut für dich zu sorgen.',
+    'Bleib konsequent — die Ergebnisse kommen von allein.',
+    'Du investierst heute in die Version von dir, die du morgen sein willst.',
+    'Erfolg ist die Summe kleiner Anstrengungen, Tag für Tag wiederholt.',
+    'Sei stolz auf jeden Schritt, egal wie klein er ist.',
+    'Motivation bringt dich in Gang — Gewohnheit hält dich am Laufen.',
+    'Du hast heute schon mehr geschafft, als du denkst.',
+    'Gib nicht auf. Der Anfang ist immer der schwerste Teil.'
+  ],
+  en:[
+    'Small steps, every day — that is the whole trick.',
+    'You don\'t have to be perfect. You just have to keep going.',
+    'Progress isn\'t always visible on the scale — be patient with yourself.',
+    'A good day starts with a good decision. You made it today.',
+    'Not every day will be easy. But every day counts.',
+    'Your future self will thank you for today.',
+    'Discipline is doing what needs to be done, even when you don\'t feel like it.',
+    'Don\'t compare yourself to others — only to who you were yesterday.',
+    'A setback isn\'t a step back, as long as you keep moving forward.',
+    'Health isn\'t a punishment — it\'s an investment in yourself.',
+    'You are stronger than your excuses.',
+    'It\'s not about quick wins, it\'s about lasting change.',
+    'Every meal is a new chance to take care of yourself.',
+    'Stay consistent — the results will follow on their own.',
+    'Today you\'re investing in the version of you that you want to be tomorrow.',
+    'Success is the sum of small efforts, repeated day after day.',
+    'Be proud of every step, no matter how small.',
+    'Motivation gets you started — habit keeps you going.',
+    'You\'ve already accomplished more today than you realize.',
+    'Don\'t give up. The beginning is always the hardest part.'
+  ]
+};
+function dailyQuote(dateStr){
+  let h=0; for(let i=0;i<dateStr.length;i++){ h = (h*31 + dateStr.charCodeAt(i))|0; }
+  const arr = MOTIVATION_QUOTES[DB.settings.lang] || MOTIVATION_QUOTES.de;
+  return arr[Math.abs(h)%arr.length];
+}
+
 /* ---------------- i18n ---------------- */
 const I18N = {
 de:{
@@ -707,6 +765,8 @@ de:{
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
+  day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
+  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -772,6 +832,8 @@ en:{
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
+  day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
+  ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -992,6 +1054,8 @@ function renderDashboard(){
   if(g.kcal < safeMinKcal()){ swCard.style.display='block'; swCard.innerHTML = `<div class="warn-text">${t('low_cal_warning')}</div>`; }
   else swCard.style.display='none';
 
+  renderDaySummaryCard(burned);
+
   // streak
   const streak = computeStreak();
   const sc = document.getElementById('streak-card');
@@ -1031,6 +1095,46 @@ function fmtKcal(k){
   return Math.round(k)+' kcal';
 }
 function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------------- day summary card (bottom of Activity screen) ---------------- */
+function goalColor(diff){
+  const goal = DB.profile.goal;
+  if(Math.abs(diff)<0.05) return 'var(--muted)';
+  if(goal==='lose') return diff<0 ? 'var(--cal)' : 'var(--danger)';
+  if(goal==='gain') return diff>0 ? 'var(--cal)' : 'var(--danger)';
+  return 'var(--muted)';
+}
+function renderDaySummaryCard(burned){
+  const el = document.getElementById('day-summary-card');
+  if(!el) return;
+  const upToToday = DB.weight.filter(w=>w.date<=viewDate).sort((a,b)=>a.date.localeCompare(b.date));
+
+  let vsLastHtml;
+  if(upToToday.length>=2){
+    const current = upToToday[upToToday.length-1];
+    const prev = upToToday[upToToday.length-2];
+    const diff = current.kg - prev.kg;
+    const sign = diff>0?'+':'';
+    vsLastHtml = `<div class="ds-row"><span>${t('ds_vs_last')}</span><b style="color:${goalColor(diff)}">${sign}${diff.toFixed(1)} kg</b></div>`;
+  } else {
+    vsLastHtml = `<div class="ds-row"><span>${t('ds_vs_last')}</span><span class="muted">${t('ds_no_weight')}</span></div>`;
+  }
+
+  let overallHtml = '';
+  if(upToToday.length>=2){
+    const first = upToToday[0];
+    const latest = upToToday[upToToday.length-1];
+    const diff = latest.kg - first.kg;
+    const sign = diff>0?'+':'';
+    overallHtml = `<div class="ds-row"><span>${t('ds_overall')}</span><b style="color:${goalColor(diff)}">${sign}${diff.toFixed(1)} kg</b></div>`;
+  }
+
+  const quote = dailyQuote(viewDate);
+  el.innerHTML = `<div class="section-title" style="margin-top:0;">${t('day_summary_title')}</div>`
+    + `<div class="ds-row"><span>${t('ds_burned')}</span><b>${fmtKcal(burned)}</b></div>`
+    + vsLastHtml + overallHtml
+    + `<div class="ds-quote">💬 ${escapeHtml(quote)}</div>`;
+}
 
 /* ---------------- fab / quick add ---------------- */
 document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id); });
