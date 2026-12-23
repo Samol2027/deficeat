@@ -105,6 +105,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);}
 .searchresult .n{font-weight:600;font-size:13.5px;}
 .searchresult .b{font-size:11px;color:var(--muted);}
 .searchresult .k{font-size:12.5px;font-weight:700;color:var(--accent);white-space:nowrap;margin-left:8px;}
+.sr-thumb{width:32px;height:32px;border-radius:8px;object-fit:cover;margin-right:8px;flex-shrink:0;}
+.recipe-card{display:flex;gap:12px;align-items:center;background:var(--card,var(--bg));border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:10px;cursor:pointer;}
+.recipe-card .rc-thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--border);}
+.recipe-card .rc-ph{width:56px;height:56px;border-radius:10px;flex-shrink:0;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.recipe-card .rc-body{flex:1;min-width:0;}
+.recipe-card .rc-name{font-weight:700;font-size:14px;}
+.recipe-card .rc-kcal{font-size:12px;color:var(--muted);margin-top:2px;}
+.recipe-card .rc-actions{display:flex;gap:10px;flex-shrink:0;}
+.rcp-img-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.rcp-img-row img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:11px;margin:2px 4px 2px 0;}
@@ -350,10 +360,19 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     </div>
   </div>
 
+  <!-- ============ RECIPES ============ -->
+  <div class="screen" id="screen-recipes">
+    <header class="topbar"><h1 data-i18n="recipes_title">Rezepte</h1><div class="icon-btn" id="btn-add-recipe">+</div></header>
+    <div style="padding:0 16px;">
+      <div id="recipe-list"></div>
+    </div>
+  </div>
+
   <nav class="bottom">
     <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="stats"><span class="ic">📊</span><span data-i18n="nav_stats">Statistik</span></button>
     <button data-screen="exercise"><span class="ic">🏃</span><span data-i18n="nav_exercise">Sport</span></button>
+    <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
@@ -386,7 +405,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div id="pane-own" style="display:none;">
       <div class="row" style="margin-bottom:8px;">
         <span class="linklike" id="own-new-product" data-i18n="new_product">+ Eigenes Produkt</span>
-        <span class="linklike" id="own-new-recipe" data-i18n="new_recipe">+ Rezept</span>
+        <span class="linklike" id="own-goto-recipes" data-i18n="manage_recipes_link">🍲 Rezepte verwalten</span>
       </div>
       <div id="own-list"></div>
     </div>
@@ -477,6 +496,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   <div class="modal">
     <div class="modal-handle"></div>
     <h2 id="recipe-modal-title" data-i18n="new_recipe_title">Rezept</h2>
+    <label data-i18n="recipe_photo">Foto (optional)</label>
+    <div class="rcp-img-row">
+      <img id="rcp-img-preview" style="display:none;">
+      <div style="flex:1;">
+        <input type="file" id="rcp-img-input" accept="image/*">
+        <span class="linklike" id="rcp-img-remove" style="display:none;font-size:12px;" data-i18n="remove_photo">Foto entfernen</span>
+      </div>
+    </div>
     <label data-i18n="recipe_name">Rezeptname</label><input type="text" id="rcp-name">
     <div class="section-title" data-i18n="ingredients">Zutaten</div>
     <div id="rcp-ingredients"></div>
@@ -764,6 +791,7 @@ de:{
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
+  nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
   ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg',
@@ -831,6 +859,7 @@ en:{
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
+  nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
   ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg',
@@ -875,6 +904,7 @@ function showScreen(name){
   if(name==='stats') renderStats(currentStatRange);
   if(name==='exercise') renderExercise();
   if(name==='profile') renderProfile();
+  if(name==='recipes') renderRecipesScreen();
 }
 document.querySelectorAll('nav.bottom button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
 
@@ -1342,7 +1372,8 @@ function renderOwnList(){
     const f = item.data;
     const row = document.createElement('div'); row.className='searchresult';
     const icon = item.type==='recipe' ? '🍲' : '📦';
-    row.innerHTML = `<div style="flex:1;"><div class="n">${icon} ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
+    const thumb = (item.type==='recipe' && f.image) ? `<img class="sr-thumb" src="${f.image}">` : '';
+    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
       <span class="k">${fmtKcal(f.per100.kcal)}/100g</span>
       <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
@@ -1362,8 +1393,29 @@ function renderOwnList(){
   }));
 }
 document.getElementById('own-new-product').addEventListener('click',()=>openProductModal());
-document.getElementById('own-new-recipe').addEventListener('click',()=>openRecipeModal());
+document.getElementById('own-goto-recipes').addEventListener('click',()=>{ closeModal('modal-search'); showScreen('recipes'); });
 document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
+document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
+function renderRecipesScreen(){
+  const el = document.getElementById('recipe-list');
+  if(DB.recipes.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes')}</div>`; return; }
+  el.innerHTML='';
+  DB.recipes.forEach(r=>{
+    const card = document.createElement('div'); card.className='recipe-card';
+    const thumb = r.image ? `<img class="rc-thumb" src="${r.image}">` : `<div class="rc-ph">🍲</div>`;
+    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g</div></div>
+      <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
+    card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
+    card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
+    card.querySelector('[data-del]').addEventListener('click',(ev)=>{
+      ev.stopPropagation();
+      if(!confirm(t('delete_confirm'))) return;
+      DB.recipes = DB.recipes.filter(x=>x.id!==r.id);
+      saveDB(); renderRecipesScreen(); renderOwnList(); renderProfileCustomList();
+    });
+    el.appendChild(card);
+  });
+}
 
 /* -------- live food search via Open Food Facts -------- */
 let searchDebounce;
@@ -1392,7 +1444,8 @@ async function doFoodSearch(q){
     });
     localRecipes.forEach(r=>{
       const row = document.createElement('div'); row.className='searchresult';
-      row.innerHTML = `<div><div class="n">🍲 ${escapeHtml(r.name)}</div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
+      const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
+      row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(r.name)}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:r.name, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id}));
       el.appendChild(row);
     });
@@ -1682,11 +1735,13 @@ document.getElementById('prd-save').addEventListener('click',()=>{
    RECIPES
    ========================================================================= */
 let editingRecipeId = null;
+let editingRecipeImage = null; // data URL of the recipe photo, or null
 let recipeMassAuto = true; // true: "Gesamtgewicht" field is kept in sync with the sum of ingredient amounts;
                            // false: the person set a different final mass on purpose (e.g. water evaporated while cooking)
 function openRecipeModal(id){
   editingRecipeId = id||null;
   document.getElementById('rcp-ingredients').innerHTML='';
+  document.getElementById('rcp-img-input').value='';
   if(id){
     const r = DB.recipes.find(x=>x.id===id);
     document.getElementById('rcp-name').value = r.name;
@@ -1694,16 +1749,59 @@ function openRecipeModal(id){
     const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0),0);
     recipeMassAuto = Math.abs((r.totalMass||0) - ingSum) < 0.5; // unchanged from the auto-sum -> keep auto-syncing
     r.ingredients.forEach(ing=>addIngredientRow(ing));
+    editingRecipeImage = r.image || null;
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-totalmass').value='';
     recipeMassAuto = true;
     addIngredientRow();
+    editingRecipeImage = null;
   }
+  showRecipeImagePreview(editingRecipeImage);
   updateRecipeSum();
   openModal('modal-recipe');
   closeModal('modal-search');
 }
+function showRecipeImagePreview(src){
+  const img = document.getElementById('rcp-img-preview'); const rm = document.getElementById('rcp-img-remove');
+  if(src){ img.src=src; img.style.display='block'; rm.style.display='inline'; } else { img.style.display='none'; rm.style.display='none'; }
+}
+function compressImageToDataURL(file, maxDim, quality){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onerror = ()=>reject(reader.error);
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = ()=>{
+        let w=img.width, h=img.height;
+        if(w>maxDim || h>maxDim){
+          if(w>h){ h=Math.round(h*maxDim/w); w=maxDim; } else { w=Math.round(w*maxDim/h); h=maxDim; }
+        }
+        const canvas = document.createElement('canvas'); canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+document.getElementById('rcp-img-input').addEventListener('change', async (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  try{
+    editingRecipeImage = await compressImageToDataURL(file, 480, 0.65);
+    showRecipeImagePreview(editingRecipeImage);
+  }catch(err){
+    console.error('recipe photo compress failed:', err);
+    toast(t('photo_error')||'Foto-Fehler');
+  }
+});
+document.getElementById('rcp-img-remove').addEventListener('click',()=>{
+  editingRecipeImage = null;
+  document.getElementById('rcp-img-input').value='';
+  showRecipeImagePreview(null);
+});
 document.getElementById('rcp-totalmass').addEventListener('input', ()=>{
   const rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
   const ingSum = [...rows].reduce((s,row)=>s+(parseFloat(row.querySelector('.ing-amount').value)||0),0);
@@ -1793,14 +1891,14 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   if(ingredients.length===0){ toast('Zutaten?'); return; }
   const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
   } else DB.recipes.push(recipe);
   saveDB();
   closeModal('modal-recipe');
-  renderOwnList(); renderProfileCustomList();
+  renderOwnList(); renderProfileCustomList(); renderRecipesScreen();
   toast(t('saved'));
 });
 
