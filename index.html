@@ -1596,6 +1596,23 @@ function cleanBrands(b){
   if(!b) return '';
   return String(b).split(',').map(s=>s.trim().replace(/^[a-z]{2,3}:/i,'')).filter(Boolean).join(', ');
 }
+// Used by the recipe-ingredient search (addIngredientRow) to leave out composite dishes/ready meals,
+// since the person is picking a raw/basic ingredient there, not a finished meal. See the comment at
+// its call site for why three different signals are combined.
+const DISH_CATEGORY_HINTS = ['meals','dishes','soups','ready-meals','ready-to-eat-meals','prepared-meals','one-dish-meals','meal-kits'];
+const DISH_NAME_KEYWORDS = [
+  'suppe','eintopf','auflauf','fertiggericht','fertiggerichte','mahlzeit','gericht','ragout','gulasch','curry','pfannengericht',
+  'főzelék','leves','pörkölt','gulyás','rakott','rántott hús','pizza','lasagne','lasagna',
+  'soup','stew','casserole','ready meal','meal kit'
+];
+function looksLikePreparedDish(p){
+  if(p.nova_group===3 || p.nova_group===4) return true;
+  const cats = (p.categories_tags||[]).join(' ').toLowerCase();
+  if(DISH_CATEGORY_HINTS.some(hint=>cats.includes(hint))) return true;
+  const name = (p.product_name||'').toLowerCase();
+  if(DISH_NAME_KEYWORDS.some(kw=>name.includes(kw))) return true;
+  return false;
+}
 function offToNutrition(n){
   return {
     kcal: n['energy-kcal_100g']!=null?n['energy-kcal_100g']:(n['energy_100g']?n['energy_100g']/4.184:0),
@@ -1959,16 +1976,20 @@ function addIngredientRow(ing){
       let html='';
       localMatches.forEach(f=>{ html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`; });
       try{
-        // nova_group (OFF's processing-level classification) lets us leave out composite dishes/ready
-        // meals (3 = processed foods, 4 = ultra-processed) so only raw/minimally processed ingredients
-        // and basic cooking ingredients (1-2, e.g. flour, oil, butter) remain — plus items OFF hasn't
-        // classified yet (nova_group missing), since excluding those too would hide many valid matches.
-        const fields = 'product_name,nutriments,nova_group';
-        const res = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=de,en&page_size=20&boost_phrase=true&fields=${fields}`);
+        // Try to keep this list to raw/minimally processed ingredients, not composite dishes or ready
+        // meals, using three signals together (OFF's data is too inconsistent to rely on just one):
+        // 1) nova_group (OFF's processing-level classification): 3-4 = processed/ultra-processed foods
+        // 2) categories_tags naming an actual dish/meal/soup category
+        // 3) common "this is a cooked dish" words in the product name itself (German/Hungarian/English),
+        //    since many dishes in OFF (e.g. "Bio Sárgarépa Főzelék") carry neither a NOVA score nor a
+        //    dish category. Items missing all three signals are kept — excluding everything unclassified
+        //    would hide too many genuine raw ingredients.
+        const fields = 'product_name,nutriments,nova_group,categories_tags';
+        const res = await fetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&langs=de,en,hu&page_size=20&boost_phrase=true&fields=${fields}`);
         const data = await res.json();
         (data.hits||[])
           .filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null)
-          .filter(p=>p.nova_group!==3 && p.nova_group!==4)
+          .filter(p=>!looksLikePreparedDish(p))
           .slice(0,8).forEach(p=>{
             const per100 = offToNutrition(p.nutriments);
             html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(per100)}' data-name="${escapeHtml(p.product_name)}"><div class="n">${escapeHtml(p.product_name)}</div><div class="k">${Math.round(per100.kcal)}/100g</div></div>`;
