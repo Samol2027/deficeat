@@ -1219,7 +1219,8 @@ function renderDashboard(){
     if(entries.length===0) html += `<div class="empty">${t('no_entries')}</div>`;
     else entries.forEach(e=>{
       const hungerIcon = e.hunger ? ({1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'}[e.hunger]||'') : '';
-      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${e.amountG}${e.unitLabel||'g'} ${hungerIcon}</div><div class="macro-badges"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
+      const amtShown = (e.displayAmount!=null && e.displayUnit) ? `${e.displayAmount}${e.unitLabel||e.displayUnit}` : `${e.amountG}${e.unitLabel||'g'}`;
+      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${amtShown} ${hungerIcon}</div><div class="macro-badges"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
     });
     card.innerHTML = html;
     mc.appendChild(card);
@@ -1806,7 +1807,7 @@ function openQtyModal(ctx){
   document.querySelectorAll('.hunger-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('qty-foodname').textContent = ctx.name;
   const unitSel = document.getElementById('qty-unit'); unitSel.innerHTML='';
-  ['g','ml',...Object.keys(HOUSEHOLD)].forEach(u=>{ const o=document.createElement('option'); o.value=u; o.textContent=u; unitSel.appendChild(o); });
+  ['g','ml','dl','l',...Object.keys(HOUSEHOLD)].forEach(u=>{ const o=document.createElement('option'); o.value=u; o.textContent=u; unitSel.appendChild(o); });
   unitSel.value = ctx.unitHint||'g';
   document.getElementById('qty-amount').value = ctx.lastAmount || 100;
   const sel = document.getElementById('qty-meal'); sel.innerHTML='';
@@ -1825,6 +1826,11 @@ function amountInGrams(){
   const amt = parseFloat(document.getElementById('qty-amount').value)||0;
   const unit = document.getElementById('qty-unit').value;
   if(unit==='g'||unit==='ml') return amt;
+  // Folyékony termékeknél a legtöbb boltban/receptben dl-ben vagy literben mérünk, nem grammban.
+  // 1 dl folyadék ≈ 100 ml, 1 l ≈ 1000 ml, és mivel a legtöbb folyadék sűrűsége kb. 1 g/ml,
+  // ugyanúgy számolunk velük, mint a g/ml-lel (ahogy eddig is tettük az ml-nél).
+  if(unit==='dl') return amt*100;
+  if(unit==='l') return amt*1000;
   const grams = HOUSEHOLD[unit];
   return grams ? amt*grams : amt*100; // 'Stück' fallback ~100g unless user adjusts
 }
@@ -1835,7 +1841,7 @@ function updateQtyPreview(){
   const n = {kcal:p.kcal*factor, prot:p.prot*factor, fat:p.fat*factor, carb:p.carb*factor, fiber:(p.fiber||0)*factor, sugar:(p.sugar||0)*factor, salt:(p.salt||0)*factor};
   document.getElementById('qty-nutri-preview').textContent = `${fmtKcal(n.kcal)} · E ${n.prot.toFixed(1)}g · F ${n.fat.toFixed(1)}g · KH ${n.carb.toFixed(1)}g`;
   const unit = document.getElementById('qty-unit').value;
-  document.getElementById('qty-household-hint').textContent = (unit!=='g'&&unit!=='ml') ? `≈ ${Math.round(g)} g` : '';
+  document.getElementById('qty-household-hint').textContent = (unit!=='g'&&unit!=='ml') ? `≈ ${Math.round(g)} ${(unit==='dl'||unit==='l')?'ml':'g'}` : '';
 }
 document.getElementById('qty-fav-toggle').addEventListener('click',()=>{
   if(isFav(qtyCtx.name)) DB.favorites = DB.favorites.filter(f=>f.name!==qtyCtx.name);
@@ -1857,7 +1863,11 @@ document.getElementById('qty-confirm').addEventListener('click',()=>{
   const date = document.getElementById('qty-date').value;
   const mealId = document.getElementById('qty-meal').value;
   const unit = document.getElementById('qty-unit').value;
-  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, unitLabel: (unit==='g'||unit==='ml')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null };
+  const rawAmount = parseFloat(document.getElementById('qty-amount').value)||0;
+  // A naplóban azt az értéket és mértékegységet mutatjuk, amit a felhasználó ténylegesen beírt
+  // (pl. "2 dl"), nem a belső, grammra átszámolt értéket — a tápanyagszámítás továbbra is a
+  // grammra átváltott mennyiséggel (amountG) történik.
+  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null };
   if(!DB.diary[date]) DB.diary[date]=[];
   DB.diary[date].push(entry);
   saveDB();
