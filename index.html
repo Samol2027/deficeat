@@ -684,6 +684,17 @@ function loadDB(){
   return defaultData();
 }
 function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+// Accounts created before Hungarian was added only have {de,en} names for the 4 default
+// meal categories (stored as-is in localStorage, not deep-merged with defaultData()).
+// Patch in the missing Hungarian names so switching to Magyar translates them too.
+const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora', snack:'Snack'};
+(function patchDefaultCategoryNames(){
+  let changed = false;
+  DB.mealCategories.forEach(c=>{
+    if(DEFAULT_CATEGORY_HU[c.id] && !c.name.hu){ c.name.hu = DEFAULT_CATEGORY_HU[c.id]; changed = true; }
+  });
+  if(changed) saveDB();
+})();
 
 /* ---------------- daily motivational quotes ---------------- */
 const MOTIVATION_QUOTES = {
