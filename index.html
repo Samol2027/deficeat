@@ -72,6 +72,7 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .entry .kc{font-weight:700;font-size:13px;white-space:nowrap;margin-left:8px;}
 .entry .del{color:var(--danger);font-size:16px;margin-left:8px;cursor:pointer;background:none;border:none;}
 .empty{color:var(--muted);font-size:12.5px;padding:8px 0;text-align:center;}
+.search-section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:10px 2px 4px;}
 nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:40;}
 nav.bottom button{flex:1;background:none;border:none;padding:10px 0 8px;color:var(--muted);font-size:10.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
 nav.bottom button .ic{font-size:19px;}
@@ -702,7 +703,7 @@ de:{
   no_entries:'Noch keine Einträge', delete_confirm:'Wirklich löschen?', delete_all_confirm:'Wirklich ALLE Daten unwiderruflich löschen? Exportiere vorher ein Backup!',
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
-  eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.',
+  eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -766,7 +767,7 @@ en:{
   no_entries:'No entries yet', delete_confirm:'Really delete?', delete_all_confirm:'Really delete ALL data permanently? Export a backup first!',
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
-  eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.',
+  eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -1260,7 +1261,34 @@ document.getElementById('search-input').addEventListener('input', e=>{
 });
 async function doFoodSearch(q){
   const el = document.getElementById('search-results');
-  el.innerHTML = `<div class="empty">${t('searching')}</div>`;
+  el.innerHTML = '';
+  const ql = q.toLowerCase();
+
+  // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
+  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql));
+  const localRecipes = DB.recipes.filter(r=>r.name.toLowerCase().includes(ql));
+  if(localProducts.length || localRecipes.length){
+    const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
+    el.appendChild(label);
+    localProducts.forEach(f=>{
+      const row = document.createElement('div'); row.className='searchresult';
+      row.innerHTML = `<div><div class="n">📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
+      row.addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
+      el.appendChild(row);
+    });
+    localRecipes.forEach(r=>{
+      const row = document.createElement('div'); row.className='searchresult';
+      row.innerHTML = `<div><div class="n">🍲 ${escapeHtml(r.name)}</div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
+      row.addEventListener('click',()=>openQtyModal({name:r.name, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id}));
+      el.appendChild(row);
+    });
+  }
+
+  // --- 2) Open Food Facts, appended below your own results ---
+  const offBox = document.createElement('div');
+  offBox.innerHTML = `<div class="empty">${t('searching')}</div>`;
+  el.appendChild(offBox);
+  const hasLocal = localProducts.length>0 || localRecipes.length>0;
   try{
     const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&countries_tags_en=Germany&fields=product_name,brands,nutriments,code,nutriscore_grade,nova_group`;
     const res = await fetch(url);
@@ -1272,19 +1300,22 @@ async function doFoodSearch(q){
       const res2 = await fetch(url2); const data2 = await res2.json();
       products = (data2.products||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
     }
-    if(products.length===0){ el.innerHTML = `<div class="empty">${t('no_results')}</div>`; return; }
-    el.innerHTML='';
+    offBox.innerHTML='';
+    if(products.length===0){
+      if(!hasLocal) offBox.innerHTML = `<div class="empty">${t('no_results')}</div>`;
+      return;
+    }
     products.slice(0,20).forEach(p=>{
       const per100 = offToNutrition(p.nutriments);
       const row = document.createElement('div'); row.className='searchresult';
       const ns = p.nutriscore_grade;
       row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(p.brands||'')}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:p.product_name, per100, unitHint:'g', source:'off', barcode:p.code}));
-      el.appendChild(row);
+      offBox.appendChild(row);
     });
   }catch(err){
     console.error('OFF search failed:', err);
-    el.innerHTML = `<div class="empty">${navigator.onLine===false ? t('offline_note') : t('search_failed_note')}</div>`;
+    offBox.innerHTML = hasLocal ? '' : `<div class="empty">${navigator.onLine===false ? t('offline_note') : t('search_failed_note')}</div>`;
   }
 }
 function offToNutrition(n){
