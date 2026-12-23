@@ -1312,7 +1312,7 @@ async function doFoodSearch(q){
       const per100 = offToNutrition(p.nutriments);
       const row = document.createElement('div'); row.className='searchresult';
       const ns = p.nutriscore_grade;
-      row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(p.brands||'')}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
+      row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(cleanBrands(p.brands))}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:p.product_name, per100, unitHint:'g', source:'off', barcode:p.code}));
       offBox.appendChild(row);
     });
@@ -1320,6 +1320,10 @@ async function doFoodSearch(q){
     console.error('OFF search failed:', err);
     offBox.innerHTML = hasLocal ? '' : `<div class="empty">${navigator.onLine===false ? t('offline_note') : t('search_failed_note')}</div>`;
   }
+}
+function cleanBrands(b){
+  if(!b) return '';
+  return String(b).split(',').map(s=>s.trim().replace(/^[a-z]{2,3}:/i,'')).filter(Boolean).join(', ');
 }
 function offToNutrition(n){
   return {
@@ -1349,7 +1353,7 @@ async function lookupBarcode(code){
     const per100 = offToNutrition(p.nutriments||{});
     el.innerHTML='';
     const row = document.createElement('div'); row.className='searchresult';
-    row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name||code)}</div><div class="b">${escapeHtml(p.brands||'')}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
+    row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name||code)}</div><div class="b">${escapeHtml(cleanBrands(p.brands))}</div></div><div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
     row.addEventListener('click',()=>openQtyModal({name:p.product_name||code, per100, unitHint:'g', source:'off', barcode:code}));
     el.appendChild(row);
   }catch(e){
