@@ -1565,7 +1565,7 @@ function renderRecipesScreen(){
   DB.recipes.forEach(r=>{
     const card = document.createElement('div'); card.className='recipe-card';
     const thumb = r.image ? `<img class="rc-thumb" src="${r.image}">` : `<div class="rc-ph">🍲</div>`;
-    const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)} kcal)` : '';
+    const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)})` : '';
     card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div></div>
       <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
