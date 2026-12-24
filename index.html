@@ -75,6 +75,21 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .plan-check.done{background:var(--accent);border-color:var(--accent);color:#fff;cursor:pointer;}
 .plan-del{cursor:pointer;color:var(--danger);flex-shrink:0;padding:0 2px;}
 .plan-daytotal{margin-top:6px;font-weight:700;font-size:12.5px;text-align:right;color:var(--muted);}
+.week-strip{display:flex;gap:4px;margin-bottom:14px;}
+.week-day{flex:1;text-align:center;padding:7px 2px 6px;border-radius:12px;background:var(--card);cursor:pointer;border:2px solid transparent;box-shadow:var(--shadow);}
+.week-day.today{border-color:var(--accent2);}
+.week-day.active{border-color:var(--accent);background:var(--accent);color:#fff;}
+.week-day .wd-label{font-size:10.5px;opacity:.75;}
+.week-day .wd-num{font-weight:700;font-size:15px;margin:2px 0 5px;}
+.week-color-bar{height:5px;border-radius:3px;overflow:hidden;display:flex;background:var(--border);}
+.week-color-bar span{flex:1;}
+.cat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
+.cat-chip{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1.5px solid var(--border);font-size:12px;cursor:pointer;background:var(--bg);}
+.cat-chip.selected{border-color:var(--text);font-weight:700;}
+.cat-manage-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px;}
+.cat-manage-row .cat-dot{width:14px;height:14px;}
+.cat-manage-row .name{flex:1;}
 .entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px;}
 .entry .ttl{font-weight:600;}
 .entry .amt{color:var(--muted);font-size:11.5px;}
@@ -406,7 +421,8 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <div id="planner-week-label" style="font-weight:700;"></div>
         <button class="btn small secondary" id="planner-next">›</button>
       </div>
-      <div id="planner-days"></div>
+      <div id="planner-week-strip" class="week-strip"></div>
+      <div id="planner-day-detail"></div>
     </div>
   </div>
 
@@ -593,8 +609,30 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <h2 data-i18n="add_task">Aufgabe hinzufügen</h2>
     <label data-i18n="task_text">Was?</label><input type="text" id="task-text" placeholder="z. B. Kochen, Putzen, Sport...">
     <label data-i18n="task_time_optional">Uhrzeit (optional)</label><input type="time" id="task-time">
+    <label data-i18n="task_category">Kategorie</label>
+    <div id="task-cat-picker" class="cat-picker"></div>
+    <div style="margin:-6px 0 10px;"><span id="task-cat-manage-link" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="manage_task_cats">🎨 Kategorien verwalten</span></div>
+    <div class="row" style="align-items:center;gap:8px;margin-bottom:12px;">
+      <input type="checkbox" id="task-repeat" style="width:auto;">
+      <label for="task-repeat" data-i18n="task_repeat_weekly" style="margin:0;">Jede Woche wiederholen</label>
+    </div>
     <button class="btn" id="task-save" data-i18n="add_btn">Hinzufügen</button>
     <button class="btn secondary" id="task-cancel" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+
+<!-- ============ TASK CATEGORY MANAGE MODAL ============ -->
+<div class="modal-bg" id="modal-task-cats">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="manage_task_cats">Kategorien verwalten</h2>
+    <div id="task-cats-list"></div>
+    <div class="row" style="gap:8px;margin:12px 0;align-items:center;">
+      <input type="color" id="new-task-cat-color" value="#4f8ff0" style="width:44px;height:38px;padding:2px;border-radius:8px;">
+      <input type="text" id="new-task-cat-name" placeholder="Neue Kategorie" style="flex:1;">
+      <button class="btn small" id="new-task-cat-add" style="width:auto;padding:0 14px;">+</button>
+    </div>
+    <button class="btn secondary" id="task-cats-done" data-i18n="done_btn">Fertig</button>
   </div>
 </div>
 
@@ -761,7 +799,14 @@ function defaultData(){
     progressPhotos: [],  // [{id, date, dataUrl}] (downscaled, stored locally only)
     mealPlan: {},        // date -> [ {id,mealId,name,amountG,nutrition,source,eaten} ] — a Heti tervező tervezett (még nem elfogyasztott) tételei
     exercisePlan: {},     // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
-    taskPlan: {},         // date -> [ {id,text,time,done} ] — a Heti tervező szabad szöveges teendői (pl. főzés, takarítás, sport), kalória nélkül
+    taskPlan: {},         // date -> [ {id,text,time,done,categoryId} ] — a Heti tervező szabad szöveges, nem ismétlődő teendői, kalória nélkül
+    taskCategories: [     // a teendők színes kategóriái (szabadon átnevezhető/törölhető/bővíthető)
+      {id:'cat_sport', name:'Sport', color:'#4f8ff0'},
+      {id:'cat_clean', name:'Takarítás', color:'#2fae7a'},
+      {id:'cat_cook', name:'Főzés', color:'#f2a33d'}
+    ],
+    recurringTasks: [],   // [ {id, weekday(0=hétfő..6=vasárnap), text, time, categoryId} ] — minden héten automatikusan megjelenő teendők
+    recurringTaskDone: {}, // "dátum|recurringTaskId" -> true, az adott heti előfordulás kipipálva-e
     kajasImported: false, // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
     kajasNamesLocalized: false // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
   };
@@ -997,6 +1042,7 @@ de:{
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
+  task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
@@ -1072,6 +1118,7 @@ en:{
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
+  task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
@@ -1147,6 +1194,7 @@ hu:{
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
+  task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
@@ -1703,13 +1751,28 @@ function mondayOf(d){
   return dt;
 }
 let plannerWeekStart = mondayOf(new Date());
+// Melyik napot mutatja a tervező részletes nézete (alul, a hét-sáv alatt). Alapból a mai nap.
+let plannerSelectedDate = toLocalISODate(new Date());
 const WEEKDAY_NAMES = {
   de:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],
   en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
   hu:['Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat','Vasárnap']
 };
-document.getElementById('planner-prev').addEventListener('click',()=>{ plannerWeekStart.setDate(plannerWeekStart.getDate()-7); renderPlannerScreen(); });
-document.getElementById('planner-next').addEventListener('click',()=>{ plannerWeekStart.setDate(plannerWeekStart.getDate()+7); renderPlannerScreen(); });
+const WEEKDAY_SHORT = {
+  de:['Mo','Di','Mi','Do','Fr','Sa','So'],
+  en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+  hu:['H','K','Sze','Cs','P','Szo','V']
+};
+document.getElementById('planner-prev').addEventListener('click',()=>{
+  plannerWeekStart.setDate(plannerWeekStart.getDate()-7);
+  plannerSelectedDate = toLocalISODate(new Date(new Date(plannerSelectedDate).getTime() - 7*86400000));
+  renderPlannerScreen();
+});
+document.getElementById('planner-next').addEventListener('click',()=>{
+  plannerWeekStart.setDate(plannerWeekStart.getDate()+7);
+  plannerSelectedDate = toLocalISODate(new Date(new Date(plannerSelectedDate).getTime() + 7*86400000));
+  renderPlannerScreen();
+});
 
 function openPlannerAddFood(date, mealId){
   plannerSavedViewDate = viewDate;
@@ -1770,18 +1833,61 @@ function toggleExercisePlanDone(date, id){
     toast(t('deleted'));
   }
 }
-function toggleTaskDone(date, id){
-  const it = (DB.taskPlan[date]||[]).find(x=>x.id===id);
-  if(!it) return;
-  it.done = !it.done;
+// Egy adott napon megjelenő teendők: a nem ismétlődő (taskPlan) + az adott napra eső
+// ismétlődő (recurringTasks) elemek egyesített, egységes alakú listája.
+function tasksForDate(dateStr){
+  const weekday = (new Date(dateStr).getDay()+6)%7; // 0=hétfő..6=vasárnap
+  const oneOff = (DB.taskPlan[dateStr]||[]).map(it=>({kind:'one', id:it.id, text:it.text, time:it.time, done:!!it.done, categoryId:it.categoryId||null}));
+  const recurring = DB.recurringTasks.filter(r=>r.weekday===weekday).map(r=>({kind:'rec', id:r.id, text:r.text, time:r.time, done:!!DB.recurringTaskDone[dateStr+'|'+r.id], categoryId:r.categoryId||null}));
+  return oneOff.concat(recurring).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+}
+function taskCategoryById(id){ return DB.taskCategories.find(c=>c.id===id) || null; }
+function toggleTaskDone(date, kind, id){
+  if(kind==='rec'){
+    const key = date+'|'+id;
+    DB.recurringTaskDone[key] = !DB.recurringTaskDone[key];
+  } else {
+    const it = (DB.taskPlan[date]||[]).find(x=>x.id===id);
+    if(!it) return;
+    it.done = !it.done;
+  }
+  saveDB();
+  renderPlannerScreen();
+}
+function deleteTask(date, kind, id){
+  if(kind==='rec'){
+    if(!confirm(t('delete_series_confirm'))) return;
+    DB.recurringTasks = DB.recurringTasks.filter(r=>r.id!==id);
+  } else {
+    DB.taskPlan[date] = (DB.taskPlan[date]||[]).filter(x=>x.id!==id);
+  }
   saveDB();
   renderPlannerScreen();
 }
 let taskPlanDate = null;
+let taskSelectedCatId = null;
+function renderTaskCatPicker(){
+  const wrap = document.getElementById('task-cat-picker'); wrap.innerHTML='';
+  const noneChip = document.createElement('div');
+  noneChip.className = 'cat-chip'+(taskSelectedCatId===null?' selected':'');
+  noneChip.innerHTML = `<span class="cat-dot" style="background:var(--border);"></span>${t('no_category')}`;
+  noneChip.addEventListener('click',()=>{ taskSelectedCatId=null; renderTaskCatPicker(); });
+  wrap.appendChild(noneChip);
+  DB.taskCategories.forEach(c=>{
+    const chip = document.createElement('div');
+    chip.className = 'cat-chip'+(taskSelectedCatId===c.id?' selected':'');
+    chip.innerHTML = `<span class="cat-dot" style="background:${c.color};"></span>${escapeHtml(c.name)}`;
+    chip.addEventListener('click',()=>{ taskSelectedCatId=c.id; renderTaskCatPicker(); });
+    wrap.appendChild(chip);
+  });
+}
 function openPlannerAddTask(date){
   taskPlanDate = date;
+  taskSelectedCatId = null;
   document.getElementById('task-text').value = '';
   document.getElementById('task-time').value = '';
+  document.getElementById('task-repeat').checked = false;
+  renderTaskCatPicker();
   openModal('modal-task');
 }
 document.getElementById('task-cancel').addEventListener('click', ()=>closeModal('modal-task'));
@@ -1789,67 +1895,135 @@ document.getElementById('task-save').addEventListener('click', ()=>{
   const text = document.getElementById('task-text').value.trim();
   if(!text){ toast(t('task_text_missing')); return; }
   const time = document.getElementById('task-time').value || null;
-  if(!DB.taskPlan[taskPlanDate]) DB.taskPlan[taskPlanDate]=[];
-  DB.taskPlan[taskPlanDate].push({id:uid(), text, time, done:false});
+  const repeat = document.getElementById('task-repeat').checked;
+  if(repeat){
+    const weekday = (new Date(taskPlanDate).getDay()+6)%7;
+    DB.recurringTasks.push({id:uid(), weekday, text, time, categoryId:taskSelectedCatId});
+  } else {
+    if(!DB.taskPlan[taskPlanDate]) DB.taskPlan[taskPlanDate]=[];
+    DB.taskPlan[taskPlanDate].push({id:uid(), text, time, done:false, categoryId:taskSelectedCatId});
+  }
   saveDB();
   closeModal('modal-task');
   renderPlannerScreen();
   toast(t('added'));
 });
+// Teendő-kategóriák kezelése (szín + név, hozzáadás/törlés)
+function renderTaskCatsList(){
+  const wrap = document.getElementById('task-cats-list'); wrap.innerHTML='';
+  DB.taskCategories.forEach(c=>{
+    const row = document.createElement('div'); row.className='cat-manage-row';
+    row.innerHTML = `<span class="cat-dot" style="background:${c.color};"></span><span class="name">${escapeHtml(c.name)}</span><span class="plan-del" data-del-cat="${c.id}">✕</span>`;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('[data-del-cat]').forEach(b=>b.addEventListener('click',()=>{
+    const id = b.dataset.delCat;
+    DB.taskCategories = DB.taskCategories.filter(c=>c.id!==id);
+    Object.keys(DB.taskPlan).forEach(d=>(DB.taskPlan[d]||[]).forEach(it=>{ if(it.categoryId===id) it.categoryId=null; }));
+    DB.recurringTasks.forEach(r=>{ if(r.categoryId===id) r.categoryId=null; });
+    saveDB();
+    renderTaskCatsList();
+  }));
+}
+document.getElementById('task-cat-manage-link').addEventListener('click', ()=>{
+  renderTaskCatsList();
+  openModal('modal-task-cats');
+});
+document.getElementById('task-cats-done').addEventListener('click', ()=>{
+  closeModal('modal-task-cats');
+  renderTaskCatPicker();
+  openModal('modal-task');
+});
+document.getElementById('new-task-cat-add').addEventListener('click', ()=>{
+  const name = document.getElementById('new-task-cat-name').value.trim();
+  if(!name) return;
+  const color = document.getElementById('new-task-cat-color').value;
+  DB.taskCategories.push({id:uid(), name, color});
+  saveDB();
+  document.getElementById('new-task-cat-name').value='';
+  renderTaskCatsList();
+});
+// A hét-sáv egy napjának színes csíkja: az adott napra eső teendők (kategorizáltak)
+// egyedi színeiből áll össze, egyenlő szeletekben (Excel-es színkódolás ihlette, letisztultabb formában).
+function dayColorBarHtml(dateStr){
+  const items = tasksForDate(dateStr);
+  if(items.length===0) return `<div class="week-color-bar"></div>`;
+  const colors = [];
+  items.forEach(it=>{
+    const cat = taskCategoryById(it.categoryId);
+    const c = cat ? cat.color : 'var(--muted)';
+    if(!colors.includes(c)) colors.push(c);
+  });
+  const segs = colors.slice(0,4).map(c=>`<span style="background:${c};"></span>`).join('');
+  return `<div class="week-color-bar">${segs}</div>`;
+}
 function renderPlannerScreen(){
   const lang = DB.settings.lang||'de';
   const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
   const days = [];
   for(let i=0;i<7;i++){ const d=new Date(plannerWeekStart); d.setDate(d.getDate()+i); days.push(d); }
   document.getElementById('planner-week-label').textContent = `${fmt(days[0])} – ${fmt(days[6])}`;
-  const el = document.getElementById('planner-days'); el.innerHTML='';
+  const todayStr = toLocalISODate(new Date());
+  // --- Hét-sáv: 7 nap, mindegyik egy-egy kis színes csíkkal, a kiválasztott nap kiemelve ---
+  const strip = document.getElementById('planner-week-strip'); strip.innerHTML='';
   days.forEach(d=>{
     const dateStr = toLocalISODate(d);
-    const card = document.createElement('div'); card.className='card';
-    let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(d.getDay()+6)%7]} · ${fmt(d)}</div>`;
-    let dayTotal = 0;
-    DB.mealCategories.forEach(cat=>{
-      const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id);
-      html += `<div class="plan-row"><div class="plan-row-head"><span>${mealName(cat)}</span><button class="add-mini" data-add-meal="${dateStr}|${cat.id}">+</button></div>`;
-      if(items.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
-      items.forEach(it=>{
-        dayTotal += it.nutrition.kcal;
-        html += `<div class="plan-item">
-          <span class="plan-item-name">${escapeHtml(it.name)}</span>
-          <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
-          <span class="plan-check${it.eaten?' done':''}" data-eat="${dateStr}|${it.id}">✓</span>
-          <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
-        </div>`;
-      });
-      html += `</div>`;
-    });
-    const exItems = DB.exercisePlan[dateStr]||[];
-    html += `<div class="plan-row"><div class="plan-row-head"><span>${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
-    if(exItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
-    exItems.forEach(it=>{
+    const cell = document.createElement('div');
+    cell.className = 'week-day'+(dateStr===plannerSelectedDate?' active':'')+(dateStr===todayStr?' today':'');
+    cell.innerHTML = `<div class="wd-label">${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]}</div><div class="wd-num">${d.getDate()}</div>${dayColorBarHtml(dateStr)}`;
+    cell.addEventListener('click',()=>{ plannerSelectedDate = dateStr; renderPlannerScreen(); });
+    strip.appendChild(cell);
+  });
+  // --- Egy nap részletes nézete ---
+  const dateStr = plannerSelectedDate;
+  const selDate = new Date(dateStr);
+  const el = document.getElementById('planner-day-detail'); el.innerHTML='';
+  const card = document.createElement('div'); card.className='card';
+  let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(selDate.getDay()+6)%7]} · ${fmt(selDate)}</div>`;
+  let dayTotal = 0;
+  DB.mealCategories.forEach(cat=>{
+    const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id);
+    html += `<div class="plan-row"><div class="plan-row-head"><span>${mealName(cat)}</span><button class="add-mini" data-add-meal="${dateStr}|${cat.id}">+</button></div>`;
+    if(items.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+    items.forEach(it=>{
+      dayTotal += it.nutrition.kcal;
       html += `<div class="plan-item">
         <span class="plan-item-name">${escapeHtml(it.name)}</span>
-        <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
-        <span class="plan-check${it.done?' done':''}" data-ex-done="${dateStr}|${it.id}">✓</span>
-        <span class="plan-del" data-del-ex="${dateStr}|${it.id}">✕</span>
+        <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
+        <span class="plan-check${it.eaten?' done':''}" data-eat="${dateStr}|${it.id}">✓</span>
+        <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
       </div>`;
     });
     html += `</div>`;
-    const taskItems = (DB.taskPlan[dateStr]||[]).slice().sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
-    html += `<div class="plan-row"><div class="plan-row-head"><span>${t('tasks_title')}</span><button class="add-mini" data-add-task="${dateStr}">+</button></div>`;
-    if(taskItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
-    taskItems.forEach(it=>{
-      html += `<div class="plan-item">
-        <span class="plan-item-name">${it.time?`<b>${escapeHtml(it.time)}</b> `:''}${escapeHtml(it.text)}</span>
-        <span class="plan-check${it.done?' done':''}" data-task-toggle="${dateStr}|${it.id}">✓</span>
-        <span class="plan-del" data-del-task="${dateStr}|${it.id}">✕</span>
-      </div>`;
-    });
-    html += `</div>`;
-    html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
-    card.innerHTML = html;
-    el.appendChild(card);
   });
+  const exItems = DB.exercisePlan[dateStr]||[];
+  html += `<div class="plan-row"><div class="plan-row-head"><span>${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
+  if(exItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+  exItems.forEach(it=>{
+    html += `<div class="plan-item">
+      <span class="plan-item-name">${escapeHtml(it.name)}</span>
+      <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
+      <span class="plan-check${it.done?' done':''}" data-ex-done="${dateStr}|${it.id}">✓</span>
+      <span class="plan-del" data-del-ex="${dateStr}|${it.id}">✕</span>
+    </div>`;
+  });
+  html += `</div>`;
+  const taskItems = tasksForDate(dateStr);
+  html += `<div class="plan-row"><div class="plan-row-head"><span>${t('tasks_title')}</span><button class="add-mini" data-add-task="${dateStr}">+</button></div>`;
+  if(taskItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+  taskItems.forEach(it=>{
+    const cat = taskCategoryById(it.categoryId);
+    const dot = cat ? `<span class="cat-dot" style="background:${cat.color};margin-right:5px;"></span>` : '';
+    html += `<div class="plan-item">
+      <span class="plan-item-name">${dot}${it.kind==='rec'?'🔁 ':''}${it.time?`<b>${escapeHtml(it.time)}</b> `:''}${escapeHtml(it.text)}</span>
+      <span class="plan-check${it.done?' done':''}" data-task-toggle="${dateStr}|${it.kind}|${it.id}">✓</span>
+      <span class="plan-del" data-del-task="${dateStr}|${it.kind}|${it.id}">✕</span>
+    </div>`;
+  });
+  html += `</div>`;
+  html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
+  card.innerHTML = html;
+  el.appendChild(card);
   el.querySelectorAll('[data-add-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, mealId] = b.dataset.addMeal.split('|');
     openPlannerAddFood(date, mealId);
@@ -1865,8 +2039,8 @@ function renderPlannerScreen(){
     toggleExercisePlanDone(date, id);
   }));
   el.querySelectorAll('[data-task-toggle]').forEach(b=>b.addEventListener('click',()=>{
-    const [date, id] = b.dataset.taskToggle.split('|');
-    toggleTaskDone(date, id);
+    const [date, kind, id] = b.dataset.taskToggle.split('|');
+    toggleTaskDone(date, kind, id);
   }));
   el.querySelectorAll('[data-del-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.delMeal.split('|');
@@ -1879,9 +2053,8 @@ function renderPlannerScreen(){
     saveDB(); renderPlannerScreen();
   }));
   el.querySelectorAll('[data-del-task]').forEach(b=>b.addEventListener('click',()=>{
-    const [date, id] = b.dataset.delTask.split('|');
-    DB.taskPlan[date] = (DB.taskPlan[date]||[]).filter(x=>x.id!==id);
-    saveDB(); renderPlannerScreen();
+    const [date, kind, id] = b.dataset.delTask.split('|');
+    deleteTask(date, kind, id);
   }));
 }
 
