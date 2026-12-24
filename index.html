@@ -361,6 +361,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <button class="btn danger" id="btn-delete-all" data-i18n="delete_all_btn">🗑 Alle Daten löschen</button>
       </div>
       <div class="card">
+        <div class="section-title" data-i18n="bulk_import_title">📥 Receptek &amp; termékek tömeges importálása</div>
+        <div class="help" data-i18n="bulk_import_help">Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.</div>
+        <button class="btn secondary" id="btn-bulk-import-trigger" data-i18n="bulk_import_btn">📥 Fájl kiválasztása</button>
+        <input type="file" id="btn-bulk-import" accept="application/json" style="display:none;">
+      </div>
+      <div class="card">
         <div class="section-title" data-i18n="manage_foods">Eigene Produkte &amp; Rezepte verwalten</div>
         <div id="prof-custom-list"></div>
         <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
@@ -373,6 +379,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   <div class="screen" id="screen-recipes">
     <header class="topbar"><h1 data-i18n="recipes_title">Rezepte</h1><div class="icon-btn" id="btn-add-recipe">+</div></header>
     <div style="padding:0 16px;">
+      <input type="text" id="recipe-search" placeholder="🔍" style="margin-bottom:8px;">
       <div id="recipe-cat-filter" style="margin-bottom:4px;"></div>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
@@ -704,7 +711,9 @@ function defaultData(){
       {id:'rcat_sauce', name:{de:'Soße / Dressing',en:'Sauce / Dressing',hu:'Öntet'}},
       {id:'rcat_bakery', name:{de:'Backwaren',en:'Baked goods',hu:'Pékáru'}}
     ],
-    recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived),categories:[recipeCategoryId]}
+    recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived),categories:[recipeCategoryId],tags:[string]}
+                       // tags: szabad szöveges címkék (pl. "Sós","Édes","Sütni kell","Gyorsan elkészíthető") —
+                       // jelenleg csak az Excel-importból érkeznek, a recept szerkesztőben még nem állíthatók.
     diary: {},         // date -> [ {id, mealId, name, amountG, unitLabel, nutrition:{kcal,prot,fat,carb,fiber,sugar,salt}, source, favorite} ]
     exercise: {},       // date -> [ {id,name,met,durationMin,kcal} ]
     weight: [],         // [{date, kg}]
@@ -837,6 +846,7 @@ de:{
   gdpr_full:'Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.',
   export_btn:'📤 Daten exportieren (JSON)', import_btn:'📥 Daten importieren', delete_all_btn:'🗑 Alle Daten löschen',
   manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept',
+  bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum',
   tab_all:'Alle', tab_frequent:'Häufig', tab_favorites:'Favoriten', tab_own:'Eigene', tab_barcode:'Barcode',
@@ -908,6 +918,7 @@ en:{
   gdpr_full:'Your data (profile, diary, weight, recipes) is stored locally in this browser only. No data is sent to any server except for food search (Open Food Facts, EU project). You can export or fully delete all data at any time.',
   export_btn:'📤 Export data (JSON)', import_btn:'📥 Import data', delete_all_btn:'🗑 Delete all data',
   manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe',
+  bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
   add_food:'Add food', meal_category:'Category', date:'Date',
   tab_all:'All', tab_frequent:'Frequent', tab_favorites:'Favorites', tab_own:'Own', tab_barcode:'Barcode',
@@ -979,6 +990,7 @@ hu:{
   gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
   export_btn:'📤 Adatok exportálása (JSON)', import_btn:'📥 Adatok importálása', delete_all_btn:'🗑 Összes adat törlése',
   manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
+  bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
   tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Saját', tab_barcode:'Vonalkód',
@@ -1640,6 +1652,7 @@ document.getElementById('own-new-product').addEventListener('click',()=>openProd
 document.getElementById('own-goto-recipes').addEventListener('click',()=>{ closeModal('modal-search'); showScreen('recipes'); });
 document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
 document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
+document.getElementById('recipe-search').addEventListener('input', e=>{ recipeSearchQuery = e.target.value.trim(); renderRecipesScreen(); });
 // null = "Mind" (minden recept); egyébként egy DB.recipeCategories elem id-je.
 let recipeCategoryFilter = null;
 function renderRecipeCatFilter(){
@@ -1657,10 +1670,15 @@ function renderRecipeCatFilter(){
     el.appendChild(chip);
   });
 }
+let recipeSearchQuery = '';
 function renderRecipesScreen(){
   renderRecipeCatFilter();
   const el = document.getElementById('recipe-list');
-  const list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
+  let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
+  if(recipeSearchQuery){
+    const q = recipeSearchQuery.toLowerCase();
+    list = list.filter(r=> r.name.toLowerCase().includes(q) || (r.tags||[]).some(tag=>tag.toLowerCase().includes(q)) );
+  }
   if(DB.recipes.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes')}</div>`; return; }
   if(list.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes_in_cat')}</div>`; return; }
   el.innerHTML='';
@@ -1670,7 +1688,8 @@ function renderRecipesScreen(){
     const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)})` : '';
     const catNames = (r.categories||[]).map(cid=>DB.recipeCategories.find(c=>c.id===cid)).filter(Boolean).map(mealName);
     const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
-    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}</div>
+    const tagsInfo = (r.tags&&r.tags.length) ? `<div class="rc-cats">${r.tags.map(tag=>`<span class="pill">${escapeHtml(tag)}</span>`).join('')}</div>` : '';
+    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
       <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
@@ -2058,6 +2077,7 @@ document.getElementById('prd-save').addEventListener('click',()=>{
 let editingRecipeId = null;
 let editingRecipeImage = null; // data URL of the recipe photo, or null
 let editingRecipeCategories = new Set(); // kiválasztott DB.recipeCategories id-k erre a receptre
+let editingRecipeTags = []; // Excel-importból örökölt szabad címkék; a modal nem szerkeszti, csak megőrzi mentéskor
 let recipeIngRow = null; // the ingredient row waiting for a new custom product (created via the recipe modal) to land in it
 let recipeMassAuto = true; // true: "Gesamtgewicht" field is kept in sync with the sum of ingredient amounts;
                            // false: the person set a different final mass on purpose (e.g. water evaporated while cooking)
@@ -2089,6 +2109,7 @@ function openRecipeModal(id){
     r.ingredients.forEach(ing=>addIngredientRow(ing));
     editingRecipeImage = r.image || null;
     editingRecipeCategories = new Set(r.categories||[]);
+    editingRecipeTags = r.tags||[];
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-totalmass').value='';
@@ -2097,6 +2118,7 @@ function openRecipeModal(id){
     addIngredientRow();
     editingRecipeImage = null;
     editingRecipeCategories = new Set();
+    editingRecipeTags = [];
   }
   renderRecipeCatSelect();
   showRecipeImagePreview(editingRecipeImage);
@@ -2289,7 +2311,7 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, categories: Array.from(editingRecipeCategories)};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, categories: Array.from(editingRecipeCategories), tags: editingRecipeTags};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
@@ -2676,6 +2698,39 @@ document.getElementById('btn-import').addEventListener('change', e=>{
       showScreen('dashboard'); renderDashboard();
       toast(t('imported'));
     }catch(err){ toast('Fehler: '+err.message); }
+  };
+  reader.readAsText(file);
+});
+document.getElementById('btn-bulk-import-trigger').addEventListener('click',()=>document.getElementById('btn-bulk-import').click());
+document.getElementById('btn-bulk-import').addEventListener('change', e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      const newFoods = data.customFoods_new || [];
+      const newRecipes = data.recipes_new || [];
+      const existingFoodNames = new Set(DB.customFoods.map(f=>f.name.trim().toLowerCase()));
+      const existingRecipeNames = new Set(DB.recipes.map(r=>r.name.trim().toLowerCase()));
+      let addedFoods = 0, addedRecipes = 0;
+      newFoods.forEach(f=>{
+        const key = (f.name||'').trim().toLowerCase();
+        if(!key || existingFoodNames.has(key)) return;
+        existingFoodNames.add(key);
+        DB.customFoods.push({id:uid(), name:f.name, brand:f.brand||'', per100:f.per100, barcode:f.barcode||'', tags:f.tags||[]});
+        addedFoods++;
+      });
+      newRecipes.forEach(r=>{
+        const key = (r.name||'').trim().toLowerCase();
+        if(!key || existingRecipeNames.has(key)) return;
+        existingRecipeNames.add(key);
+        DB.recipes.push({id:uid(), name:r.name, ingredients:r.ingredients||[], totalMass:r.totalMass, per100:r.per100, image:r.image||null, servingSize:r.servingSize||null, categories:r.categories||[], tags:r.tags||[]});
+        addedRecipes++;
+      });
+      saveDB();
+      renderOwnList(); renderProfileCustomList(); renderRecipesScreen();
+      toast(t('bulk_import_done').replace('{n}', addedRecipes).replace('{m}', addedFoods));
+    }catch(err){ toast(t('bulk_import_error')+': '+err.message); }
   };
   reader.readAsText(file);
 });
