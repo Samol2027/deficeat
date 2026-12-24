@@ -1893,12 +1893,13 @@ function renderOwnList(){
     const favStar = item.type==='product'
       ? `<span class="fav-star" data-fav="${f.id}" style="margin-left:6px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>`
       : '';
-    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
+    const displayName = item.type==='recipe' ? localizedName(f.name) : f.name;
+    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
       <span class="k">${fmtKcal(f.per100.kcal)}/100g</span>
       ${favStar}
       <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
-    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:item.type, refId:f.id, lastAmount:(item.type==='recipe'&&f.servingSize)?f.servingSize:undefined}));
+    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:item.type, refId:f.id, lastAmount:(item.type==='recipe'&&f.servingSize)?f.servingSize:undefined}));
     el.appendChild(row);
   });
   el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',(ev)=>{
@@ -2920,7 +2921,7 @@ function renderProfileCustomList(){
   const el = document.getElementById('prof-custom-list');
   const all = [...DB.customFoods.map(f=>({type:'Produkt',data:f})), ...DB.recipes.map(r=>({type:'Rezept',data:r}))];
   if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
-  el.innerHTML = all.map(i=>`<div class="pill">${i.type==='Rezept'?'🍲':'📦'} ${escapeHtml(i.data.name)}</div>`).join('');
+  el.innerHTML = all.map(i=>`<div class="pill">${i.type==='Rezept'?'🍲':'📦'} ${escapeHtml(localizedName(i.data.name))}</div>`).join('');
 }
 document.getElementById('p-recalc').addEventListener('click',()=>{
   const p = DB.profile;
