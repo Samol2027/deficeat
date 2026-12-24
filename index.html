@@ -348,9 +348,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">📊</span><b data-i18n="stats_title">Statistiken</b></div>
         <span style="color:var(--muted);">›</span>
       </div>
-      <div class="card">
-        <div class="row"><div><b id="prof-bmi-val">--</b> <span style="font-size:12px;color:var(--muted);" data-i18n="bmi">BMI</span></div><span class="pill" id="prof-bmi-cat">--</span></div>
-      </div>
       <div class="card warn-card" id="safety-warning-card-profile" style="display:none;"></div>
       <div class="card" id="plateau-card-profile" style="display:none;"></div>
       <div class="card">
@@ -376,6 +373,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card">
         <div class="acc-header" id="acc-head-basic"><div class="section-title" data-i18n="basic_data" style="margin:0;">Basisdaten</div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-basic">
+          <div class="row" style="margin-bottom:10px;"><div><b id="prof-bmi-val">--</b> <span style="font-size:12px;color:var(--muted);" data-i18n="bmi">BMI</span></div><span class="pill" id="prof-bmi-cat">--</span></div>
           <div class="grid2">
             <div><label data-i18n="gender">Geschlecht</label><select id="p-gender"><option value="f" data-i18n="female">Weiblich</option><option value="m" data-i18n="male">Männlich</option></select></div>
             <div><label data-i18n="age">Alter</label><input type="number" id="p-age"></div>
