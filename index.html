@@ -66,6 +66,15 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .meal-head .name{font-weight:700;font-size:14.5px;}
 .meal-head .kcal{font-size:12.5px;color:var(--muted);}
 .add-mini{background:var(--accent);color:#fff;border:none;border-radius:10px;width:28px;height:28px;font-size:16px;cursor:pointer;}
+.plan-row{margin-bottom:10px;}
+.plan-row-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:4px;}
+.plan-item{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;}
+.plan-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.plan-item-kcal{color:var(--muted);flex-shrink:0;}
+.plan-check{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--muted);}
+.plan-check.done{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default;}
+.plan-del{cursor:pointer;color:var(--danger);flex-shrink:0;padding:0 2px;}
+.plan-daytotal{margin-top:6px;font-weight:700;font-size:12.5px;text-align:right;color:var(--muted);}
 .entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px;}
 .entry .ttl{font-weight:600;}
 .entry .amt{color:var(--muted);font-size:11.5px;}
@@ -388,11 +397,25 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     </div>
   </div>
 
+  <!-- ============ PLANNER (Heti tervező) ============ -->
+  <div class="screen" id="screen-planner">
+    <header class="topbar"><h1 data-i18n="planner_title">Wochenplaner</h1></header>
+    <div style="padding:0 16px;">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <button class="btn small secondary" id="planner-prev">‹</button>
+        <div id="planner-week-label" style="font-weight:700;"></div>
+        <button class="btn small secondary" id="planner-next">›</button>
+      </div>
+      <div id="planner-days"></div>
+    </div>
+  </div>
+
   <nav class="bottom">
     <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="stats"><span class="ic">📊</span><span data-i18n="nav_stats">Statistik</span></button>
     <button data-screen="exercise"><span class="ic">🏃</span><span data-i18n="nav_exercise">Sport</span></button>
     <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
+    <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
@@ -722,7 +745,9 @@ function defaultData(){
     frequentLog: {},     // name -> count (derived heuristically)
     alcohol: {},         // date -> [ {id,name,amountMl,kcal} ]
     measurements: [],    // [{date, waist, hips, chest, arm, thigh}]
-    progressPhotos: []   // [{id, date, dataUrl}] (downscaled, stored locally only)
+    progressPhotos: [],  // [{id, date, dataUrl}] (downscaled, stored locally only)
+    mealPlan: {},        // date -> [ {id,mealId,name,amountG,nutrition,source,eaten} ] — a Heti tervező tervezett (még nem elfogyasztott) tételei
+    exercisePlan: {}      // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
   };
 }
 
@@ -880,6 +905,7 @@ de:{
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
+  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
   ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg',
@@ -952,6 +978,7 @@ en:{
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
+  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
   ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg',
@@ -1024,6 +1051,7 @@ hu:{
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
+  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
   ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra',
@@ -1070,6 +1098,7 @@ function showScreen(name){
   if(name==='exercise') renderExercise();
   if(name==='profile') renderProfile();
   if(name==='recipes') renderRecipesScreen();
+  if(name==='planner') renderPlannerScreen();
 }
 document.querySelectorAll('nav.bottom button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
 
@@ -1515,6 +1544,141 @@ document.getElementById('recipe-cat-add-btn').addEventListener('click',()=>{
   document.getElementById('recipe-cat-new-name').value='';
   saveDB(); renderRecipeCatsManage();
 });
+
+/* =========================================================================
+   HETI TERVEZŐ (Wochenplaner)
+   A napló (DB.diary/DB.exercise) azt rögzíti, mit ettél/mozogtál MÁR —
+   ez a réteg (DB.mealPlan/DB.exercisePlan) azt tervezi meg, mit fogsz.
+   Az étel/mozgás felvétele a MEGLÉVŐ kereső- és mozgás-modalt használja
+   újra (planMode kapcsolóval): a "+" gomb ideiglenesen átállítja a globális
+   viewDate-et a tervezett napra, a modal mentéskor ezt olvassa ki, majd
+   minden visszaáll — így a Napló/Sport fülek állapota nem sérül.
+   ========================================================================= */
+let planMode = false;
+let plannerSavedViewDate = null;
+function exitPlanModeIfAny(){
+  if(planMode){ viewDate = plannerSavedViewDate; planMode = false; }
+}
+document.getElementById('search-close').addEventListener('click', exitPlanModeIfAny);
+document.getElementById('qty-cancel').addEventListener('click', exitPlanModeIfAny);
+document.getElementById('ex-cancel').addEventListener('click', exitPlanModeIfAny);
+
+function mondayOf(d){
+  const dt = new Date(d); const day = (dt.getDay()+6)%7;
+  dt.setDate(dt.getDate()-day); dt.setHours(0,0,0,0);
+  return dt;
+}
+let plannerWeekStart = mondayOf(new Date());
+const WEEKDAY_NAMES = {
+  de:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],
+  en:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+  hu:['Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat','Vasárnap']
+};
+document.getElementById('planner-prev').addEventListener('click',()=>{ plannerWeekStart.setDate(plannerWeekStart.getDate()-7); renderPlannerScreen(); });
+document.getElementById('planner-next').addEventListener('click',()=>{ plannerWeekStart.setDate(plannerWeekStart.getDate()+7); renderPlannerScreen(); });
+
+function openPlannerAddFood(date, mealId){
+  plannerSavedViewDate = viewDate;
+  viewDate = date;
+  planMode = true;
+  openSearchModal(mealId);
+}
+function openPlannerAddExercise(date){
+  plannerSavedViewDate = viewDate;
+  viewDate = date;
+  planMode = true;
+  document.getElementById('ex-duration').value = 30;
+  document.getElementById('ex-manual-kcal').value = '';
+  updateExAutoCalc();
+  openModal('modal-exercise');
+}
+function markPlanEaten(date, id){
+  const it = (DB.mealPlan[date]||[]).find(x=>x.id===id);
+  if(!it || it.eaten) return;
+  if(!DB.diary[date]) DB.diary[date]=[];
+  DB.diary[date].push({id:uid(), mealId:it.mealId, name:it.name, amountG:it.amountG, displayAmount:it.displayAmount, displayUnit:it.displayUnit, unitLabel:it.unitLabel, nutrition:it.nutrition, source:it.source||'plan', hunger:null});
+  it.eaten = true;
+  saveDB();
+  renderPlannerScreen(); renderDashboard();
+  toast(t('added'));
+}
+function markExercisePlanDone(date, id){
+  const it = (DB.exercisePlan[date]||[]).find(x=>x.id===id);
+  if(!it || it.done) return;
+  if(!DB.exercise[date]) DB.exercise[date]=[];
+  DB.exercise[date].push({id:uid(), name:it.name, met:it.met, durationMin:it.durationMin, kcal:it.kcal});
+  it.done = true;
+  saveDB();
+  renderPlannerScreen(); renderExercise(); renderDashboard();
+  toast(t('added'));
+}
+function renderPlannerScreen(){
+  const lang = DB.settings.lang||'de';
+  const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
+  const days = [];
+  for(let i=0;i<7;i++){ const d=new Date(plannerWeekStart); d.setDate(d.getDate()+i); days.push(d); }
+  document.getElementById('planner-week-label').textContent = `${fmt(days[0])} – ${fmt(days[6])}`;
+  const el = document.getElementById('planner-days'); el.innerHTML='';
+  days.forEach(d=>{
+    const dateStr = toLocalISODate(d);
+    const card = document.createElement('div'); card.className='card';
+    let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(d.getDay()+6)%7]} · ${fmt(d)}</div>`;
+    let dayTotal = 0;
+    DB.mealCategories.forEach(cat=>{
+      const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id);
+      html += `<div class="plan-row"><div class="plan-row-head"><span>${mealName(cat)}</span><button class="add-mini" data-add-meal="${dateStr}|${cat.id}">+</button></div>`;
+      if(items.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+      items.forEach(it=>{
+        dayTotal += it.nutrition.kcal;
+        html += `<div class="plan-item">
+          <span class="plan-item-name">${escapeHtml(it.name)}</span>
+          <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
+          <span class="plan-check${it.eaten?' done':''}" ${it.eaten?'':`data-eat="${dateStr}|${it.id}"`}>✓</span>
+          <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    const exItems = DB.exercisePlan[dateStr]||[];
+    html += `<div class="plan-row"><div class="plan-row-head"><span>${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
+    if(exItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+    exItems.forEach(it=>{
+      html += `<div class="plan-item">
+        <span class="plan-item-name">${escapeHtml(it.name)}</span>
+        <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
+        <span class="plan-check${it.done?' done':''}" ${it.done?'':`data-ex-done="${dateStr}|${it.id}"`}>✓</span>
+        <span class="plan-del" data-del-ex="${dateStr}|${it.id}">✕</span>
+      </div>`;
+    });
+    html += `</div>`;
+    html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
+    card.innerHTML = html;
+    el.appendChild(card);
+  });
+  el.querySelectorAll('[data-add-meal]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, mealId] = b.dataset.addMeal.split('|');
+    openPlannerAddFood(date, mealId);
+  }));
+  el.querySelectorAll('[data-add-ex]').forEach(b=>b.addEventListener('click',()=>openPlannerAddExercise(b.dataset.addEx)));
+  el.querySelectorAll('[data-eat]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.eat.split('|');
+    markPlanEaten(date, id);
+  }));
+  el.querySelectorAll('[data-ex-done]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.exDone.split('|');
+    markExercisePlanDone(date, id);
+  }));
+  el.querySelectorAll('[data-del-meal]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.delMeal.split('|');
+    DB.mealPlan[date] = (DB.mealPlan[date]||[]).filter(x=>x.id!==id);
+    saveDB(); renderPlannerScreen();
+  }));
+  el.querySelectorAll('[data-del-ex]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.delEx.split('|');
+    DB.exercisePlan[date] = (DB.exercisePlan[date]||[]).filter(x=>x.id!==id);
+    saveDB(); renderPlannerScreen();
+  }));
+}
 
 /* =========================================================================
    SEARCH MODAL
@@ -1998,6 +2162,16 @@ document.getElementById('qty-confirm').addEventListener('click',()=>{
   // (pl. "2 dl"), nem a belső, grammra átszámolt értéket — a tápanyagszámítás továbbra is a
   // grammra átváltott mennyiséggel (amountG) történik.
   const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null };
+  if(planMode){
+    if(!DB.mealPlan[date]) DB.mealPlan[date]=[];
+    DB.mealPlan[date].push({...entry, eaten:false});
+    saveDB();
+    closeModal('modal-qty');
+    viewDate = plannerSavedViewDate; planMode = false;
+    renderPlannerScreen();
+    toast(t('added'));
+    return;
+  }
   if(!DB.diary[date]) DB.diary[date]=[];
   DB.diary[date].push(entry);
   saveDB();
@@ -2382,6 +2556,15 @@ document.getElementById('ex-save').addEventListener('click',()=>{
   let kcal = met*weight*(dur/60);
   const manual = parseFloat(document.getElementById('ex-manual-kcal').value);
   if(manual) kcal = manual;
+  if(planMode){
+    if(!DB.exercisePlan[viewDate]) DB.exercisePlan[viewDate]=[];
+    DB.exercisePlan[viewDate].push({id:uid(), name:finalName, met, durationMin:dur, kcal:Math.round(kcal), done:false});
+    saveDB(); closeModal('modal-exercise');
+    viewDate = plannerSavedViewDate; planMode = false;
+    renderPlannerScreen();
+    toast(t('added'));
+    return;
+  }
   if(!DB.exercise[viewDate]) DB.exercise[viewDate]=[];
   DB.exercise[viewDate].push({id:uid(), name:finalName, met, durationMin:dur, kcal:Math.round(kcal)});
   saveDB(); closeModal('modal-exercise'); renderExercise(); renderDashboard();
