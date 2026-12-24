@@ -118,6 +118,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:11px;margin:2px 4px 2px 0;}
+.cat-chip{display:inline-block;padding:4px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:12px;margin:2px 6px 6px 0;cursor:pointer;user-select:none;}
+.cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.rc-cats{margin:2px 0 0;}
+.rc-cats .mb{background:var(--border);color:var(--muted);}
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);}
 .settings-row:first-child{border-top:none;}
 .switch{position:relative;width:42px;height:24px;flex:none;}
@@ -369,7 +373,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   <div class="screen" id="screen-recipes">
     <header class="topbar"><h1 data-i18n="recipes_title">Rezepte</h1><div class="icon-btn" id="btn-add-recipe">+</div></header>
     <div style="padding:0 16px;">
+      <div id="recipe-cat-filter" style="margin-bottom:4px;"></div>
       <div id="recipe-list"></div>
+      <div class="row" style="margin:10px 2px 16px;">
+        <span class="linklike" id="btn-manage-recipe-cats" data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</span>
+      </div>
     </div>
   </div>
 
@@ -510,6 +518,8 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       </div>
     </div>
     <label data-i18n="recipe_name">Rezeptname</label><input type="text" id="rcp-name">
+    <label data-i18n="recipe_category_label">Kategorien</label>
+    <div id="rcp-cat-select" style="margin-bottom:4px;"></div>
     <div class="section-title" data-i18n="ingredients">Zutaten</div>
     <div id="rcp-ingredients"></div>
     <div class="row" style="margin:6px 0;">
@@ -603,6 +613,20 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   </div>
 </div>
 
+<!-- ============ MANAGE RECIPE CATEGORIES ============ -->
+<div class="modal-bg" id="modal-recipe-cats">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</h2>
+    <div id="recipe-cats-manage-list"></div>
+    <div class="row" style="gap:8px;margin-top:10px;">
+      <input type="text" id="recipe-cat-new-name" placeholder="Neue Kategorie...">
+      <button class="btn small" id="recipe-cat-add-btn">+</button>
+    </div>
+    <button class="btn secondary" id="recipe-cats-manage-close" data-i18n="close_btn">Schließen</button>
+  </div>
+</div>
+
 <!-- ============ COPY DAY MODAL ============ -->
 <div class="modal-bg" id="modal-copyday">
   <div class="modal center-modal">
@@ -671,7 +695,16 @@ function defaultData(){
       {id:'snack', name:{de:'Snack',en:'Snack',hu:'Snack'}}
     ],
     customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[]}
-    recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived)}
+    recipeCategories: [
+      {id:'rcat_breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
+      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'Tízórai / Uzsonna'}},
+      {id:'rcat_lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
+      {id:'rcat_dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
+      {id:'rcat_dip', name:{de:'Dip',en:'Dip',hu:'Dip'}},
+      {id:'rcat_sauce', name:{de:'Soße / Dressing',en:'Sauce / Dressing',hu:'Öntet'}},
+      {id:'rcat_bakery', name:{de:'Backwaren',en:'Baked goods',hu:'Pékáru'}}
+    ],
+    recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived),categories:[recipeCategoryId]}
     diary: {},         // date -> [ {id, mealId, name, amountG, unitLabel, nutrition:{kcal,prot,fat,carb,fiber,sugar,salt}, source, favorite} ]
     exercise: {},       // date -> [ {id,name,met,durationMin,kcal} ]
     weight: [],         // [{date, kg}]
@@ -836,6 +869,7 @@ de:{
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
+  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
   ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg',
@@ -906,6 +940,7 @@ en:{
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
+  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
   ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg',
@@ -976,6 +1011,7 @@ hu:{
   streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
+  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
   ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra',
@@ -1422,6 +1458,52 @@ document.getElementById('meal-add-btn').addEventListener('click',()=>{
   saveDB(); renderMealsManage();
 });
 
+/* ---------------- manage recipe categories ----------------
+   Ugyanaz a minta, mint az étkezés-kategóriáknál (fent): átnevezhető,
+   átrendezhető, törölhető lista. Egy kategória törlésekor a receptek
+   nem vesztik el a hozzárendelésüket (csak az adott szűrő alól
+   "tűnnek el", a "Mind" nézetben továbbra is megjelennek) — ugyanúgy,
+   ahogy az étkezés-kategóriák törlésénél sem törlődnek a napló-bejegyzések. */
+document.getElementById('btn-manage-recipe-cats').addEventListener('click',()=>{ renderRecipeCatsManage(); openModal('modal-recipe-cats'); });
+document.getElementById('recipe-cats-manage-close').addEventListener('click',()=>{ closeModal('modal-recipe-cats'); renderRecipesScreen(); });
+function renderRecipeCatsManage(){
+  const el = document.getElementById('recipe-cats-manage-list'); el.innerHTML='';
+  DB.recipeCategories.forEach((cat,idx)=>{
+    const row = document.createElement('div'); row.className='settings-row';
+    row.innerHTML = `<input type="text" value="${escapeHtml(mealName(cat))}" data-idx="${idx}" style="flex:1;margin-right:8px;">
+      <div style="display:flex;gap:4px;">
+        <button class="btn small secondary" data-up="${idx}">↑</button>
+        <button class="btn small secondary" data-down="${idx}">↓</button>
+        <button class="btn small danger" data-del="${idx}">✕</button>
+      </div>`;
+    el.appendChild(row);
+  });
+  el.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{
+    const idx = parseInt(inp.dataset.idx);
+    DB.recipeCategories[idx].name[DB.settings.lang] = inp.value;
+    saveDB();
+  }));
+  el.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{
+    const i=parseInt(b.dataset.up); if(i>0){ [DB.recipeCategories[i-1],DB.recipeCategories[i]]=[DB.recipeCategories[i],DB.recipeCategories[i-1]]; saveDB(); renderRecipeCatsManage(); }
+  }));
+  el.querySelectorAll('[data-down]').forEach(b=>b.addEventListener('click',()=>{
+    const i=parseInt(b.dataset.down); if(i<DB.recipeCategories.length-1){ [DB.recipeCategories[i+1],DB.recipeCategories[i]]=[DB.recipeCategories[i],DB.recipeCategories[i+1]]; saveDB(); renderRecipeCatsManage(); }
+  }));
+  el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    if(DB.recipeCategories.length<=1) return;
+    const i=parseInt(b.dataset.del);
+    if(recipeCategoryFilter===DB.recipeCategories[i].id) recipeCategoryFilter=null;
+    DB.recipeCategories.splice(i,1); saveDB(); renderRecipeCatsManage();
+  }));
+}
+document.getElementById('recipe-cat-add-btn').addEventListener('click',()=>{
+  const name = document.getElementById('recipe-cat-new-name').value.trim();
+  if(!name) return;
+  DB.recipeCategories.push({id:'rcat_'+uid(), name:{de:name,en:name,hu:name}});
+  document.getElementById('recipe-cat-new-name').value='';
+  saveDB(); renderRecipeCatsManage();
+});
+
 /* =========================================================================
    SEARCH MODAL
    ========================================================================= */
@@ -1558,15 +1640,37 @@ document.getElementById('own-new-product').addEventListener('click',()=>openProd
 document.getElementById('own-goto-recipes').addEventListener('click',()=>{ closeModal('modal-search'); showScreen('recipes'); });
 document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
 document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
+// null = "Mind" (minden recept); egyébként egy DB.recipeCategories elem id-je.
+let recipeCategoryFilter = null;
+function renderRecipeCatFilter(){
+  const el = document.getElementById('recipe-cat-filter'); el.innerHTML='';
+  const allChip = document.createElement('span');
+  allChip.className = 'cat-chip' + (recipeCategoryFilter===null ? ' active' : '');
+  allChip.textContent = t('tab_all');
+  allChip.addEventListener('click',()=>{ recipeCategoryFilter=null; renderRecipesScreen(); });
+  el.appendChild(allChip);
+  DB.recipeCategories.forEach(cat=>{
+    const chip = document.createElement('span');
+    chip.className = 'cat-chip' + (recipeCategoryFilter===cat.id ? ' active' : '');
+    chip.textContent = mealName(cat);
+    chip.addEventListener('click',()=>{ recipeCategoryFilter = (recipeCategoryFilter===cat.id) ? null : cat.id; renderRecipesScreen(); });
+    el.appendChild(chip);
+  });
+}
 function renderRecipesScreen(){
+  renderRecipeCatFilter();
   const el = document.getElementById('recipe-list');
+  const list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(DB.recipes.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes')}</div>`; return; }
+  if(list.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes_in_cat')}</div>`; return; }
   el.innerHTML='';
-  DB.recipes.forEach(r=>{
+  list.forEach(r=>{
     const card = document.createElement('div'); card.className='recipe-card';
     const thumb = r.image ? `<img class="rc-thumb" src="${r.image}">` : `<div class="rc-ph">🍲</div>`;
     const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)})` : '';
-    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div></div>
+    const catNames = (r.categories||[]).map(cid=>DB.recipeCategories.find(c=>c.id===cid)).filter(Boolean).map(mealName);
+    const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
+    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}</div>
       <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
@@ -1953,9 +2057,24 @@ document.getElementById('prd-save').addEventListener('click',()=>{
    ========================================================================= */
 let editingRecipeId = null;
 let editingRecipeImage = null; // data URL of the recipe photo, or null
+let editingRecipeCategories = new Set(); // kiválasztott DB.recipeCategories id-k erre a receptre
 let recipeIngRow = null; // the ingredient row waiting for a new custom product (created via the recipe modal) to land in it
 let recipeMassAuto = true; // true: "Gesamtgewicht" field is kept in sync with the sum of ingredient amounts;
                            // false: the person set a different final mass on purpose (e.g. water evaporated while cooking)
+function renderRecipeCatSelect(){
+  const el = document.getElementById('rcp-cat-select'); el.innerHTML='';
+  DB.recipeCategories.forEach(cat=>{
+    const chip = document.createElement('span');
+    chip.className = 'cat-chip' + (editingRecipeCategories.has(cat.id) ? ' active' : '');
+    chip.textContent = mealName(cat);
+    chip.addEventListener('click',()=>{
+      if(editingRecipeCategories.has(cat.id)) editingRecipeCategories.delete(cat.id);
+      else editingRecipeCategories.add(cat.id);
+      renderRecipeCatSelect();
+    });
+    el.appendChild(chip);
+  });
+}
 function openRecipeModal(id){
   editingRecipeId = id||null;
   document.getElementById('rcp-ingredients').innerHTML='';
@@ -1969,6 +2088,7 @@ function openRecipeModal(id){
     recipeMassAuto = Math.abs((r.totalMass||0) - ingSum) < 0.5; // unchanged from the auto-sum -> keep auto-syncing
     r.ingredients.forEach(ing=>addIngredientRow(ing));
     editingRecipeImage = r.image || null;
+    editingRecipeCategories = new Set(r.categories||[]);
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-totalmass').value='';
@@ -1976,7 +2096,9 @@ function openRecipeModal(id){
     recipeMassAuto = true;
     addIngredientRow();
     editingRecipeImage = null;
+    editingRecipeCategories = new Set();
   }
+  renderRecipeCatSelect();
   showRecipeImagePreview(editingRecipeImage);
   updateRecipeSum();
   openModal('modal-recipe');
@@ -2167,7 +2289,7 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, categories: Array.from(editingRecipeCategories)};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
