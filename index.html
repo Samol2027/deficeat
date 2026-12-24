@@ -72,7 +72,7 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .plan-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .plan-item-kcal{color:var(--muted);flex-shrink:0;}
 .plan-check{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--muted);}
-.plan-check.done{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default;}
+.plan-check.done{background:var(--accent);border-color:var(--accent);color:#fff;cursor:pointer;}
 .plan-del{cursor:pointer;color:var(--danger);flex-shrink:0;padding:0 2px;}
 .plan-daytotal{margin-top:6px;font-weight:700;font-size:12.5px;text-align:right;color:var(--muted);}
 .entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px;}
@@ -411,11 +411,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   </div>
 
   <nav class="bottom">
-    <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
-    <button data-screen="stats"><span class="ic">📊</span><span data-i18n="nav_stats">Statistik</span></button>
-    <button data-screen="exercise"><span class="ic">🏃</span><span data-i18n="nav_exercise">Sport</span></button>
-    <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
     <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
+    <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
+    <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
+    <button data-screen="exercise"><span class="ic">🏃</span><span data-i18n="nav_exercise">Sport</span></button>
+    <button data-screen="stats"><span class="ic">📊</span><span data-i18n="nav_stats">Statistik</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
@@ -586,6 +586,18 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   </div>
 </div>
 
+<!-- ============ TASK MODAL (Heti tervező: szabad szöveges teendők, pl. főzés, takarítás, sport) ============ -->
+<div class="modal-bg" id="modal-task">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="add_task">Aufgabe hinzufügen</h2>
+    <label data-i18n="task_text">Was?</label><input type="text" id="task-text" placeholder="z. B. Kochen, Putzen, Sport...">
+    <label data-i18n="task_time_optional">Uhrzeit (optional)</label><input type="time" id="task-time">
+    <button class="btn" id="task-save" data-i18n="add_btn">Hinzufügen</button>
+    <button class="btn secondary" id="task-cancel" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+
 <!-- ============ WEIGHT MODAL ============ -->
 <div class="modal-bg" id="modal-weight">
   <div class="modal center-modal">
@@ -696,7 +708,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 
 <div class="toast" id="toast"></div>
 
-<script src="recipes-data.js"></script>
+<script src="recipes-data.js?v=2"></script>
 <script>
 /* =========================================================================
    DEFICEAT — client-side single-page prototype
@@ -749,6 +761,7 @@ function defaultData(){
     progressPhotos: [],  // [{id, date, dataUrl}] (downscaled, stored locally only)
     mealPlan: {},        // date -> [ {id,mealId,name,amountG,nutrition,source,eaten} ] — a Heti tervező tervezett (még nem elfogyasztott) tételei
     exercisePlan: {},     // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
+    taskPlan: {},         // date -> [ {id,text,time,done} ] — a Heti tervező szabad szöveges teendői (pl. főzés, takarítás, sport), kalória nélkül
     kajasImported: false, // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
     kajasNamesLocalized: false // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
   };
@@ -819,8 +832,18 @@ function mergeBulkImportData(data){
 // Anita saját kézzel felvitt receptjeit nem érinti (azok neve nem egyezik egyik importált
 // recept nevével sem).
 (function upgradeKajasRecipeNamesToTrilingual(){
-  if(DB.kajasNamesLocalized) return;
+  // Új flag-nevet használunk (kajasNamesLocalized2), mert a korábbi "kajasNamesLocalized"
+  // egyes telefonokon (a service worker gyorsítótárazása miatt) a RÉGI, még egynyelvű
+  // recipes-data.js fájllal futott le és állt be "kész"-re — emiatt a nyelvváltás után
+  // is magyarul maradtak a receptek, és a régi flag miatt a javítás soha nem futott újra.
+  if(DB.kajasNamesLocalized2) return;
   if(typeof KAJAS_IMPORT === 'undefined') return;
+  // Csak akkor tekintjük elvégzettnek, ha a ténylegesen betöltött recipes-data.js már
+  // a háromnyelvű (objektum) recept-neveket tartalmazza. Ha a telefon még a régi,
+  // csak magyar fájlt szolgálja ki (pl. gyorsítótár miatt), itt nem állítjuk be a flaget,
+  // így a következő megnyitáskor — amint a friss fájl betöltődött — újra megpróbáljuk.
+  const sample = KAJAS_IMPORT.recipes_new[0];
+  if(!sample || typeof sample.name !== 'object') return;
   const byKey = new Map();
   KAJAS_IMPORT.recipes_new.forEach(r=>byKey.set(nameKeyFor(r.name), r));
   DB.recipes.forEach(rec=>{
@@ -835,7 +858,7 @@ function mergeBulkImportData(data){
       if(ingMatch) ing.name = ingMatch;
     });
   });
-  DB.kajasNamesLocalized = true;
+  DB.kajasNamesLocalized2 = true;
   saveDB();
 })();
 
@@ -973,6 +996,8 @@ de:{
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt',
+  tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
+  name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
   ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg',
@@ -1046,6 +1071,8 @@ en:{
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total',
+  tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
+  name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
   ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg',
@@ -1119,6 +1146,8 @@ hu:{
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen',
+  tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
+  name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
   ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra',
@@ -1697,26 +1726,76 @@ function openPlannerAddExercise(date){
   updateExAutoCalc();
   openModal('modal-exercise');
 }
-function markPlanEaten(date, id){
+// Oda-vissza pipálható: bepipálva bekerül a tényleges naplóba/sportba, kipipálva onnan
+// vissza is törlődik (a plan-elem megjegyzi, melyik napló-bejegyzést hozta létre).
+function togglePlanEaten(date, id){
   const it = (DB.mealPlan[date]||[]).find(x=>x.id===id);
-  if(!it || it.eaten) return;
-  if(!DB.diary[date]) DB.diary[date]=[];
-  DB.diary[date].push({id:uid(), mealId:it.mealId, name:it.name, amountG:it.amountG, displayAmount:it.displayAmount, displayUnit:it.displayUnit, unitLabel:it.unitLabel, nutrition:it.nutrition, source:it.source||'plan', hunger:null});
-  it.eaten = true;
-  saveDB();
-  renderPlannerScreen(); renderDashboard();
-  toast(t('added'));
+  if(!it) return;
+  if(!it.eaten){
+    if(!DB.diary[date]) DB.diary[date]=[];
+    const entry = {id:uid(), mealId:it.mealId, name:it.name, amountG:it.amountG, displayAmount:it.displayAmount, displayUnit:it.displayUnit, unitLabel:it.unitLabel, nutrition:it.nutrition, source:it.source||'plan', hunger:null};
+    DB.diary[date].push(entry);
+    it.eaten = true;
+    it.diaryEntryId = entry.id;
+    saveDB();
+    renderPlannerScreen(); renderDashboard();
+    toast(t('added'));
+  } else {
+    if(it.diaryEntryId && DB.diary[date]) DB.diary[date] = DB.diary[date].filter(e=>e.id!==it.diaryEntryId);
+    it.eaten = false;
+    delete it.diaryEntryId;
+    saveDB();
+    renderPlannerScreen(); renderDashboard();
+    toast(t('deleted'));
+  }
 }
-function markExercisePlanDone(date, id){
+function toggleExercisePlanDone(date, id){
   const it = (DB.exercisePlan[date]||[]).find(x=>x.id===id);
-  if(!it || it.done) return;
-  if(!DB.exercise[date]) DB.exercise[date]=[];
-  DB.exercise[date].push({id:uid(), name:it.name, met:it.met, durationMin:it.durationMin, kcal:it.kcal});
-  it.done = true;
-  saveDB();
-  renderPlannerScreen(); renderExercise(); renderDashboard();
-  toast(t('added'));
+  if(!it) return;
+  if(!it.done){
+    if(!DB.exercise[date]) DB.exercise[date]=[];
+    const entry = {id:uid(), name:it.name, met:it.met, durationMin:it.durationMin, kcal:it.kcal};
+    DB.exercise[date].push(entry);
+    it.done = true;
+    it.exerciseEntryId = entry.id;
+    saveDB();
+    renderPlannerScreen(); renderExercise(); renderDashboard();
+    toast(t('added'));
+  } else {
+    if(it.exerciseEntryId && DB.exercise[date]) DB.exercise[date] = DB.exercise[date].filter(e=>e.id!==it.exerciseEntryId);
+    it.done = false;
+    delete it.exerciseEntryId;
+    saveDB();
+    renderPlannerScreen(); renderExercise(); renderDashboard();
+    toast(t('deleted'));
+  }
 }
+function toggleTaskDone(date, id){
+  const it = (DB.taskPlan[date]||[]).find(x=>x.id===id);
+  if(!it) return;
+  it.done = !it.done;
+  saveDB();
+  renderPlannerScreen();
+}
+let taskPlanDate = null;
+function openPlannerAddTask(date){
+  taskPlanDate = date;
+  document.getElementById('task-text').value = '';
+  document.getElementById('task-time').value = '';
+  openModal('modal-task');
+}
+document.getElementById('task-cancel').addEventListener('click', ()=>closeModal('modal-task'));
+document.getElementById('task-save').addEventListener('click', ()=>{
+  const text = document.getElementById('task-text').value.trim();
+  if(!text){ toast(t('task_text_missing')); return; }
+  const time = document.getElementById('task-time').value || null;
+  if(!DB.taskPlan[taskPlanDate]) DB.taskPlan[taskPlanDate]=[];
+  DB.taskPlan[taskPlanDate].push({id:uid(), text, time, done:false});
+  saveDB();
+  closeModal('modal-task');
+  renderPlannerScreen();
+  toast(t('added'));
+});
 function renderPlannerScreen(){
   const lang = DB.settings.lang||'de';
   const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
@@ -1738,7 +1817,7 @@ function renderPlannerScreen(){
         html += `<div class="plan-item">
           <span class="plan-item-name">${escapeHtml(it.name)}</span>
           <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
-          <span class="plan-check${it.eaten?' done':''}" ${it.eaten?'':`data-eat="${dateStr}|${it.id}"`}>✓</span>
+          <span class="plan-check${it.eaten?' done':''}" data-eat="${dateStr}|${it.id}">✓</span>
           <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
         </div>`;
       });
@@ -1751,8 +1830,19 @@ function renderPlannerScreen(){
       html += `<div class="plan-item">
         <span class="plan-item-name">${escapeHtml(it.name)}</span>
         <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
-        <span class="plan-check${it.done?' done':''}" ${it.done?'':`data-ex-done="${dateStr}|${it.id}"`}>✓</span>
+        <span class="plan-check${it.done?' done':''}" data-ex-done="${dateStr}|${it.id}">✓</span>
         <span class="plan-del" data-del-ex="${dateStr}|${it.id}">✕</span>
+      </div>`;
+    });
+    html += `</div>`;
+    const taskItems = (DB.taskPlan[dateStr]||[]).slice().sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+    html += `<div class="plan-row"><div class="plan-row-head"><span>${t('tasks_title')}</span><button class="add-mini" data-add-task="${dateStr}">+</button></div>`;
+    if(taskItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+    taskItems.forEach(it=>{
+      html += `<div class="plan-item">
+        <span class="plan-item-name">${it.time?`<b>${escapeHtml(it.time)}</b> `:''}${escapeHtml(it.text)}</span>
+        <span class="plan-check${it.done?' done':''}" data-task-toggle="${dateStr}|${it.id}">✓</span>
+        <span class="plan-del" data-del-task="${dateStr}|${it.id}">✕</span>
       </div>`;
     });
     html += `</div>`;
@@ -1765,13 +1855,18 @@ function renderPlannerScreen(){
     openPlannerAddFood(date, mealId);
   }));
   el.querySelectorAll('[data-add-ex]').forEach(b=>b.addEventListener('click',()=>openPlannerAddExercise(b.dataset.addEx)));
+  el.querySelectorAll('[data-add-task]').forEach(b=>b.addEventListener('click',()=>openPlannerAddTask(b.dataset.addTask)));
   el.querySelectorAll('[data-eat]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.eat.split('|');
-    markPlanEaten(date, id);
+    togglePlanEaten(date, id);
   }));
   el.querySelectorAll('[data-ex-done]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.exDone.split('|');
-    markExercisePlanDone(date, id);
+    toggleExercisePlanDone(date, id);
+  }));
+  el.querySelectorAll('[data-task-toggle]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.taskToggle.split('|');
+    toggleTaskDone(date, id);
   }));
   el.querySelectorAll('[data-del-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.delMeal.split('|');
@@ -1781,6 +1876,11 @@ function renderPlannerScreen(){
   el.querySelectorAll('[data-del-ex]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.delEx.split('|');
     DB.exercisePlan[date] = (DB.exercisePlan[date]||[]).filter(x=>x.id!==id);
+    saveDB(); renderPlannerScreen();
+  }));
+  el.querySelectorAll('[data-del-task]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.delTask.split('|');
+    DB.taskPlan[date] = (DB.taskPlan[date]||[]).filter(x=>x.id!==id);
     saveDB(); renderPlannerScreen();
   }));
 }
@@ -2319,7 +2419,7 @@ document.getElementById('prd-cancel').addEventListener('click',()=>{
 });
 document.getElementById('prd-save').addEventListener('click',()=>{
   const name = document.getElementById('prd-name').value.trim();
-  if(!name){ toast('Name?'); return; }
+  if(!name){ toast(t('name_missing')); return; }
   const per100 = {
     kcal: parseFloat(document.getElementById('prd-kcal').value)||0,
     prot: parseFloat(document.getElementById('prd-prot').value)||0,
@@ -2573,21 +2673,30 @@ function updateServingHint(per100kcal){
 document.getElementById('rcp-servingsize').addEventListener('input', ()=>updateRecipeSum());
 document.getElementById('rcp-save').addEventListener('click',()=>{
   const name = document.getElementById('rcp-name').value.trim();
-  if(!name){ toast('Name?'); return; }
+  if(!name){ toast(t('name_missing')); return; }
   const totalMass = parseFloat(document.getElementById('rcp-totalmass').value);
   const rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
   const ingredients = [];
   const sum = {kcal:0,prot:0,fat:0,carb:0,fiber:0,sugar:0,salt:0};
+  // Minden hozzávaló-sornak lennie kell egy kiválasztott per100 értékének (a keresési
+  // találatra kattintva, vagy a "+ Neues Produkt" gombbal). Ha a felhasználó csak beírja
+  // a nevet, de nem választ ki semmit, a sor korábban csendben kimaradt a mentésből —
+  // emiatt tűnhetett úgy, hogy a "Speichern" gombra kattintva "nem történik semmi".
+  // Most ehelyett egyértelmű hibaüzenetet adunk, és nem mentjük el a receptet.
+  let missingPick = false;
   rows.forEach(row=>{
     const per100 = row.dataset.per100 ? JSON.parse(row.dataset.per100) : null;
     const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
     const nm = row.querySelector('.ing-name').value.trim();
-    if(!per100 || !nm || !amt) return;
+    if(!nm && !amt) return; // teljesen üres sor, nyugodtan kihagyható
+    if(!per100){ missingPick = true; return; }
+    if(!amt) return;
     ingredients.push({name:nm, per100, amount:amt});
     const f = amt/100;
     for(const k in sum) sum[k]+= (per100[k]||0)*f;
   });
-  if(ingredients.length===0){ toast('Zutaten?'); return; }
+  if(missingPick){ toast(t('ingredient_pick_required')); return; }
+  if(ingredients.length===0){ toast(t('recipe_ingredients_missing')); return; }
   const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;

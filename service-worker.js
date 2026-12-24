@@ -15,7 +15,7 @@
  * megváltoztatni, hogy a telefonok biztosan letöltsék az új verziót.
  */
 
-const CACHE_VERSION = 'deficeat-shell-v3';
+const CACHE_VERSION = 'deficeat-shell-v4';
 
 const APP_SHELL = [
   './',
@@ -24,7 +24,7 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './recipes-data.js'
+  './recipes-data.js?v=2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
   // így az app internet nélkül is biztosan elindul.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
