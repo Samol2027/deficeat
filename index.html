@@ -510,7 +510,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
       <button class="s-tab" data-tab="own" data-i18n="tab_own">Eigene</button>
       <button class="s-tab" data-tab="barcode" data-i18n="tab_barcode">Barcode</button>
-      <button class="s-tab" data-tab="photo" data-i18n="tab_photo">📷 KI-Foto</button>
     </div>
     <div id="pane-all">
       <input type="text" id="search-input" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
@@ -531,13 +530,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <button class="btn secondary" id="barcode-camera" data-i18n="scan_camera">📷 Mit Kamera scannen</button>
       <video id="barcode-video" style="width:100%;border-radius:12px;margin-top:8px;display:none;"></video>
       <div id="barcode-result"></div>
-    </div>
-    <div id="pane-photo" style="display:none;">
-      <div class="help" id="photo-intro" data-i18n="photo_intro">Fotografiere dein Gericht. Die KI schätzt Lebensmittel, Portionsgröße und Nährwerte — das ist eine grobe Schätzung (üblich ±20-40%), keine präzise Messung. Bitte danach Menge/Nährwerte bei Bedarf anpassen.</div>
-      <input type="file" id="photo-input" accept="image/*" capture="environment" style="margin-bottom:8px;">
-      <img id="photo-preview" style="display:none;width:100%;border-radius:12px;margin-bottom:8px;max-height:220px;object-fit:cover;">
-      <button class="btn secondary" id="photo-analyze" data-i18n="photo_analyze_btn">🔎 KI-Schätzung starten</button>
-      <div id="photo-result"></div>
     </div>
   </div>
 </div>
@@ -1341,6 +1333,12 @@ function nameKeyFor(val){
   if(typeof val === 'string') return val.trim().toLowerCase();
   if(val && typeof val === 'object') return (val.hu||val.de||val.en||'').trim().toLowerCase();
   return '';
+}
+// ABC sorrendhez: nyelvfüggő (de/en/hu ékezetes betűket is helyesen kezelő) összehasonlító az
+// aktuálisan beállított alkalmazásnyelv szerint. Újrahasznosítható minden listánál, ahol saját
+// termékeket, recepteket vagy egyéb neveket kell ábécé sorrendbe rendezni.
+function nameCollator(){
+  return new Intl.Collator(DB.settings.lang, {sensitivity:'base'});
 }
 
 /* ---------------- toast ---------------- */
@@ -2274,7 +2272,6 @@ function setSearchTab(tab){
   document.getElementById('pane-all').style.display = (tab==='all'||tab==='frequent'||tab==='favorites') ? 'block':'none';
   document.getElementById('pane-own').style.display = tab==='own' ? 'block':'none';
   document.getElementById('pane-barcode').style.display = tab==='barcode' ? 'block':'none';
-  document.getElementById('pane-photo').style.display = tab==='photo' ? 'block':'none';
   if(tab==='frequent') renderFrequent();
   else if(tab==='favorites') renderFavorites();
   else if(tab==='own') renderOwnList();
@@ -2348,8 +2345,10 @@ function favoriteOffProduct(p, per100){
 }
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
-  const sortedProducts = [...DB.customFoods].sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
-  const all = [...sortedProducts.map(f=>({type:'product',data:f})), ...DB.recipes.map(r=>({type:'recipe',data:r}))];
+  const coll = nameCollator();
+  const sortedProducts = [...DB.customFoods].sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0) || coll.compare(a.name, b.name));
+  const sortedRecipes = [...DB.recipes].sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
+  const all = [...sortedProducts.map(f=>({type:'product',data:f})), ...sortedRecipes.map(r=>({type:'recipe',data:r}))];
   if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
   all.forEach(item=>{
     const f = item.data;
@@ -2415,6 +2414,8 @@ function renderRecipesScreen(){
     const q = recipeSearchQuery.toLowerCase();
     list = list.filter(r=> allNameVariants(r.name).some(n=>n.toLowerCase().includes(q)) || (r.tags||[]).some(tag=>tagName(tag).toLowerCase().includes(q) || tag.toLowerCase().includes(q)) );
   }
+  const recColl = nameCollator();
+  list = [...list].sort((a,b)=>recColl.compare(localizedName(a.name), localizedName(b.name)));
   if(DB.recipes.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes')}</div>`; return; }
   if(list.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes_in_cat')}</div>`; return; }
   el.innerHTML='';
@@ -2454,8 +2455,9 @@ async function doFoodSearch(q){
 
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
   // favorites (starred in the Eigene list) are sorted to the top of your own products
-  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>n.toLowerCase().includes(ql)));
+  const foodColl = nameCollator();
+  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0) || foodColl.compare(a.name, b.name));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>n.toLowerCase().includes(ql))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
@@ -2606,57 +2608,6 @@ document.getElementById('barcode-camera').addEventListener('click', async ()=>{
       }catch(e){}
     }, 500);
   }catch(e){ toast(t('camera_not_supported')); }
-});
-
-/* -------- AI photo-based calorie estimation (additive, uses 'sample' capability) -------- */
-let __sampleCap = null, __sampleCapTried = false;
-let photoSelectedBlob = null;
-document.getElementById('photo-input').addEventListener('change', e=>{
-  const file = e.target.files[0];
-  document.getElementById('photo-result').innerHTML = '';
-  if(!file){ photoSelectedBlob=null; document.getElementById('photo-preview').style.display='none'; return; }
-  photoSelectedBlob = file;
-  const url = URL.createObjectURL(file);
-  const img = document.getElementById('photo-preview');
-  img.src = url; img.style.display='block';
-});
-document.getElementById('photo-analyze').addEventListener('click', async ()=>{
-  const resEl = document.getElementById('photo-result');
-  if(!photoSelectedBlob){ resEl.innerHTML = `<div class="empty">${t('photo_pick_first')}</div>`; return; }
-  resEl.innerHTML = `<div class="empty">${t('photo_analyzing')}</div>`;
-  try{
-    if(!__sampleCapTried){ __sampleCapTried = true; try{ if(window.claude && window.claude.use) __sampleCap = await window.claude.use('sample'); }catch(e){} }
-    if(!__sampleCap){ resEl.innerHTML = `<div class="empty">${t('photo_unavailable')}</div>`; return; }
-    const limits = (typeof __sampleCap.limits==='function') ? await __sampleCap.limits() : {images:true};
-    if(limits && limits.images===false){ resEl.innerHTML = `<div class="empty">${t('photo_unavailable')}</div>`; return; }
-    const lang = DB.settings.lang==='en' ? 'English' : (DB.settings.lang==='hu' ? 'Hungarian (magyar)' : 'German (Deutsch)');
-    const prompt = `You are a nutrition estimation assistant inside a calorie-tracking app. Look at the attached photo of a meal/food item.
-Identify the dish and estimate its nutrition. Respond ONLY with strict JSON (no markdown, no prose) in exactly this shape:
-{"name": "short dish name in ${lang}", "estimated_portion_g": number, "per_100g": {"kcal": number, "prot": number, "fat": number, "carb": number, "fiber": number, "sugar": number, "salt": number}, "confidence": "low"|"medium"|"high", "note": "one short caveat sentence in ${lang} about what could make this estimate inaccurate (e.g. hidden oil, unclear portion size)"}
-All nutrition numbers are per 100 g of the food as pictured. If multiple items are visible, estimate for the combined plate as one dish. Never include anything other than the JSON object.`;
-    const result = await __sampleCap.json(prompt, {images:[photoSelectedBlob], modelTier:'default'});
-    const data = result && result.value !== undefined ? result.value : result;
-    if(!data || !data.per_100g || typeof data.per_100g.kcal !== 'number'){ resEl.innerHTML = `<div class="empty">${t('photo_error')}</div>`; return; }
-    const p100 = {
-      kcal: Number(data.per_100g.kcal)||0, prot: Number(data.per_100g.prot)||0, fat: Number(data.per_100g.fat)||0,
-      carb: Number(data.per_100g.carb)||0, fiber: Number(data.per_100g.fiber)||0, sugar: Number(data.per_100g.sugar)||0, salt: Number(data.per_100g.salt)||0
-    };
-    const portion = Number(data.estimated_portion_g)||150;
-    const name = (data.name ? String(data.name) : 'KI-Schätzung').slice(0,80);
-    const confBadge = {low:'🟠', medium:'🟡', high:'🟢'}[data.confidence] || '';
-    resEl.innerHTML = `<div class="searchresult"><div style="flex:1;"><div class="n">📷 ${escapeHtml(name)} ${confBadge}</div>
-        <div class="b">${t('photo_disclaimer_short')} · ≈${Math.round(portion)} g · ${escapeHtml(data.note||'')}</div></div>
-        <div class="k">${fmtKcal(p100.kcal)}/100g</div></div>
-      <button class="btn small" id="photo-use-btn" style="margin-top:8px;">${t('photo_use_estimate')}</button>`;
-    document.getElementById('photo-use-btn').addEventListener('click',()=>{
-      openQtyModal({name: '📷 '+name, per100: p100, unitHint:'g', source:'ai_photo', lastAmount: Math.round(portion)});
-    });
-  }catch(err){
-    const code = err && err.code;
-    if(code==='not_granted') resEl.innerHTML = `<div class="empty">${t('photo_not_granted')}</div>`;
-    else if(code==='rate_limited') resEl.innerHTML = `<div class="empty">${t('photo_rate_limited')}</div>`;
-    else resEl.innerHTML = `<div class="empty">${t('photo_error')}</div>`;
-  }
 });
 
 /* =========================================================================
