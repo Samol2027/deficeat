@@ -351,7 +351,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card warn-card" id="safety-warning-card-profile" style="display:none;"></div>
       <div class="card" id="plateau-card-profile" style="display:none;"></div>
       <div class="card">
-        <div class="acc-header" id="acc-head-measurements"><div class="section-title" data-i18n="measurements_title" style="margin:0;">Körpermaße & Fortschrittsfotos</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-measurements"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">📏</span><div class="section-title" data-i18n="measurements_title" style="margin:0;">Körpermaße & Fortschrittsfotos</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-measurements">
           <div class="grid3">
             <div><label data-i18n="waist">Taille (cm)</label><input type="number" id="ms-waist" step="0.1"></div>
@@ -371,7 +371,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="acc-header" id="acc-head-basic"><div class="section-title" data-i18n="basic_data" style="margin:0;">Basisdaten</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-basic"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">🧍</span><div class="section-title" data-i18n="basic_data" style="margin:0;">Basisdaten</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-basic">
           <div class="row" style="margin-bottom:10px;"><div><b id="prof-bmi-val">--</b> <span style="font-size:12px;color:var(--muted);" data-i18n="bmi">BMI</span></div><span class="pill" id="prof-bmi-cat">--</span></div>
           <div class="grid2">
@@ -398,7 +398,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="acc-header" id="acc-head-goals"><div class="section-title" data-i18n="daily_goals" style="margin:0;">Tagesziele (manuell anpassbar)</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-goals"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">🎯</span><div class="section-title" data-i18n="daily_goals" style="margin:0;">Tagesziele (manuell anpassbar)</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-goals">
           <label data-i18n="kcal_goal">Kalorienziel</label><input type="number" id="g-kcal">
           <div class="grid3">
@@ -411,7 +411,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="acc-header" id="acc-head-settings"><div class="section-title" data-i18n="settings" style="margin:0;">Einstellungen</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-settings"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">⚙️</span><div class="section-title" data-i18n="settings" style="margin:0;">Einstellungen</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-settings">
           <div class="settings-row"><span data-i18n="language">Sprache</span>
             <select id="set-lang" style="width:auto;"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option></select>
@@ -431,7 +431,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="acc-header" id="acc-head-custom"><div class="section-title" data-i18n="manage_foods" style="margin:0;">Eigene Produkte &amp; Rezepte verwalten</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-custom"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">🍲</span><div class="section-title" data-i18n="manage_foods" style="margin:0;">Eigene Produkte &amp; Rezepte verwalten</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-custom">
           <div id="prof-custom-list"></div>
           <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
@@ -442,7 +442,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="acc-header" id="acc-head-privacy"><div class="section-title" data-i18n="data_privacy" style="margin:0;">Daten &amp; Datenschutz (DSGVO)</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-header" id="acc-head-privacy"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">🔒</span><div class="section-title" data-i18n="data_privacy" style="margin:0;">Daten &amp; Datenschutz (DSGVO)</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-privacy">
           <div class="help" data-i18n="gdpr_full">Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.</div>
           <button class="btn secondary" id="btn-export" data-i18n="export_btn">📤 Daten exportieren (JSON)</button>
@@ -3391,7 +3391,7 @@ function renderPlateauCard(targetEl){
     bodyHtml = `<div class="help">${ratio < 0.3 ? (DB.profile.goal==='lose' ? t('plateau_lose') : t('plateau_gain')) : t('plateau_none')}</div>`;
   }
   if(asAccordion){
-    targetEl.innerHTML = `<div class="acc-header" id="acc-head-plateau"><div class="section-title" style="margin:0;">${t('plateau_title')}</div><span class="acc-chevron">▾</span></div><div class="acc-body" id="acc-body-plateau">${bodyHtml}</div>`;
+    targetEl.innerHTML = `<div class="acc-header" id="acc-head-plateau"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">📉</span><div class="section-title" style="margin:0;">${t('plateau_title')}</div></div><span class="acc-chevron">▾</span></div><div class="acc-body" id="acc-body-plateau">${bodyHtml}</div>`;
     initAccordion('acc-head-plateau','acc-body-plateau');
   } else {
     targetEl.innerHTML = `<div class="section-title" style="margin-top:0;">${t('plateau_title')}</div>${bodyHtml}`;
