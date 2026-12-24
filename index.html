@@ -173,6 +173,9 @@ input:checked+.slider:before{transform:translateX(18px);}
 #app-splash img{width:140px;height:140px;border-radius:32px;box-shadow:0 10px 28px rgba(0,0,0,.25);}
 #app-splash .splash-title{margin-top:18px;font-size:24px;font-weight:800;color:#fff;letter-spacing:.03em;}
 #app-splash.hide{opacity:0;pointer-events:none;}
+.onb-dot{width:8px;height:8px;border-radius:4px;background:var(--border);transition:all .2s ease;}
+.onb-dot.active{background:var(--accent);width:22px;}
+.onb-dot.done{background:var(--accent);opacity:.5;}
 .nutriscore{display:inline-flex;font-weight:800;color:#fff;border-radius:6px;width:20px;height:20px;align-items:center;justify-content:center;font-size:11px;margin-left:6px;}
 .chart-wrap{position:relative;height:200px;}
 .hunger-btn{font-size:17px;padding:7px 0;}
@@ -203,17 +206,28 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="sub" style="color:var(--muted);font-size:13px;" data-i18n="onb_subtitle">Dein persönliches Kalorien- und Ernährungstagebuch</div>
     </div>
     <div class="card">
-      <div id="onb-step-1">
+      <div id="onb-progress" style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;"></div>
+
+      <div class="onb-step" id="onb-step-1">
+        <div style="font-weight:700;margin-bottom:10px;font-size:15px;" data-i18n="onb_step1_title">Über dich</div>
         <label data-i18n="gender">Geschlecht</label>
         <select id="onb-gender"><option value="f" data-i18n="female">Weiblich</option><option value="m" data-i18n="male">Männlich</option></select>
         <label data-i18n="age">Alter (Jahre)</label>
         <input type="number" id="onb-age" value="30" min="10" max="100">
+      </div>
+
+      <div class="onb-step" id="onb-step-2" style="display:none;">
+        <div style="font-weight:700;margin-bottom:10px;font-size:15px;" data-i18n="onb_step2_title">Größe & Gewicht</div>
         <label data-i18n="height">Größe (cm)</label>
         <input type="number" id="onb-height" value="170" min="100" max="230">
-        <div class="grid2">
-          <div><label data-i18n="weight_current">Aktuelles Gewicht (kg)</label><input type="number" id="onb-weight" value="75" min="30" max="300" step="0.1"></div>
-          <div><label data-i18n="weight_goal">Zielgewicht (kg)</label><input type="number" id="onb-goalweight" value="68" min="30" max="300" step="0.1"></div>
-        </div>
+        <label data-i18n="weight_current">Aktuelles Gewicht (kg)</label>
+        <input type="number" id="onb-weight" value="75" min="30" max="300" step="0.1">
+      </div>
+
+      <div class="onb-step" id="onb-step-3" style="display:none;">
+        <div style="font-weight:700;margin-bottom:10px;font-size:15px;" data-i18n="onb_step3_title">Zielgewicht & Aktivität</div>
+        <label data-i18n="weight_goal">Zielgewicht (kg)</label>
+        <input type="number" id="onb-goalweight" value="68" min="30" max="300" step="0.1">
         <label data-i18n="activity">Aktivitätslevel</label>
         <select id="onb-activity">
           <option value="1.2" data-i18n="act_1">Sitzend (wenig Bewegung)</option>
@@ -222,6 +236,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <option value="1.725" data-i18n="act_4">Sehr aktiv (6-7x Sport/Woche)</option>
           <option value="1.9" data-i18n="act_5">Extrem aktiv (körperliche Arbeit/Leistungssport)</option>
         </select>
+      </div>
+
+      <div class="onb-step" id="onb-step-4" style="display:none;">
+        <div style="font-weight:700;margin-bottom:10px;font-size:15px;" data-i18n="onb_step4_title">Dein Ziel</div>
         <label data-i18n="goal">Ziel</label>
         <select id="onb-goal">
           <option value="lose" data-i18n="goal_lose">Abnehmen</option>
@@ -230,9 +248,18 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </select>
         <label data-i18n="weekly_rate">Gewünschte wöchentliche Veränderung (kg)</label>
         <input type="number" id="onb-rate" value="0.5" min="0" max="1.5" step="0.1">
+      </div>
+
+      <div class="onb-step" id="onb-step-5" style="display:none;">
+        <div style="font-weight:700;margin-bottom:10px;font-size:15px;" data-i18n="onb_step5_title">Fast fertig!</div>
         <div class="help" data-i18n="gdpr_hint">Alle Daten werden ausschließlich lokal auf deinem Gerät gespeichert (keine Registrierung erforderlich). Mit "Los geht's" stimmst du der Datenschutzerklärung zu.</div>
         <button class="btn" id="onb-finish" data-i18n="start_btn">Los geht's</button>
         <div style="text-align:center;margin-top:10px;"><span class="linklike" id="onb-privacy-link" data-i18n="privacy_link">Datenschutzerklärung ansehen</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button class="btn secondary" id="onb-back-btn" style="flex:1;display:none;" data-i18n="onb_back">Zurück</button>
+        <button class="btn" id="onb-next-btn" style="flex:2;" data-i18n="onb_next">Weiter</button>
       </div>
     </div>
   </div>
@@ -282,7 +309,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 
   <!-- ============ STATS ============ -->
   <div class="screen" id="screen-stats">
-    <header class="topbar"><h1 data-i18n="stats_title">Statistiken</h1></header>
+    <header class="topbar"><div class="icon-btn" id="btn-back-stats">←</div><h1 data-i18n="stats_title">Statistiken</h1><div style="width:38px;"></div></header>
     <div style="padding:0 16px;">
       <div class="tabs">
         <button class="stat-tab active" data-range="7" data-i18n="7days">7 Tage</button>
@@ -299,7 +326,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 
   <!-- ============ EXERCISE ============ -->
   <div class="screen" id="screen-exercise">
-    <header class="topbar"><h1 data-i18n="exercise_title">Sport &amp; Bewegung</h1><div class="icon-btn" id="btn-add-exercise">+</div></header>
+    <header class="topbar"><div class="icon-btn" id="btn-back-exercise">←</div><h1 data-i18n="exercise_title">Sport &amp; Bewegung</h1><div class="icon-btn" id="btn-add-exercise">+</div></header>
     <div style="padding:0 16px;">
       <div class="card"><div class="row"><span data-i18n="burned_today">Heute verbrannt</span><b id="ex-today-total">0 kcal</b></div></div>
       <div class="section-title" data-i18n="todays_entries">Heutige Einträge</div>
@@ -311,6 +338,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   <div class="screen" id="screen-profile">
     <header class="topbar"><h1 data-i18n="profile_title">Profil &amp; Einstellungen</h1></header>
     <div style="padding:0 16px;">
+      <div class="card" id="profile-goto-stats" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">📊</span><b data-i18n="stats_title">Statistiken</b></div>
+        <span style="color:var(--muted);">›</span>
+      </div>
       <div class="card">
         <div class="row"><div><b id="prof-bmi-val">--</b> <span style="font-size:12px;color:var(--muted);" data-i18n="bmi">BMI</span></div><span class="pill" id="prof-bmi-cat">--</span></div>
       </div>
@@ -442,8 +473,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
     <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
-    <button data-screen="exercise"><span class="ic">🏃</span><span data-i18n="nav_exercise">Sport</span></button>
-    <button data-screen="stats"><span class="ic">📊</span><span data-i18n="nav_stats">Statistik</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
@@ -1088,7 +1117,9 @@ de:{
   progress_photos:'Fortschrittsfotos', add_photo:'+ Foto hinzufügen', no_photos:'Noch keine Fotos.', photos_privacy_note:'Fotos werden nur lokal auf deinem Gerät gespeichert.',
   alcohol_title:'Alkohol erfassen', alcohol_short:'Alkohol', beer:'Bier (0,5l)', wine:'Wein (0,2l)', spirit:'Spirituose (4cl)', custom_drink:'Eigenes Getränk',
   hunger_label:'Hungergefühl vor dem Essen (optional)', hunger_1:'Sehr hungrig', hunger_2:'Hungrig', hunger_3:'Neutral', hunger_4:'Satt', hunger_5:'Sehr satt/voll',
-  today_total_short:'Heute gesamt'
+  today_total_short:'Heute gesamt',
+  onb_next:'Weiter', onb_back:'Zurück', onb_step_of:'Schritt {n} von {total}',
+  onb_step1_title:'Über dich', onb_step2_title:'Größe & Gewicht', onb_step3_title:'Zielgewicht & Aktivität', onb_step4_title:'Dein Ziel', onb_step5_title:'Fast fertig!'
 },
 en:{
   onb_subtitle:'Your personal calorie and nutrition diary',
@@ -1165,7 +1196,9 @@ en:{
   progress_photos:'Progress photos', add_photo:'+ Add photo', no_photos:'No photos yet.', photos_privacy_note:'Photos are stored locally on your device only.',
   alcohol_title:'Log alcohol', alcohol_short:'Alcohol', beer:'Beer (0.5l)', wine:'Wine (0.2l)', spirit:'Spirit (4cl)', custom_drink:'Custom drink',
   hunger_label:'Hunger level before eating (optional)', hunger_1:'Very hungry', hunger_2:'Hungry', hunger_3:'Neutral', hunger_4:'Full', hunger_5:'Very full',
-  today_total_short:'Today total'
+  today_total_short:'Today total',
+  onb_next:'Next', onb_back:'Back', onb_step_of:'Step {n} of {total}',
+  onb_step1_title:'About you', onb_step2_title:'Height & weight', onb_step3_title:'Goal weight & activity', onb_step4_title:'Your goal', onb_step5_title:'Almost done!'
 },
 hu:{
   onb_subtitle:'A személyes kalória- és étrendnaplód',
@@ -1242,7 +1275,9 @@ hu:{
   progress_photos:'Haladási fotók', add_photo:'+ Fotó hozzáadása', no_photos:'Még nincsenek fotók.', photos_privacy_note:'A fotók kizárólag a készülékeden, helyben tárolódnak.',
   alcohol_title:'Alkohol rögzítése', alcohol_short:'Alkohol', beer:'Sör (0,5l)', wine:'Bor (0,2l)', spirit:'Tömény ital (4cl)', custom_drink:'Saját ital',
   hunger_label:'Éhségérzet evés előtt (opcionális)', hunger_1:'Nagyon éhes', hunger_2:'Éhes', hunger_3:'Semleges', hunger_4:'Jóllakott', hunger_5:'Nagyon jóllakott/tele',
-  today_total_short:'Mai összesen'
+  today_total_short:'Mai összesen',
+  onb_next:'Tovább', onb_back:'Vissza', onb_step_of:'{n}. / {total} lépés',
+  onb_step1_title:'Rólad', onb_step2_title:'Magasság & testsúly', onb_step3_title:'Célsúly & aktivitás', onb_step4_title:'A célod', onb_step5_title:'Már csak egy lépés!'
 }
 };
 function t(key){ const l = DB.settings.lang||'de'; return (I18N[l]&&I18N[l][key]) || I18N.de[key] || key; }
@@ -1353,6 +1388,30 @@ function bmiCategory(bmi){
 }
 
 /* ---------------- onboarding ---------------- */
+const ONB_STEPS = 5;
+let onbStep = 1;
+function renderOnbStep(){
+  for(let i=1;i<=ONB_STEPS;i++){
+    document.getElementById('onb-step-'+i).style.display = (i===onbStep) ? '' : 'none';
+  }
+  const prog = document.getElementById('onb-progress');
+  prog.innerHTML = '';
+  for(let i=1;i<=ONB_STEPS;i++){
+    const d = document.createElement('div');
+    d.className = 'onb-dot' + (i===onbStep ? ' active' : (i<onbStep ? ' done' : ''));
+    prog.appendChild(d);
+  }
+  document.getElementById('onb-back-btn').style.display = onbStep>1 ? '' : 'none';
+  document.getElementById('onb-next-btn').style.display = onbStep<ONB_STEPS ? '' : 'none';
+}
+document.getElementById('onb-next-btn').addEventListener('click',()=>{
+  if(onbStep<ONB_STEPS){ onbStep++; renderOnbStep(); }
+});
+document.getElementById('onb-back-btn').addEventListener('click',()=>{
+  if(onbStep>1){ onbStep--; renderOnbStep(); }
+});
+renderOnbStep();
+
 document.getElementById('onb-finish').addEventListener('click',()=>{
   const p = {
     gender: document.getElementById('onb-gender').value,
@@ -1596,6 +1655,9 @@ document.getElementById('wt-water-add').addEventListener('click',()=>{
 });
 function addWater(ml){ DB.water[viewDate] = (DB.water[viewDate]||0)+ml; saveDB(); renderDashboard(); toast('+'+ml+'ml'); }
 document.getElementById('qb-exercise').addEventListener('click',()=>showScreen('exercise'));
+document.getElementById('btn-back-exercise').addEventListener('click',()=>showScreen('dashboard'));
+document.getElementById('btn-back-stats').addEventListener('click',()=>showScreen('profile'));
+document.getElementById('profile-goto-stats').addEventListener('click',()=>showScreen('stats'));
 
 /* ---------------- alcohol ---------------- */
 document.getElementById('qb-alcohol').addEventListener('click',()=>{ renderAlcoholList(); openModal('modal-alcohol'); });
