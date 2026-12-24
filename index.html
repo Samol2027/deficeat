@@ -1975,25 +1975,27 @@ document.getElementById('new-task-cat-add').addEventListener('click', ()=>{
 // a vasárnapi heti tervezéshez: ha több nap hasonló, nem kell mindent újra felvinni.
 let copyPlanDaySelected = new Set();
 function openCopyPlanDayModal(){
-  const srcDate = plannerSelectedDate;
-  const lang = DB.settings.lang||'de';
-  const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
-  document.getElementById('copyplanday-from-label').textContent = `${t('copy_plan_from')}: ${WEEKDAY_NAMES[lang][(new Date(srcDate).getDay()+6)%7]} · ${fmt(new Date(srcDate))}`;
-  copyPlanDaySelected = new Set();
-  const wrap = document.getElementById('copyplanday-days'); wrap.innerHTML='';
-  for(let i=0;i<7;i++){
-    const d = new Date(plannerWeekStart); d.setDate(d.getDate()+i);
-    const ds = toLocalISODate(d);
-    if(ds===srcDate) continue;
-    const chip = document.createElement('div'); chip.className='cat-chip';
-    chip.textContent = `${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]} ${d.getDate()}`;
-    chip.addEventListener('click',()=>{
-      if(copyPlanDaySelected.has(ds)){ copyPlanDaySelected.delete(ds); chip.classList.remove('selected'); }
-      else{ copyPlanDaySelected.add(ds); chip.classList.add('selected'); }
-    });
-    wrap.appendChild(chip);
-  }
   openModal('modal-copyplanday');
+  try{
+    const srcDate = plannerSelectedDate;
+    const lang = DB.settings.lang||'de';
+    const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
+    document.getElementById('copyplanday-from-label').textContent = `${t('copy_plan_from')}: ${WEEKDAY_NAMES[lang][(new Date(srcDate).getDay()+6)%7]} · ${fmt(new Date(srcDate))}`;
+    copyPlanDaySelected = new Set();
+    const wrap = document.getElementById('copyplanday-days'); wrap.innerHTML='';
+    for(let i=0;i<7;i++){
+      const d = new Date(plannerWeekStart); d.setDate(d.getDate()+i);
+      const ds = toLocalISODate(d);
+      if(ds===srcDate) continue;
+      const chip = document.createElement('div'); chip.className='cat-chip';
+      chip.textContent = `${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]} ${d.getDate()}`;
+      chip.addEventListener('click',()=>{
+        if(copyPlanDaySelected.has(ds)){ copyPlanDaySelected.delete(ds); chip.classList.remove('selected'); }
+        else{ copyPlanDaySelected.add(ds); chip.classList.add('selected'); }
+      });
+      wrap.appendChild(chip);
+    }
+  }catch(e){ toast('ERR: '+e.message); }
 }
 document.getElementById('copyplanday-cancel').addEventListener('click', ()=>closeModal('modal-copyplanday'));
 document.getElementById('copyplanday-confirm').addEventListener('click', ()=>{
