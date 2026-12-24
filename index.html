@@ -604,6 +604,20 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   </div>
 </div>
 
+<!-- ============ COPY PLANNED DAY MODAL (heti tervezéshez: egy nap tervét gyorsan rámásolni a hét más napjaira) ============ -->
+<div class="modal-bg" id="modal-copyplanday">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="copy_plan_title">Tagesplan kopieren</h2>
+    <div class="help" id="copyplanday-from-label"></div>
+    <label data-i18n="copy_plan_to_days">Auf welche Tage?</label>
+    <div id="copyplanday-days" class="cat-picker"></div>
+    <div class="help" data-i18n="copy_hint">Bestehende Einträge am Zieltag bleiben erhalten; die kopierten Einträge werden hinzugefügt.</div>
+    <button class="btn" id="copyplanday-confirm" data-i18n="copy_btn">Kopieren</button>
+    <button class="btn secondary" id="copyplanday-cancel" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+
 <!-- ============ TASK MODAL (Heti tervező: szabad szöveges teendők, pl. főzés, takarítás, sport) ============ -->
 <div class="modal-bg" id="modal-task">
   <div class="modal">
@@ -611,12 +625,15 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <h2 data-i18n="add_task">Aufgabe hinzufügen</h2>
     <label data-i18n="task_text">Was?</label><input type="text" id="task-text" placeholder="z. B. Kochen, Putzen, Sport...">
     <label data-i18n="task_time_optional">Uhrzeit (optional)</label><input type="time" id="task-time">
-    <label data-i18n="task_category">Kategorie</label>
-    <div id="task-cat-picker" class="cat-picker"></div>
-    <div style="margin:-6px 0 10px;"><span id="task-cat-manage-link" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="manage_task_cats">🎨 Kategorien verwalten</span></div>
-    <div class="row" style="align-items:center;gap:8px;margin-bottom:12px;">
-      <input type="checkbox" id="task-repeat" style="width:auto;">
-      <label for="task-repeat" data-i18n="task_repeat_weekly" style="margin:0;">Jede Woche wiederholen</label>
+    <div style="margin:2px 0 10px;"><span id="task-more-toggle" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="task_more_options">+ Kategorie, Wiederholung...</span></div>
+    <div id="task-more-options" style="display:none;">
+      <label data-i18n="task_category">Kategorie</label>
+      <div id="task-cat-picker" class="cat-picker"></div>
+      <div style="margin:-6px 0 10px;"><span id="task-cat-manage-link" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="manage_task_cats">🎨 Kategorien verwalten</span></div>
+      <div class="row" style="align-items:center;gap:8px;margin-bottom:12px;">
+        <input type="checkbox" id="task-repeat" style="width:auto;">
+        <label for="task-repeat" data-i18n="task_repeat_weekly" style="margin:0;">Jede Woche wiederholen</label>
+      </div>
     </div>
     <button class="btn" id="task-save" data-i18n="add_btn">Hinzufügen</button>
     <button class="btn secondary" id="task-cancel" data-i18n="cancel_btn">Abbrechen</button>
@@ -1045,6 +1062,7 @@ de:{
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
+  copy_plan_day:'Tag kopieren', copy_plan_title:'Tagesplan kopieren', copy_plan_from:'Von', copy_plan_to_days:'Auf welche Tage?', task_more_options:'+ Kategorie, Wiederholung...',
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
@@ -1121,6 +1139,7 @@ en:{
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
+  copy_plan_day:'Copy day', copy_plan_title:'Copy day plan', copy_plan_from:'From', copy_plan_to_days:'To which days?', task_more_options:'+ Category, repeat...',
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
@@ -1197,6 +1216,7 @@ hu:{
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
+  copy_plan_day:'Nap másolása', copy_plan_title:'Napi terv másolása', copy_plan_from:'Honnan', copy_plan_to_days:'Mely napokra?', task_more_options:'+ Kategória, ismétlődés...',
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
@@ -1889,9 +1909,15 @@ function openPlannerAddTask(date){
   document.getElementById('task-text').value = '';
   document.getElementById('task-time').value = '';
   document.getElementById('task-repeat').checked = false;
+  document.getElementById('task-more-options').style.display = 'none';
+  document.getElementById('task-more-toggle').style.display = 'block';
   renderTaskCatPicker();
   openModal('modal-task');
 }
+document.getElementById('task-more-toggle').addEventListener('click', ()=>{
+  document.getElementById('task-more-options').style.display = 'block';
+  document.getElementById('task-more-toggle').style.display = 'none';
+});
 document.getElementById('task-cancel').addEventListener('click', ()=>closeModal('modal-task'));
 document.getElementById('task-save').addEventListener('click', ()=>{
   const text = document.getElementById('task-text').value.trim();
@@ -1944,6 +1970,48 @@ document.getElementById('new-task-cat-add').addEventListener('click', ()=>{
   saveDB();
   document.getElementById('new-task-cat-name').value='';
   renderTaskCatsList();
+});
+// Egy nap teljes tervének (étkezések + sport) gyors másolása a hét más napjaira —
+// a vasárnapi heti tervezéshez: ha több nap hasonló, nem kell mindent újra felvinni.
+let copyPlanDaySelected = new Set();
+function openCopyPlanDayModal(){
+  const srcDate = plannerSelectedDate;
+  const lang = DB.settings.lang||'de';
+  const fmt = d => d.toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
+  document.getElementById('copyplanday-from-label').textContent = `${t('copy_plan_from')}: ${WEEKDAY_NAMES[lang][(new Date(srcDate).getDay()+6)%7]} · ${fmt(new Date(srcDate))}`;
+  copyPlanDaySelected = new Set();
+  const wrap = document.getElementById('copyplanday-days'); wrap.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d = new Date(plannerWeekStart); d.setDate(d.getDate()+i);
+    const ds = toLocalISODate(d);
+    if(ds===srcDate) continue;
+    const chip = document.createElement('div'); chip.className='cat-chip';
+    chip.textContent = `${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]} ${d.getDate()}`;
+    chip.addEventListener('click',()=>{
+      if(copyPlanDaySelected.has(ds)){ copyPlanDaySelected.delete(ds); chip.classList.remove('selected'); }
+      else{ copyPlanDaySelected.add(ds); chip.classList.add('selected'); }
+    });
+    wrap.appendChild(chip);
+  }
+  openModal('modal-copyplanday');
+}
+document.getElementById('copyplanday-cancel').addEventListener('click', ()=>closeModal('modal-copyplanday'));
+document.getElementById('copyplanday-confirm').addEventListener('click', ()=>{
+  const srcDate = plannerSelectedDate;
+  const mealSrc = DB.mealPlan[srcDate]||[];
+  const exSrc = DB.exercisePlan[srcDate]||[];
+  if(mealSrc.length===0 && exSrc.length===0){ toast(t('no_entries')); return; }
+  if(copyPlanDaySelected.size===0) return;
+  copyPlanDaySelected.forEach(ds=>{
+    if(!DB.mealPlan[ds]) DB.mealPlan[ds]=[];
+    mealSrc.forEach(it=>{ DB.mealPlan[ds].push(Object.assign({}, it, {id:uid(), eaten:false, diaryEntryId:undefined, nutrition:Object.assign({}, it.nutrition)})); });
+    if(!DB.exercisePlan[ds]) DB.exercisePlan[ds]=[];
+    exSrc.forEach(it=>{ DB.exercisePlan[ds].push(Object.assign({}, it, {id:uid(), done:false, exerciseEntryId:undefined})); });
+  });
+  saveDB();
+  closeModal('modal-copyplanday');
+  renderPlannerScreen();
+  toast(t('added'));
 });
 // A tervezett (még nem feltétlenül elfogyasztott) kalória egy adott napra — ez a heti
 // tervezés lényege: vasárnap előre be lehet állítani minden nap étkezéseit, és itt,
@@ -2041,8 +2109,10 @@ function renderPlannerScreen(){
   });
   html += `</div>`;
   html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
+  html += `<div style="margin-top:8px;text-align:right;"><span class="linklike" id="plan-copy-day-link">📋 ${t('copy_plan_day')}</span></div>`;
   card.innerHTML = html;
   el.appendChild(card);
+  document.getElementById('plan-copy-day-link').addEventListener('click', openCopyPlanDayModal);
   el.querySelectorAll('[data-add-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, mealId] = b.dataset.addMeal.split('|');
     openPlannerAddFood(date, mealId);
