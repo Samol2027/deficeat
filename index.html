@@ -169,6 +169,10 @@ input:checked+.slider:before{transform:translateX(18px);}
 .ic-del{background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;flex:none;}
 .linklike{color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;}
 .linklike-btn{background:none;border:none;padding:0;color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;font-family:inherit;}
+#app-splash{position:fixed;inset:0;z-index:9999;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;}
+#app-splash img{width:140px;height:140px;border-radius:32px;box-shadow:0 10px 28px rgba(0,0,0,.25);}
+#app-splash .splash-title{margin-top:18px;font-size:24px;font-weight:800;color:#fff;letter-spacing:.03em;}
+#app-splash.hide{opacity:0;pointer-events:none;}
 .nutriscore{display:inline-flex;font-weight:800;color:#fff;border-radius:6px;width:20px;height:20px;align-items:center;justify-content:center;font-size:11px;margin-left:6px;}
 .chart-wrap{position:relative;height:200px;}
 .hunger-btn{font-size:17px;padding:7px 0;}
@@ -184,6 +188,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 </style>
 </head>
 <body>
+<!-- ============ SPLASH (induló képernyő): az app ikonja + neve, pár másodpercig látható induláskor ============ -->
+<div id="app-splash">
+  <img src="icon-512.png" alt="DEFICEAT">
+  <div class="splash-title">DEFICEAT</div>
+</div>
 <div id="app">
 
   <!-- ============ ONBOARDING ============ -->
@@ -2077,8 +2086,11 @@ function renderPlannerScreen(){
     if(items.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
     items.forEach(it=>{
       dayTotal += it.nutrition.kcal;
-      html += `<div class="plan-item">
-        <span class="plan-item-name">${escapeHtml(it.name)}</span>
+      html += `<div class="plan-item" style="align-items:flex-start;">
+        <div style="flex:1;min-width:0;">
+          <div class="plan-item-name">${escapeHtml(it.name)}</div>
+          <div class="macro-badges" style="margin-top:2px;"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(it.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(it.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(it.nutrition.prot)}</span></div>
+        </div>
         <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
         <span class="plan-check${it.eaten?' done':''}" data-eat="${dateStr}|${it.id}">✓</span>
         <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
@@ -3404,6 +3416,15 @@ function init(){
   }
 }
 init();
+
+// Induló képernyő (splash): az app ikonja és neve legalább ennyi ideig látszik
+// megnyitáskor, mielőtt a tényleges tartalomra vált, hogy jobban beégjen a márka.
+setTimeout(()=>{
+  const splash = document.getElementById('app-splash');
+  if(!splash) return;
+  splash.classList.add('hide');
+  setTimeout(()=>splash.remove(), 500);
+}, 1800);
 
 // Service worker regisztrálása: ettől nyílik meg az app internet nélkül is,
 // mert a böngésző ilyenkor a korábban elmentett verziót tölti be.
