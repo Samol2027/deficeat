@@ -2582,6 +2582,16 @@ function init(){
   }
 }
 init();
+
+// Service worker regisztrálása: ettől nyílik meg az app internet nélkül is,
+// mert a böngésző ilyenkor a korábban elmentett verziót tölti be.
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {
+      /* nem elérhető (pl. régi böngésző) – az app ettől még simán fut online */
+    });
+  });
+}
 </script>
 </body>
 </html>
