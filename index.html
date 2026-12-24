@@ -433,24 +433,24 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div class="card">
-        <div class="section-title" data-i18n="data_privacy">Daten &amp; Datenschutz (DSGVO)</div>
-        <div class="help" data-i18n="gdpr_full">Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.</div>
-        <button class="btn secondary" id="btn-export" data-i18n="export_btn">📤 Daten exportieren (JSON)</button>
-        <button class="btn secondary" id="btn-import-trigger" data-i18n="import_btn">📥 Daten importieren</button>
-        <input type="file" id="btn-import" accept="application/json" style="display:none;">
-        <button class="btn danger" id="btn-delete-all" data-i18n="delete_all_btn">🗑 Alle Daten löschen</button>
-      </div>
-      <div class="card">
-        <div class="section-title" data-i18n="bulk_import_title">📥 Receptek &amp; termékek tömeges importálása</div>
-        <div class="help" data-i18n="bulk_import_help">Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.</div>
-        <button class="btn secondary" id="btn-bulk-import-trigger" data-i18n="bulk_import_btn">📥 Fájl kiválasztása</button>
-        <input type="file" id="btn-bulk-import" accept="application/json" style="display:none;">
-      </div>
-      <div class="card">
         <div class="acc-header" id="acc-head-custom"><div class="section-title" data-i18n="manage_foods" style="margin:0;">Eigene Produkte &amp; Rezepte verwalten</div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-custom">
           <div id="prof-custom-list"></div>
           <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
+          <div class="section-title" data-i18n="bulk_import_title">📥 Receptek &amp; termékek tömeges importálása</div>
+          <div class="help" data-i18n="bulk_import_help">Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.</div>
+          <button class="btn secondary" id="btn-bulk-import-trigger" data-i18n="bulk_import_btn">📥 Fájl kiválasztása</button>
+          <input type="file" id="btn-bulk-import" accept="application/json" style="display:none;">
+        </div>
+      </div>
+      <div class="card">
+        <div class="acc-header" id="acc-head-privacy"><div class="section-title" data-i18n="data_privacy" style="margin:0;">Daten &amp; Datenschutz (DSGVO)</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-privacy">
+          <div class="help" data-i18n="gdpr_full">Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.</div>
+          <button class="btn secondary" id="btn-export" data-i18n="export_btn">📤 Daten exportieren (JSON)</button>
+          <button class="btn secondary" id="btn-import-trigger" data-i18n="import_btn">📥 Daten importieren</button>
+          <input type="file" id="btn-import" accept="application/json" style="display:none;">
+          <button class="btn danger" id="btn-delete-all" data-i18n="delete_all_btn">🗑 Alle Daten löschen</button>
         </div>
       </div>
       <div style="text-align:center;color:var(--muted);font-size:11px;padding:10px 0 20px;">DEFICEAT v1.0 · <span id="app-build"></span></div>
@@ -1686,7 +1686,7 @@ function initAccordion(headId, bodyId){
     head.classList.toggle('open', open);
   });
 }
-['measurements','basic','goals','settings','custom'].forEach(k=>initAccordion('acc-head-'+k,'acc-body-'+k));
+['measurements','basic','goals','settings','custom','privacy'].forEach(k=>initAccordion('acc-head-'+k,'acc-body-'+k));
 
 /* ---------------- alcohol ---------------- */
 document.getElementById('qb-alcohol').addEventListener('click',()=>{ renderAlcoholList(); openModal('modal-alcohol'); });
