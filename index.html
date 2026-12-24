@@ -3372,27 +3372,32 @@ function renderProgressGallery(){
 function renderPlateauCard(targetEl){
   if(!targetEl) return;
   if(!DB.profile || DB.profile.goal==='maintain'){ targetEl.style.display='none'; return; }
+  const asAccordion = targetEl.id === 'plateau-card-profile';
   const since = new Date(); since.setDate(since.getDate()-14);
   const sinceStr = toLocalISODate(since);
   const recent = DB.weight.filter(w=>w.date>=sinceStr);
   targetEl.style.display='block';
-  if(recent.length<6){ targetEl.innerHTML = `<div class="section-title" style="margin-top:0;">${t('plateau_title')}</div><div class="help">${t('plateau_need_data')}</div>`; return; }
-  const x0 = new Date(recent[0].date).getTime();
-  const xs = recent.map(w=>(new Date(w.date).getTime()-x0)/86400000);
-  const ys = recent.map(w=>w.kg);
-  const n2=xs.length, sx=xs.reduce((a,b)=>a+b,0), sy=ys.reduce((a,b)=>a+b,0);
-  const sxy=xs.reduce((a,b,i)=>a+b*ys[i],0), sxx=xs.reduce((a,b)=>a+b*b,0);
-  const slope = (n2*sxy - sx*sy)/(n2*sxx - sx*sx || 1); // kg/day
-  const weeklyRateActual = slope*7;
-  const desiredWeekly = (DB.profile.goal==='lose') ? -Math.abs(DB.profile.rate) : Math.abs(DB.profile.rate);
-  const ratio = desiredWeekly!==0 ? (weeklyRateActual/desiredWeekly) : 1;
-  let html = `<div class="section-title" style="margin-top:0;">${t('plateau_title')}</div>`;
-  if(ratio < 0.3){
-    html += `<div class="help">${DB.profile.goal==='lose' ? t('plateau_lose') : t('plateau_gain')}</div>`;
+  let bodyHtml;
+  if(recent.length<6){
+    bodyHtml = `<div class="help">${t('plateau_need_data')}</div>`;
   } else {
-    html += `<div class="help">${t('plateau_none')}</div>`;
+    const x0 = new Date(recent[0].date).getTime();
+    const xs = recent.map(w=>(new Date(w.date).getTime()-x0)/86400000);
+    const ys = recent.map(w=>w.kg);
+    const n2=xs.length, sx=xs.reduce((a,b)=>a+b,0), sy=ys.reduce((a,b)=>a+b,0);
+    const sxy=xs.reduce((a,b,i)=>a+b*ys[i],0), sxx=xs.reduce((a,b)=>a+b*b,0);
+    const slope = (n2*sxy - sx*sy)/(n2*sxx - sx*sx || 1); // kg/day
+    const weeklyRateActual = slope*7;
+    const desiredWeekly = (DB.profile.goal==='lose') ? -Math.abs(DB.profile.rate) : Math.abs(DB.profile.rate);
+    const ratio = desiredWeekly!==0 ? (weeklyRateActual/desiredWeekly) : 1;
+    bodyHtml = `<div class="help">${ratio < 0.3 ? (DB.profile.goal==='lose' ? t('plateau_lose') : t('plateau_gain')) : t('plateau_none')}</div>`;
   }
-  targetEl.innerHTML = html;
+  if(asAccordion){
+    targetEl.innerHTML = `<div class="acc-header" id="acc-head-plateau"><div class="section-title" style="margin:0;">${t('plateau_title')}</div><span class="acc-chevron">▾</span></div><div class="acc-body" id="acc-body-plateau">${bodyHtml}</div>`;
+    initAccordion('acc-head-plateau','acc-body-plateau');
+  } else {
+    targetEl.innerHTML = `<div class="section-title" style="margin-top:0;">${t('plateau_title')}</div>${bodyHtml}`;
+  }
 }
 function renderProfileCustomList(){
   const el = document.getElementById('prof-custom-list');
