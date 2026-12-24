@@ -519,6 +519,9 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <input type="number" id="rcp-totalmass">
     <div class="help" id="rcp-sum-hint"></div>
     <div class="macro-badges" id="rcp-sum-macros"></div>
+    <label data-i18n="serving_size">Portionsgröße (g, optional)</label>
+    <input type="number" id="rcp-servingsize" min="0">
+    <div class="help" id="rcp-serving-hint" data-i18n="serving_size_hint">Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.</div>
     <button class="btn" id="rcp-save" data-i18n="save_btn">Speichern</button>
     <button class="btn secondary" id="rcp-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
@@ -817,6 +820,7 @@ de:{
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
   total_mass:'Gesamtgewicht fertiges Gericht (g)', add_exercise:'Sport hinzufügen', exercise_type:'Art',
+  serving_size:'Portionsgröße (g, optional)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)',
   custom_name:'Eigene Bezeichnung', met_value:'MET-Wert', duration_min:'Dauer (Minuten)',
   auto_calc_calories:'Automatisch berechnete Kalorien', manual_override:'Oder manuell Kalorien eingeben',
   log_weight:'Gewicht erfassen', log_water:'Wasser erfassen', custom_amount:'Eigene Menge (ml)', close_btn:'Schließen',
@@ -886,6 +890,7 @@ en:{
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
   total_mass:'Total mass of finished dish (g)', add_exercise:'Add exercise', exercise_type:'Type',
+  serving_size:'Serving size (g, optional)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)',
   custom_name:'Custom name', met_value:'MET value', duration_min:'Duration (minutes)',
   auto_calc_calories:'Auto-calculated calories', manual_override:'Or enter calories manually',
   log_weight:'Log weight', log_water:'Log water', custom_amount:'Custom amount (ml)', close_btn:'Close',
@@ -955,6 +960,7 @@ hu:{
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
   total_mass:'Kész étel össztömege (g)', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
+  serving_size:'Egy adag mérete (g, opcionális)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)',
   custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
   auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát',
   log_weight:'Testsúly rögzítése', log_water:'Víz rögzítése', custom_amount:'Egyéni mennyiség (ml)', close_btn:'Bezárás',
@@ -1529,7 +1535,7 @@ function renderOwnList(){
       ${favStar}
       <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
-    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:item.type, refId:f.id}));
+    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:item.type, refId:f.id, lastAmount:(item.type==='recipe'&&f.servingSize)?f.servingSize:undefined}));
     el.appendChild(row);
   });
   el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',(ev)=>{
@@ -1559,7 +1565,8 @@ function renderRecipesScreen(){
   DB.recipes.forEach(r=>{
     const card = document.createElement('div'); card.className='recipe-card';
     const thumb = r.image ? `<img class="rc-thumb" src="${r.image}">` : `<div class="rc-ph">🍲</div>`;
-    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g</div></div>
+    const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)} kcal)` : '';
+    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div></div>
       <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
@@ -1610,7 +1617,7 @@ async function doFoodSearch(q){
       const row = document.createElement('div'); row.className='searchresult';
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
       row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(r.name)}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
-      row.addEventListener('click',()=>openQtyModal({name:r.name, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id}));
+      row.addEventListener('click',()=>openQtyModal({name:r.name, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
       el.appendChild(row);
     });
   }
@@ -1957,6 +1964,7 @@ function openRecipeModal(id){
     const r = DB.recipes.find(x=>x.id===id);
     document.getElementById('rcp-name').value = r.name;
     document.getElementById('rcp-totalmass').value = r.totalMass;
+    document.getElementById('rcp-servingsize').value = r.servingSize||'';
     const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0),0);
     recipeMassAuto = Math.abs((r.totalMass||0) - ingSum) < 0.5; // unchanged from the auto-sum -> keep auto-syncing
     r.ingredients.forEach(ing=>addIngredientRow(ing));
@@ -1964,6 +1972,7 @@ function openRecipeModal(id){
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-totalmass').value='';
+    document.getElementById('rcp-servingsize').value='';
     recipeMassAuto = true;
     addIngredientRow();
     editingRecipeImage = null;
@@ -2121,7 +2130,23 @@ function updateRecipeSum(){
   } else {
     macros.innerHTML = `<span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(totalCarb)} g</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(totalFat)} g</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(totalProt)} g</span>`;
   }
+  updateServingHint(per100kcal);
 }
+// Egy adag mérete (g) opcionális mező: amint megadod, azonnal megmutatjuk, kb. hány kcal egy adag,
+// a receptnél aktuálisan számolt 100 g-ra jutó kalóriaérték alapján — ez a recept mentésekor is
+// elmentésre kerül, és bármikor szabadon módosítható (pl. ha máskor más mennyiséget főzöl).
+function updateServingHint(per100kcal){
+  const hintEl = document.getElementById('rcp-serving-hint');
+  if(!hintEl) return;
+  const g = parseFloat(document.getElementById('rcp-servingsize').value);
+  if(g>0 && per100kcal>0){
+    const kcal = Math.round(per100kcal*g/100);
+    hintEl.textContent = t('per_serving_hint').replace('{kcal}', kcal).replace('{g}', g);
+  } else {
+    hintEl.textContent = t('serving_size_hint');
+  }
+}
+document.getElementById('rcp-servingsize').addEventListener('input', ()=>updateRecipeSum());
 document.getElementById('rcp-save').addEventListener('click',()=>{
   const name = document.getElementById('rcp-name').value.trim();
   if(!name){ toast('Name?'); return; }
@@ -2141,7 +2166,8 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   if(ingredients.length===0){ toast('Zutaten?'); return; }
   const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null};
+  const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
