@@ -186,6 +186,12 @@ input:checked+.slider:before{transform:translateX(18px);}
 textarea{resize:vertical;min-height:50px;}
 .help{font-size:11.5px;color:var(--muted);margin-top:4px;}
 .section-title{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.acc-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.acc-header .section-title{margin:0;}
+.acc-chevron{font-size:12px;color:var(--muted);transition:transform .2s ease;margin-left:8px;flex-shrink:0;}
+.acc-header.open .acc-chevron{transform:rotate(180deg);}
+.acc-body{display:none;overflow:hidden;}
+.acc-body.open{display:block;margin-top:10px;}
 ::-webkit-scrollbar{display:none;}
 body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 </style>
@@ -348,74 +354,82 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card warn-card" id="safety-warning-card-profile" style="display:none;"></div>
       <div class="card" id="plateau-card-profile" style="display:none;"></div>
       <div class="card">
-        <div class="section-title" data-i18n="measurements_title">Körpermaße & Fortschrittsfotos</div>
-        <div class="grid3">
-          <div><label data-i18n="waist">Taille (cm)</label><input type="number" id="ms-waist" step="0.1"></div>
-          <div><label data-i18n="hips">Hüfte (cm)</label><input type="number" id="ms-hips" step="0.1"></div>
-          <div><label data-i18n="chest">Brust (cm)</label><input type="number" id="ms-chest" step="0.1"></div>
+        <div class="acc-header" id="acc-head-measurements"><div class="section-title" data-i18n="measurements_title" style="margin:0;">Körpermaße & Fortschrittsfotos</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-measurements">
+          <div class="grid3">
+            <div><label data-i18n="waist">Taille (cm)</label><input type="number" id="ms-waist" step="0.1"></div>
+            <div><label data-i18n="hips">Hüfte (cm)</label><input type="number" id="ms-hips" step="0.1"></div>
+            <div><label data-i18n="chest">Brust (cm)</label><input type="number" id="ms-chest" step="0.1"></div>
+          </div>
+          <div class="grid2">
+            <div><label data-i18n="arm">Arm (cm)</label><input type="number" id="ms-arm" step="0.1"></div>
+            <div><label data-i18n="thigh">Oberschenkel (cm)</label><input type="number" id="ms-thigh" step="0.1"></div>
+          </div>
+          <button class="btn secondary" id="ms-save" data-i18n="add_measurement">Maße erfassen</button>
+          <div id="ms-list" style="margin-top:8px;"></div>
+          <div class="section-title" data-i18n="progress_photos">Fortschrittsfotos</div>
+          <div class="help" data-i18n="photos_privacy_note">Fotos werden nur lokal auf deinem Gerät gespeichert.</div>
+          <input type="file" id="photo-progress-input" accept="image/*" capture="environment" style="margin:8px 0;">
+          <div id="photo-progress-gallery" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0;"></div>
         </div>
-        <div class="grid2">
-          <div><label data-i18n="arm">Arm (cm)</label><input type="number" id="ms-arm" step="0.1"></div>
-          <div><label data-i18n="thigh">Oberschenkel (cm)</label><input type="number" id="ms-thigh" step="0.1"></div>
-        </div>
-        <button class="btn secondary" id="ms-save" data-i18n="add_measurement">Maße erfassen</button>
-        <div id="ms-list" style="margin-top:8px;"></div>
-        <div class="section-title" data-i18n="progress_photos">Fortschrittsfotos</div>
-        <div class="help" data-i18n="photos_privacy_note">Fotos werden nur lokal auf deinem Gerät gespeichert.</div>
-        <input type="file" id="photo-progress-input" accept="image/*" capture="environment" style="margin:8px 0;">
-        <div id="photo-progress-gallery" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0;"></div>
       </div>
       <div class="card">
-        <div class="section-title" data-i18n="basic_data">Basisdaten</div>
-        <div class="grid2">
-          <div><label data-i18n="gender">Geschlecht</label><select id="p-gender"><option value="f" data-i18n="female">Weiblich</option><option value="m" data-i18n="male">Männlich</option></select></div>
-          <div><label data-i18n="age">Alter</label><input type="number" id="p-age"></div>
+        <div class="acc-header" id="acc-head-basic"><div class="section-title" data-i18n="basic_data" style="margin:0;">Basisdaten</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-basic">
+          <div class="grid2">
+            <div><label data-i18n="gender">Geschlecht</label><select id="p-gender"><option value="f" data-i18n="female">Weiblich</option><option value="m" data-i18n="male">Männlich</option></select></div>
+            <div><label data-i18n="age">Alter</label><input type="number" id="p-age"></div>
+          </div>
+          <div class="grid2">
+            <div><label data-i18n="height">Größe (cm)</label><input type="number" id="p-height"></div>
+            <div><label data-i18n="weight_current">Gewicht (kg)</label><input type="number" id="p-weight" step="0.1"></div>
+          </div>
+          <label data-i18n="weight_goal">Zielgewicht (kg)</label><input type="number" id="p-goalweight" step="0.1">
+          <label data-i18n="activity">Aktivitätslevel</label>
+          <select id="p-activity">
+            <option value="1.2" data-i18n="act_1">Sitzend (wenig Bewegung)</option>
+            <option value="1.375" data-i18n="act_2">Leicht aktiv</option>
+            <option value="1.55" data-i18n="act_3">Mäßig aktiv</option>
+            <option value="1.725" data-i18n="act_4">Sehr aktiv</option>
+            <option value="1.9" data-i18n="act_5">Extrem aktiv</option>
+          </select>
+          <label data-i18n="goal">Ziel</label>
+          <select id="p-goal"><option value="lose" data-i18n="goal_lose">Abnehmen</option><option value="maintain" data-i18n="goal_maintain">Halten</option><option value="gain" data-i18n="goal_gain">Zunehmen</option></select>
+          <label data-i18n="weekly_rate">Wöchentliche Veränderung (kg)</label><input type="number" id="p-rate" step="0.1">
+          <button class="btn secondary" id="p-recalc" data-i18n="recalc_btn">Ziele neu berechnen</button>
         </div>
-        <div class="grid2">
-          <div><label data-i18n="height">Größe (cm)</label><input type="number" id="p-height"></div>
-          <div><label data-i18n="weight_current">Gewicht (kg)</label><input type="number" id="p-weight" step="0.1"></div>
-        </div>
-        <label data-i18n="weight_goal">Zielgewicht (kg)</label><input type="number" id="p-goalweight" step="0.1">
-        <label data-i18n="activity">Aktivitätslevel</label>
-        <select id="p-activity">
-          <option value="1.2" data-i18n="act_1">Sitzend (wenig Bewegung)</option>
-          <option value="1.375" data-i18n="act_2">Leicht aktiv</option>
-          <option value="1.55" data-i18n="act_3">Mäßig aktiv</option>
-          <option value="1.725" data-i18n="act_4">Sehr aktiv</option>
-          <option value="1.9" data-i18n="act_5">Extrem aktiv</option>
-        </select>
-        <label data-i18n="goal">Ziel</label>
-        <select id="p-goal"><option value="lose" data-i18n="goal_lose">Abnehmen</option><option value="maintain" data-i18n="goal_maintain">Halten</option><option value="gain" data-i18n="goal_gain">Zunehmen</option></select>
-        <label data-i18n="weekly_rate">Wöchentliche Veränderung (kg)</label><input type="number" id="p-rate" step="0.1">
-        <button class="btn secondary" id="p-recalc" data-i18n="recalc_btn">Ziele neu berechnen</button>
       </div>
       <div class="card">
-        <div class="section-title" data-i18n="daily_goals">Tagesziele (manuell anpassbar)</div>
-        <label data-i18n="kcal_goal">Kalorienziel</label><input type="number" id="g-kcal">
-        <div class="grid3">
-          <div><label>Eiweiß (g)</label><input type="number" id="g-prot"></div>
-          <div><label>Fett (g)</label><input type="number" id="g-fat"></div>
-          <div><label>Kohlenh. (g)</label><input type="number" id="g-carb"></div>
+        <div class="acc-header" id="acc-head-goals"><div class="section-title" data-i18n="daily_goals" style="margin:0;">Tagesziele (manuell anpassbar)</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-goals">
+          <label data-i18n="kcal_goal">Kalorienziel</label><input type="number" id="g-kcal">
+          <div class="grid3">
+            <div><label>Eiweiß (g)</label><input type="number" id="g-prot"></div>
+            <div><label>Fett (g)</label><input type="number" id="g-fat"></div>
+            <div><label>Kohlenh. (g)</label><input type="number" id="g-carb"></div>
+          </div>
+          <label data-i18n="water_goal">Wasserziel (ml)</label><input type="number" id="g-water">
+          <button class="btn secondary" id="g-save" data-i18n="save_btn">Speichern</button>
         </div>
-        <label data-i18n="water_goal">Wasserziel (ml)</label><input type="number" id="g-water">
-        <button class="btn secondary" id="g-save" data-i18n="save_btn">Speichern</button>
       </div>
       <div class="card">
-        <div class="section-title" data-i18n="settings">Einstellungen</div>
-        <div class="settings-row"><span data-i18n="language">Sprache</span>
-          <select id="set-lang" style="width:auto;"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option></select>
-        </div>
-        <div class="settings-row"><span data-i18n="units">Einheit</span>
-          <select id="set-unit" style="width:auto;"><option value="kcal">kcal</option><option value="kj">kJ</option></select>
-        </div>
-        <div class="settings-row"><span data-i18n="dark_mode">Dunkelmodus</span>
-          <label class="switch"><input type="checkbox" id="set-dark"><span class="slider"></span></label>
-        </div>
-        <div class="settings-row"><span data-i18n="calorie_bank">Kalorien-Bank (Woche)</span>
-          <label class="switch"><input type="checkbox" id="set-bank"><span class="slider"></span></label>
-        </div>
-        <div class="settings-row"><span data-i18n="reminder">Tägliche Erinnerung</span>
-          <label class="switch"><input type="checkbox" id="set-reminder"><span class="slider"></span></label>
+        <div class="acc-header" id="acc-head-settings"><div class="section-title" data-i18n="settings" style="margin:0;">Einstellungen</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-settings">
+          <div class="settings-row"><span data-i18n="language">Sprache</span>
+            <select id="set-lang" style="width:auto;"><option value="de">Deutsch</option><option value="en">English</option><option value="hu">Magyar</option></select>
+          </div>
+          <div class="settings-row"><span data-i18n="units">Einheit</span>
+            <select id="set-unit" style="width:auto;"><option value="kcal">kcal</option><option value="kj">kJ</option></select>
+          </div>
+          <div class="settings-row"><span data-i18n="dark_mode">Dunkelmodus</span>
+            <label class="switch"><input type="checkbox" id="set-dark"><span class="slider"></span></label>
+          </div>
+          <div class="settings-row"><span data-i18n="calorie_bank">Kalorien-Bank (Woche)</span>
+            <label class="switch"><input type="checkbox" id="set-bank"><span class="slider"></span></label>
+          </div>
+          <div class="settings-row"><span data-i18n="reminder">Tägliche Erinnerung</span>
+            <label class="switch"><input type="checkbox" id="set-reminder"><span class="slider"></span></label>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -433,9 +447,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <input type="file" id="btn-bulk-import" accept="application/json" style="display:none;">
       </div>
       <div class="card">
-        <div class="section-title" data-i18n="manage_foods">Eigene Produkte &amp; Rezepte verwalten</div>
-        <div id="prof-custom-list"></div>
-        <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
+        <div class="acc-header" id="acc-head-custom"><div class="section-title" data-i18n="manage_foods" style="margin:0;">Eigene Produkte &amp; Rezepte verwalten</div><span class="acc-chevron">▾</span></div>
+        <div class="acc-body" id="acc-body-custom">
+          <div id="prof-custom-list"></div>
+          <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
+        </div>
       </div>
       <div style="text-align:center;color:var(--muted);font-size:11px;padding:10px 0 20px;">DEFICEAT v1.0 · <span id="app-build"></span></div>
     </div>
@@ -1658,6 +1674,19 @@ document.getElementById('qb-exercise').addEventListener('click',()=>showScreen('
 document.getElementById('btn-back-exercise').addEventListener('click',()=>showScreen('dashboard'));
 document.getElementById('btn-back-stats').addEventListener('click',()=>showScreen('profile'));
 document.getElementById('profile-goto-stats').addEventListener('click',()=>showScreen('stats'));
+
+/* ---------------- Profil: lenyitható (accordion) szekciók ---------------- */
+function initAccordion(headId, bodyId){
+  const head = document.getElementById(headId);
+  const body = document.getElementById(bodyId);
+  if(!head || !body) return;
+  head.addEventListener('click', ()=>{
+    const open = !body.classList.contains('open');
+    body.classList.toggle('open', open);
+    head.classList.toggle('open', open);
+  });
+}
+['measurements','basic','goals','settings','custom'].forEach(k=>initAccordion('acc-head-'+k,'acc-body-'+k));
 
 /* ---------------- alcohol ---------------- */
 document.getElementById('qb-alcohol').addEventListener('click',()=>{ renderAlcoholList(); openModal('modal-alcohol'); });
