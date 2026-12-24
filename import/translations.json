@@ -1,0 +1,2898 @@
+{
+ "(vagy light sajtkrém)": {
+  "de": "(oder Light-Frischkäse)",
+  "en": "(or light cream cheese)"
+ },
+ "Alma": {
+  "de": "Apfel",
+  "en": "Apple"
+ },
+ "Almás csirkefasírt": {
+  "de": "Hähnchenfrikadellen mit Apfel",
+  "en": "Chicken patties with apple"
+ },
+ "Almás csirkefasírt (1 adag_3 db)": {
+  "de": "Hähnchenfrikadellen mit Apfel (1 Portion_3 Stück)",
+  "en": "Chicken patties with apple (1 serving_3 pcs)"
+ },
+ "Almás lila káposzta": {
+  "de": "Rotkohl mit Apfel",
+  "en": "Red cabbage with apple"
+ },
+ "Almás lila káposzta (1 adag)": {
+  "de": "Rotkohl mit Apfel (1 Portion)",
+  "en": "Red cabbage with apple (1 serving)"
+ },
+ "Almás pite_1": {
+  "de": "Apfelkuchen_1",
+  "en": "Apple pie_1"
+ },
+ "Almás pite_2": {
+  "de": "Apfelkuchen_2",
+  "en": "Apple pie_2"
+ },
+ "Almás süti": {
+  "de": "Apfelkuchen",
+  "en": "Apple cake"
+ },
+ "Almás túrós desszert": {
+  "de": "Quark-Dessert mit Apfel",
+  "en": "Apple and quark dessert"
+ },
+ "Amaránt": {
+  "de": "Amarant",
+  "en": "Amaranth"
+ },
+ "Amarántkorongok": {
+  "de": "Amarant-Taler",
+  "en": "Amaranth patties"
+ },
+ "Amarántkorongok (1 adag)": {
+  "de": "Amarant-Taler (1 Portion)",
+  "en": "Amaranth patties (1 serving)"
+ },
+ "Amerikai káposztasaláta (1 adag)": {
+  "de": "Amerikanischer Krautsalat (1 Portion)",
+  "en": "American coleslaw (1 serving)"
+ },
+ "Amerikai káposztasalátával": {
+  "de": "mit amerikanischem Krautsalat",
+  "en": "with American coleslaw"
+ },
+ "Ananász": {
+  "de": "Ananas",
+  "en": "Pineapple"
+ },
+ "Ananászlé": {
+  "de": "Ananassaft",
+  "en": "Pineapple juice"
+ },
+ "Ananászos csirkemell basmati rizzsel": {
+  "de": "Hähnchenbrust mit Ananas und Basmatireis",
+  "en": "Chicken breast with pineapple and basmati rice"
+ },
+ "Ananászos sonkás nyárs": {
+  "de": "Schinken-Ananas-Spieß",
+  "en": "Ham and pineapple skewer"
+ },
+ "Aszalt áfonya": {
+  "de": "Getrocknete Preiselbeeren",
+  "en": "Dried cranberries"
+ },
+ "Avokádó": {
+  "de": "Avocado",
+  "en": "Avocado"
+ },
+ "Avokádópuding": {
+  "de": "Avocadopudding",
+  "en": "Avocado pudding"
+ },
+ "Avokádópuding (1 adag)": {
+  "de": "Avocadopudding (1 Portion)",
+  "en": "Avocado pudding (1 serving)"
+ },
+ "Avokádópudingos zabpehely gyümölccsel": {
+  "de": "Haferflocken mit Avocadopudding und Obst",
+  "en": "Oatmeal with avocado pudding and fruit"
+ },
+ "Avokádópüré": {
+  "de": "Avocadopüree",
+  "en": "Avocado puree"
+ },
+ "Avokádós mangós lazacsaláta": {
+  "de": "Lachssalat mit Avocado und Mango",
+  "en": "Salmon salad with avocado and mango"
+ },
+ "BBQ csirkecomb grill zöldségekkel és káposztasalátával": {
+  "de": "BBQ-Hähnchenschenkel mit Grillgemüse und Krautsalat",
+  "en": "BBQ chicken thigh with grilled vegetables and coleslaw"
+ },
+ "Babapiskota": {
+  "de": "Löffelbiskuit",
+  "en": "Ladyfingers"
+ },
+ "Babapiskóta (12 db)": {
+  "de": "Löffelbiskuit (12 Stück)",
+  "en": "Ladyfingers (12 pcs)"
+ },
+ "Babispenót": {
+  "de": "Babyspinat",
+  "en": "Baby spinach"
+ },
+ "Babos tojáspörkölt": {
+  "de": "Bohnen-Eier-Pörkölt",
+  "en": "Bean and egg stew"
+ },
+ "Baconba csavart feta sajt (1 adag)": {
+  "de": "In Speck gewickelter Feta-Käse (1 Portion)",
+  "en": "Bacon-wrapped feta cheese (1 serving)"
+ },
+ "Baconba csavart feta sajt balzsamecetes zöldbabbal": {
+  "de": "In Speck gewickelter Feta mit Balsamico-grünen Bohnen",
+  "en": "Bacon-wrapped feta with balsamic green beans"
+ },
+ "Bakonyi sertésszelet árpagyönggyel": {
+  "de": "Schweineschnitzel Bakonyer Art mit Perlgraupen",
+  "en": "Pork cutlet Bakony style with pearl barley"
+ },
+ "Balzsamecet": {
+  "de": "Balsamico-Essig",
+  "en": "Balsamic vinegar"
+ },
+ "Balzsamecetes zöldbab": {
+  "de": "Grüne Bohnen mit Balsamico-Essig",
+  "en": "Green beans with balsamic vinegar"
+ },
+ "Balzsamecetes zöldbab (1 adag)": {
+  "de": "Grüne Bohnen mit Balsamico-Essig (1 Portion)",
+  "en": "Green beans with balsamic vinegar (1 serving)"
+ },
+ "Banán": {
+  "de": "Banane",
+  "en": "Banana"
+ },
+ "Banános diós zabszelet": {
+  "de": "Hafer-Riegel mit Banane und Nüssen",
+  "en": "Oat bar with banana and walnuts"
+ },
+ "Banános palacsinta_1": {
+  "de": "Bananenpfannkuchen_1",
+  "en": "Banana pancake_1"
+ },
+ "Banános palacsinta_2": {
+  "de": "Bananenpfannkuchen_2",
+  "en": "Banana pancake_2"
+ },
+ "Baracklekvár cukormentes": {
+  "de": "Aprikosenmarmelade, zuckerfrei",
+  "en": "Apricot jam, sugar-free"
+ },
+ "Basmati rizs": {
+  "de": "Basmatireis",
+  "en": "Basmati rice"
+ },
+ "Bazsalikomos körözött": {
+  "de": "Körözött mit Basilikum (Paprikatopfen)",
+  "en": "Paprika cheese spread with basil"
+ },
+ "Bazsalikomos-paradicsomos bulgur": {
+  "de": "Bulgur mit Basilikum und Tomate",
+  "en": "Bulgur with basil and tomato"
+ },
+ "Bazsalikomos-paradicsomos bulgur (1 adag)": {
+  "de": "Bulgur mit Basilikum und Tomate (1 Portion)",
+  "en": "Bulgur with basil and tomato (1 serving)"
+ },
+ "Bazsalikomos-paradicsomos bulgur mozzarellával töltött csirkemellel": {
+  "de": "Bulgur mit Basilikum und Tomate mit mozzarellagefüllter Hähnchenbrust",
+  "en": "Bulgur with basil and tomato with mozzarella-stuffed chicken breast"
+ },
+ "Besamel szósz": {
+  "de": "Béchamelsoße",
+  "en": "Béchamel sauce"
+ },
+ "Brokkoli": {
+  "de": "Brokkoli",
+  "en": "Broccoli"
+ },
+ "Brokkolikrém leves": {
+  "de": "Brokkolicremesuppe",
+  "en": "Cream of broccoli soup"
+ },
+ "Bulgur": {
+  "de": "Bulgur",
+  "en": "Bulgur"
+ },
+ "Bunter Gemüsemix_TexasStyle_Lidl_Freshona": {
+  "de": "Bunter Gemüsemix_TexasStyle_Lidl_Freshona",
+  "en": "Bunter Gemüsemix_TexasStyle_Lidl_Freshona"
+ },
+ "Burgonya": {
+  "de": "Kartoffel",
+  "en": "Potato"
+ },
+ "Bébikukorica": {
+  "de": "Babymais",
+  "en": "Baby corn"
+ },
+ "Bébispenót": {
+  "de": "Babyspinat",
+  "en": "Baby spinach"
+ },
+ "Caprese csirkemell": {
+  "de": "Hähnchenbrust Caprese",
+  "en": "Chicken breast Caprese"
+ },
+ "Cheddar sajt": {
+  "de": "Cheddar-Käse",
+  "en": "Cheddar cheese"
+ },
+ "Chia Buci": {
+  "de": "Chia-Brötchen",
+  "en": "Chia bun"
+ },
+ "Chia mag": {
+  "de": "Chiasamen",
+  "en": "Chia seeds"
+ },
+ "Chiamag": {
+  "de": "Chiasamen",
+  "en": "Chia seeds"
+ },
+ "Chiamagos csokis puding kókusztejjel": {
+  "de": "Schokoladen-Chia-Pudding mit Kokosmilch",
+  "en": "Chocolate chia pudding with coconut milk"
+ },
+ "Choceur cukormentes étcsokoládé aldi - megnézni": {
+  "de": "Choceur zuckerfreie Zartbitterschokolade Aldi - nachschauen",
+  "en": "Choceur sugar-free dark chocolate Aldi - to check"
+ },
+ "Citromhab": {
+  "de": "Zitronenschaum",
+  "en": "Lemon mousse"
+ },
+ "Citromos csirkecomb (1 adag)": {
+  "de": "Zitronen-Hähnchenschenkel (1 Portion)",
+  "en": "Lemon chicken thigh (1 serving)"
+ },
+ "Citromos joghurt főtt zabbal 0,2 %": {
+  "de": "Zitronenjoghurt mit gekochtem Hafer 0,2 %",
+  "en": "Lemon yogurt with cooked oats 0.2%"
+ },
+ "Citromos joghurt főtt zabbal 3,5 %": {
+  "de": "Zitronenjoghurt mit gekochtem Hafer 3,5 %",
+  "en": "Lemon yogurt with cooked oats 3.5%"
+ },
+ "Citromtorta": {
+  "de": "Zitronentorte",
+  "en": "Lemon cake"
+ },
+ "Citrusos sajttorta": {
+  "de": "Zitrus-Käsekuchen",
+  "en": "Citrus cheesecake"
+ },
+ "Cranberry cookie": {
+  "de": "Cranberry-Cookie",
+  "en": "Cranberry cookie"
+ },
+ "Csicseriborsó": {
+  "de": "Kichererbsen",
+  "en": "Chickpeas"
+ },
+ "Csicseriborsó (265 g konzerv)": {
+  "de": "Kichererbsen (265 g Dose)",
+  "en": "Chickpeas (265 g can)"
+ },
+ "Csicseriborsó (265 g)": {
+  "de": "Kichererbsen (265 g)",
+  "en": "Chickpeas (265 g)"
+ },
+ "Csicseriborsó brassói": {
+  "de": "Kichererbsen Brassói-Art",
+  "en": "Chickpeas Brasso style"
+ },
+ "Csicseriborsós falafel": {
+  "de": "Kichererbsen-Falafel",
+  "en": "Chickpea falafel"
+ },
+ "Csicseriborsós saláta": {
+  "de": "Kichererbsensalat",
+  "en": "Chickpea salad"
+ },
+ "Csicseriborsós saláta (1 adag)": {
+  "de": "Kichererbsensalat (1 Portion)",
+  "en": "Chickpea salad (1 serving)"
+ },
+ "Csirke satay": {
+  "de": "Hähnchen-Satay",
+  "en": "Chicken satay"
+ },
+ "Csirke satay (1 adag)": {
+  "de": "Hähnchen-Satay (1 Portion)",
+  "en": "Chicken satay (1 serving)"
+ },
+ "Csirke satay basmati rizzsel": {
+  "de": "Hähnchen-Satay mit Basmatireis",
+  "en": "Chicken satay with basmati rice"
+ },
+ "Csirkecomb": {
+  "de": "Hähnchenschenkel",
+  "en": "Chicken thigh"
+ },
+ "Csirkemell": {
+  "de": "Hähnchenbrust",
+  "en": "Chicken breast"
+ },
+ "Csirkemell sonka": {
+  "de": "Hähnchenbrust-Schinken",
+  "en": "Chicken breast ham"
+ },
+ "Csirkemell sonka (Dulano)": {
+  "de": "Hähnchenbrust-Schinken (Dulano)",
+  "en": "Chicken breast ham (Dulano)"
+ },
+ "Csirkemell zöldséges quinoaágyon": {
+  "de": "Hähnchenbrust auf Gemüse-Quinoa-Bett",
+  "en": "Chicken breast on a bed of vegetable quinoa"
+ },
+ "Csirkemellcsíkok (1 adag)": {
+  "de": "Hähnchenbruststreifen (1 Portion)",
+  "en": "Chicken breast strips (1 serving)"
+ },
+ "Csirkemellcsíkok fetás-paradicsomos tönkölybúza salátával": {
+  "de": "Hähnchenbruststreifen mit Dinkelsalat mit Feta und Tomate",
+  "en": "Chicken breast strips with spelt salad with feta and tomato"
+ },
+ "Csirkemáj": {
+  "de": "Hähnchenleber",
+  "en": "Chicken liver"
+ },
+ "Csirkenugets": {
+  "de": "Hähnchen-Nuggets",
+  "en": "Chicken nuggets"
+ },
+ "Csirkenugets (1 adag)": {
+  "de": "Hähnchen-Nuggets (1 Portion)",
+  "en": "Chicken nuggets (1 serving)"
+ },
+ "Csirkenugets sütőtökös krumplipürével": {
+  "de": "Hähnchen-Nuggets mit Kürbis-Kartoffelpüree",
+  "en": "Chicken nuggets with pumpkin mashed potatoes"
+ },
+ "Csirkepaprikás": {
+  "de": "Hähnchenpaprikasch",
+  "en": "Chicken paprikash"
+ },
+ "Csirkepaprikás kölessel": {
+  "de": "Hähnchenpaprikasch mit Hirse",
+  "en": "Chicken paprikash with millet"
+ },
+ "Csirkepástétom": {
+  "de": "Hähnchenpastete",
+  "en": "Chicken pâté"
+ },
+ "Csirkepástétom krém": {
+  "de": "Hähnchenpastetencreme",
+  "en": "Chicken pâté cream"
+ },
+ "Csirkepástétom krém (4 adag)": {
+  "de": "Hähnchenpastetencreme (4 Portionen)",
+  "en": "Chicken pâté cream (4 servings)"
+ },
+ "Csirkeraguleves": {
+  "de": "Hähnchenragoutsuppe",
+  "en": "Chicken ragout soup"
+ },
+ "Csirkés gombás tál": {
+  "de": "Hähnchen-Pilz-Teller",
+  "en": "Chicken and mushroom plate"
+ },
+ "Csirkés rakott zöldségek": {
+  "de": "Überbackenes Gemüse mit Hähnchen",
+  "en": "Baked vegetables with chicken"
+ },
+ "Csoki mousse": {
+  "de": "Schokoladenmousse",
+  "en": "Chocolate mousse"
+ },
+ "Csokimousse Torta": {
+  "de": "Schokoladenmousse-Torte",
+  "en": "Chocolate mousse cake"
+ },
+ "Csokis brownie_1": {
+  "de": "Schoko-Brownie_1",
+  "en": "Chocolate brownie_1"
+ },
+ "Csokis brownie_2": {
+  "de": "Schoko-Brownie_2",
+  "en": "Chocolate brownie_2"
+ },
+ "Csokis cukkinis süti": {
+  "de": "Schoko-Zucchini-Kuchen",
+  "en": "Chocolate zucchini cake"
+ },
+ "Csokis mandulás pralinék": {
+  "de": "Schoko-Mandel-Pralinen",
+  "en": "Chocolate almond pralines"
+ },
+ "Csokis mousse": {
+  "de": "Schokoladenmousse",
+  "en": "Chocolate mousse"
+ },
+ "Csokoládépuding (1 adag)": {
+  "de": "Schokoladenpudding (1 Portion)",
+  "en": "Chocolate pudding (1 serving)"
+ },
+ "Csészés csokimuffin": {
+  "de": "Schoko-Tassenmuffin",
+  "en": "Chocolate mug muffin"
+ },
+ "Csőben sült zöldséges rakott karfiol": {
+  "de": "Überbackener Blumenkohlauflauf mit Gemüse",
+  "en": "Baked cauliflower and vegetable casserole"
+ },
+ "Cukkini": {
+  "de": "Zucchini",
+  "en": "Zucchini"
+ },
+ "Cukkinis édeskrumplis puffancsok": {
+  "de": "Zucchini-Süßkartoffel-Puffer",
+  "en": "Zucchini and sweet potato fritters"
+ },
+ "Currys lencseleves csirkével": {
+  "de": "Curry-Linsensuppe mit Hähnchen",
+  "en": "Curry lentil soup with chicken"
+ },
+ "Cékla": {
+  "de": "Rote Bete",
+  "en": "Beetroot"
+ },
+ "Céklafőzelék édesburgonyával": {
+  "de": "Rote-Bete-Gemüse mit Süßkartoffel",
+  "en": "Beetroot stew with sweet potato"
+ },
+ "Darált Marhahús": {
+  "de": "Rinderhackfleisch",
+  "en": "Ground beef"
+ },
+ "Darált Sertéshús": {
+  "de": "Schweinehackfleisch",
+  "en": "Ground pork"
+ },
+ "Darálthús (50-50)": {
+  "de": "Hackfleisch (50-50)",
+  "en": "Ground meat (50-50)"
+ },
+ "Delikatess Schinken_Dulano_Lidl": {
+  "de": "Delikatess Schinken_Dulano_Lidl",
+  "en": "Delikatess Schinken_Dulano_Lidl"
+ },
+ "Disznózsír": {
+  "de": "Schweineschmalz",
+  "en": "Lard"
+ },
+ "Dió": {
+  "de": "Walnuss",
+  "en": "Walnut"
+ },
+ "Diós málnás muffin": {
+  "de": "Walnuss-Himbeer-Muffin",
+  "en": "Walnut raspberry muffin"
+ },
+ "Diós sütőtöktorta": {
+  "de": "Walnuss-Kürbis-Torte",
+  "en": "Walnut pumpkin cake"
+ },
+ "Edami sajt": {
+  "de": "Edamer Käse",
+  "en": "Edam cheese"
+ },
+ "Egyben sült zöldséges vagdalt": {
+  "de": "Im Ganzen gebackenes Gemüse-Hackbraten",
+  "en": "Whole-baked vegetable meatloaf"
+ },
+ "Egzotikus kókuszlabdák": {
+  "de": "Exotische Kokoskugeln",
+  "en": "Exotic coconut balls"
+ },
+ "Energia Labdácskák": {
+  "de": "Energiekugeln",
+  "en": "Energy balls"
+ },
+ "Eper": {
+  "de": "Erdbeere",
+  "en": "Strawberry"
+ },
+ "Epermousse": {
+  "de": "Erdbeermousse",
+  "en": "Strawberry mousse"
+ },
+ "Erdei bogyós gyümi mirelit (lidl)": {
+  "de": "Tiefkühl-Waldbeerenmischung (Lidl)",
+  "en": "Frozen mixed forest berries (Lidl)"
+ },
+ "Fagyasztott erdei gyümi": {
+  "de": "Tiefgekühlte Waldbeeren",
+  "en": "Frozen forest berries"
+ },
+ "Fahéj": {
+  "de": "Zimt",
+  "en": "Cinnamon"
+ },
+ "Fahéjas Banános muffin": {
+  "de": "Zimt-Bananen-Muffin",
+  "en": "Cinnamon banana muffin"
+ },
+ "Fahéjas Oopsies": {
+  "de": "Zimt-Oopsies",
+  "en": "Cinnamon oopsies"
+ },
+ "Fahéjas kakaós zabkeksz": {
+  "de": "Zimt-Kakao-Haferkekse",
+  "en": "Cinnamon cocoa oat cookies"
+ },
+ "Fehéjas almás cookie": {
+  "de": "Eiweiß-Apfel-Cookie",
+  "en": "Egg white apple cookie"
+ },
+ "Fehér liszt": {
+  "de": "Weißmehl",
+  "en": "White flour"
+ },
+ "Fehér rozsliszt": {
+  "de": "Weißes Roggenmehl",
+  "en": "White rye flour"
+ },
+ "Fehér tönkölyliszt": {
+  "de": "Weißes Dinkelmehl",
+  "en": "White spelt flour"
+ },
+ "Fehérbab": {
+  "de": "Weiße Bohnen",
+  "en": "White beans"
+ },
+ "Fehérbab (bonduelle)": {
+  "de": "Weiße Bohnen (Bonduelle)",
+  "en": "White beans (Bonduelle)"
+ },
+ "Fehérbor": {
+  "de": "Weißwein",
+  "en": "White wine"
+ },
+ "Fehérborecet": {
+  "de": "Weißweinessig",
+  "en": "White wine vinegar"
+ },
+ "Fehérjepor (Mammut vanilia)": {
+  "de": "Eiweißpulver (Mammut Vanille)",
+  "en": "Protein powder (Mammut vanilla)"
+ },
+ "Fejeskáposzta": {
+  "de": "Weißkohl",
+  "en": "White cabbage"
+ },
+ "Fekete olivabogyó": {
+  "de": "Schwarze Oliven",
+  "en": "Black olives"
+ },
+ "Felhő kenyér": {
+  "de": "Wolkenbrot",
+  "en": "Cloud bread"
+ },
+ "Felhőtojás sajttal": {
+  "de": "Wolkeneier mit Käse",
+  "en": "Cloud eggs with cheese"
+ },
+ "Feta weisskase Milbona": {
+  "de": "Feta Weißkäse Milbona",
+  "en": "Feta white cheese Milbona"
+ },
+ "Fetás-paradicsomos tökölybúza saláta (1 adag)": {
+  "de": "Dinkelsalat mit Feta und Tomate (1 Portion)",
+  "en": "Spelt salad with feta and tomato (1 serving)"
+ },
+ "Fetás-paradicsomos tönkölybúzasaláta": {
+  "de": "Dinkelsalat mit Feta und Tomate",
+  "en": "Spelt salad with feta and tomato"
+ },
+ "Fetával töltött sütőben sült gombafejek": {
+  "de": "Mit Feta gefüllte gebackene Pilzköpfe",
+  "en": "Baked mushroom caps stuffed with feta"
+ },
+ "Finomfőzelék": {
+  "de": "Mehlschwitzengemüse",
+  "en": "Hungarian vegetable stew (roux-based)"
+ },
+ "Finomfőzelék (1 adag)": {
+  "de": "Mehlschwitzengemüse (1 Portion)",
+  "en": "Hungarian vegetable stew (1 serving)"
+ },
+ "Finomfőzelék kakukkfüves csirkecombbal": {
+  "de": "Mehlschwitzengemüse mit Thymian-Hähnchenschenkel",
+  "en": "Hungarian vegetable stew with thyme chicken thigh"
+ },
+ "Flódni": {
+  "de": "Flodni (jüdischer Schichtkuchen)",
+  "en": "Flodni (Jewish layer cake)"
+ },
+ "Fokhagyma": {
+  "de": "Knoblauch",
+  "en": "Garlic"
+ },
+ "Fokhagymás szósz": {
+  "de": "Knoblauchsoße",
+  "en": "Garlic sauce"
+ },
+ "Fokhagymás vaj": {
+  "de": "Knoblauchbutter",
+  "en": "Garlic butter"
+ },
+ "Folkhagyma": {
+  "de": "Knoblauch",
+  "en": "Garlic"
+ },
+ "Frankfurti leves": {
+  "de": "Frankfurter Suppe",
+  "en": "Frankfurt soup"
+ },
+ "Frischkase": {
+  "de": "Frischkäse",
+  "en": "Cream cheese"
+ },
+ "Frischkase milbona": {
+  "de": "Frischkäse Milbona",
+  "en": "Cream cheese Milbona"
+ },
+ "Frischkézés Pizza": {
+  "de": "Pizza mit Frischkäse",
+  "en": "Pizza with cream cheese"
+ },
+ "Fóliás krumpli": {
+  "de": "Folienkartoffel",
+  "en": "Baked potato in foil"
+ },
+ "Földimogyoró": {
+  "de": "Erdnuss",
+  "en": "Peanut"
+ },
+ "Füstölt Lazac": {
+  "de": "Räucherlachs",
+  "en": "Smoked salmon"
+ },
+ "Füstölt lazac": {
+  "de": "Räucherlachs",
+  "en": "Smoked salmon"
+ },
+ "Főtt tojás (2 db)": {
+  "de": "Gekochtes Ei (2 Stück)",
+  "en": "Boiled egg (2 pcs)"
+ },
+ "Fűszeres babkrém": {
+  "de": "Würzige Bohnencreme",
+  "en": "Spicy bean cream"
+ },
+ "Fűszeres csirkecomb (1 adag)": {
+  "de": "Gewürzter Hähnchenschenkel (1 Portion)",
+  "en": "Spiced chicken thigh (1 serving)"
+ },
+ "Fűszeres joghurtszósz": {
+  "de": "Würzige Joghurtsoße",
+  "en": "Spicy yogurt sauce"
+ },
+ "Fűszeres joghurtszósz (1 adag)": {
+  "de": "Würzige Joghurtsoße (1 Portion)",
+  "en": "Spicy yogurt sauce (1 serving)"
+ },
+ "Fűszeres mandula": {
+  "de": "Gewürzte Mandeln",
+  "en": "Spiced almonds"
+ },
+ "Fűszeres paradicsomlé": {
+  "de": "Würziger Tomatensaft",
+  "en": "Spicy tomato juice"
+ },
+ "Fűszerpaprika": {
+  "de": "Paprikapulver",
+  "en": "Paprika powder"
+ },
+ "Garnéla": {
+  "de": "Garnele",
+  "en": "Shrimp"
+ },
+ "Garnéla cukkinitésztával": {
+  "de": "Garnelen mit Zucchininudeln",
+  "en": "Shrimp with zucchini noodles"
+ },
+ "Gofri": {
+  "de": "Waffel",
+  "en": "Waffle"
+ },
+ "Gofri (1 db)": {
+  "de": "Waffel (1 Stück)",
+  "en": "Waffle (1 pc)"
+ },
+ "Gofri mandulalisztből csokoládépudinggal": {
+  "de": "Mandelmehl-Waffel mit Schokoladenpudding",
+  "en": "Almond flour waffle with chocolate pudding"
+ },
+ "Gomba": {
+  "de": "Pilz",
+  "en": "Mushroom"
+ },
+ "Gomba pástétom": {
+  "de": "Pilzpastete",
+  "en": "Mushroom pâté"
+ },
+ "Gombával töltött cukkini": {
+  "de": "Mit Pilzen gefüllte Zucchini",
+  "en": "Zucchini stuffed with mushrooms"
+ },
+ "Gouda sajt": {
+  "de": "Gouda-Käse",
+  "en": "Gouda cheese"
+ },
+ "Grillezett csirkemell görögösen": {
+  "de": "Gegrillte Hähnchenbrust auf griechische Art",
+  "en": "Grilled chicken breast Greek style"
+ },
+ "Grillezett sütőtök (1 adag)": {
+  "de": "Gegrillter Kürbis (1 Portion)",
+  "en": "Grilled pumpkin (1 serving)"
+ },
+ "Grillezett őszibarack vaníliás tejfölfagylalttal": {
+  "de": "Gegrillter Pfirsich mit Vanille-Sauerrahmeis",
+  "en": "Grilled peach with vanilla sour cream ice cream"
+ },
+ "Gyömbér": {
+  "de": "Ingwer",
+  "en": "Ginger"
+ },
+ "Gyömbéres keksz": {
+  "de": "Ingwerkekse",
+  "en": "Ginger cookies"
+ },
+ "Gyümölcsös kuszkusz": {
+  "de": "Couscous mit Obst",
+  "en": "Couscous with fruit"
+ },
+ "Gyümölcsös köles": {
+  "de": "Hirse mit Obst",
+  "en": "Millet with fruit"
+ },
+ "Hajdina": {
+  "de": "Buchweizen",
+  "en": "Buckwheat"
+ },
+ "Hajdina (durván őrőlt) vagy hajdinapehely": {
+  "de": "Buchweizen (grob gemahlen) oder Buchweizenflocken",
+  "en": "Buckwheat (coarsely ground) or buckwheat flakes"
+ },
+ "Hajdinalisztes palacsinta": {
+  "de": "Pfannkuchen aus Buchweizenmehl",
+  "en": "Buckwheat flour pancake"
+ },
+ "Hajdinalisztes palacsinta (4 db)": {
+  "de": "Pfannkuchen aus Buchweizenmehl (4 Stück)",
+  "en": "Buckwheat flour pancake (4 pcs)"
+ },
+ "Hajdinalisztes töltött palacsinta": {
+  "de": "Gefüllter Pfannkuchen aus Buchweizenmehl",
+  "en": "Stuffed buckwheat flour pancake"
+ },
+ "Hajdinás lencsefőzelék (1 adag)": {
+  "de": "Linsengemüse mit Buchweizen (1 Portion)",
+  "en": "Lentil stew with buckwheat (1 serving)"
+ },
+ "Hajdinás lencsefőzelék almás csirkefasírttal": {
+  "de": "Linsengemüse mit Buchweizen und Hähnchenfrikadellen mit Apfel",
+  "en": "Lentil stew with buckwheat and apple chicken patties"
+ },
+ "Hajdinás töltött paprika": {
+  "de": "Gefüllte Paprika mit Buchweizen",
+  "en": "Stuffed peppers with buckwheat"
+ },
+ "Hántolt zabszem": {
+  "de": "Geschälte Haferkörner",
+  "en": "Hulled oat groats"
+ },
+ "Házi csirkesonka": {
+  "de": "Hausgemachter Hähnchenschinken",
+  "en": "Homemade chicken ham"
+ },
+ "Házi csirkesonka (1 adag)": {
+  "de": "Hausgemachter Hähnchenschinken (1 Portion)",
+  "en": "Homemade chicken ham (1 serving)"
+ },
+ "Házi csirkesonka kenyérsalátával": {
+  "de": "Hausgemachter Hähnchenschinken mit Brotsalat",
+  "en": "Homemade chicken ham with bread salad"
+ },
+ "Házi májkrém álá Reggeli": {
+  "de": "Hausgemachte Lebercreme Reggeli-Art",
+  "en": "Homemade liver pâté Reggeli style"
+ },
+ "Húsgolyó": {
+  "de": "Fleischbällchen",
+  "en": "Meatball"
+ },
+ "Húsgolyók (1 adag_3 db)": {
+  "de": "Fleischbällchen (1 Portion_3 Stück)",
+  "en": "Meatballs (1 serving_3 pcs)"
+ },
+ "Hüttenkase Gervais": {
+  "de": "Hüttenkäse Gervais",
+  "en": "Cottage cheese Gervais"
+ },
+ "Integrale_Telj_Kiőrl_Búza_Delverde (Pöri_Csavarttészta)": {
+  "de": "Integrale_Vollkorn_Weizen_Delverde (Fusilli_Schraubennudeln)",
+  "en": "Integrale_Whole Grain_Wheat_Delverde (Fusilli_Spiral pasta)"
+ },
+ "Isler": {
+  "de": "Ischler Törtchen",
+  "en": "Ischler cookie"
+ },
+ "Joghurt 1,5 % Milbona_Lidl": {
+  "de": "Joghurt 1,5 % Milbona_Lidl",
+  "en": "Yogurt 1.5% Milbona_Lidl"
+ },
+ "Joghurt 3,5 % Milbona_Lidl": {
+  "de": "Joghurt 3,5 % Milbona_Lidl",
+  "en": "Yogurt 3.5% Milbona_Lidl"
+ },
+ "Joghurt gyümölccsel": {
+  "de": "Joghurt mit Obst",
+  "en": "Yogurt with fruit"
+ },
+ "Joghurtos csirkemell": {
+  "de": "Hähnchenbrust in Joghurt",
+  "en": "Chicken breast in yogurt"
+ },
+ "Joghurtos csirkemell (1 adag)": {
+  "de": "Hähnchenbrust in Joghurt (1 Portion)",
+  "en": "Chicken breast in yogurt (1 serving)"
+ },
+ "Joghurtos csirkemell tönkölybúzával és sárgarépasalátával": {
+  "de": "Hähnchenbrust in Joghurt mit Dinkel und Karottensalat",
+  "en": "Chicken breast in yogurt with spelt and carrot salad"
+ },
+ "Joghurtos muffin": {
+  "de": "Joghurt-Muffin",
+  "en": "Yogurt muffin"
+ },
+ "Joghurtos zabpehely grapefruittal": {
+  "de": "Haferflocken mit Joghurt und Grapefruit",
+  "en": "Oatmeal with yogurt and grapefruit"
+ },
+ "Joghurtos zabpehely naranccsal": {
+  "de": "Haferflocken mit Joghurt und Orange",
+  "en": "Oatmeal with yogurt and orange"
+ },
+ "Joghurtos zabpehely szilvával": {
+  "de": "Haferflocken mit Joghurt und Pflaume",
+  "en": "Oatmeal with yogurt and plum"
+ },
+ "Kacsacomb (1 adag)": {
+  "de": "Entenschenkel (1 Portion)",
+  "en": "Duck leg (1 serving)"
+ },
+ "Kacsacomb lencsés töksalátával": {
+  "de": "Entenschenkel mit Linsen-Kürbis-Salat",
+  "en": "Duck leg with lentil and pumpkin salad"
+ },
+ "Kakaópor": {
+  "de": "Kakaopulver",
+  "en": "Cocoa powder"
+ },
+ "Kakaós csiga": {
+  "de": "Kakaoschnecke",
+  "en": "Cocoa swirl pastry"
+ },
+ "Kakaós zabkása": {
+  "de": "Kakao-Haferbrei",
+  "en": "Cocoa oatmeal porridge"
+ },
+ "Kakukkfüves csirkecomb (1 adag)": {
+  "de": "Thymian-Hähnchenschenkel (1 Portion)",
+  "en": "Thyme chicken thigh (1 serving)"
+ },
+ "Kaliforniai paprika (piros)": {
+  "de": "Paprikaschote (rot)",
+  "en": "Bell pepper (red)"
+ },
+ "Kaliforniai paprika (sárga)": {
+  "de": "Paprikaschote (gelb)",
+  "en": "Bell pepper (yellow)"
+ },
+ "Kaliforniai paprika (zöld)": {
+  "de": "Paprikaschote (grün)",
+  "en": "Bell pepper (green)"
+ },
+ "Kapribogyó": {
+  "de": "Kapern",
+  "en": "Capers"
+ },
+ "Karalábé": {
+  "de": "Kohlrabi",
+  "en": "Kohlrabi"
+ },
+ "Karfiol": {
+  "de": "Blumenkohl",
+  "en": "Cauliflower"
+ },
+ "Kefir": {
+  "de": "Kefir",
+  "en": "Kefir"
+ },
+ "Kefires csirkemell sütőtökkel és zöldbabbal": {
+  "de": "Hähnchenbrust in Kefir mit Kürbis und grünen Bohnen",
+  "en": "Chicken breast in kefir with pumpkin and green beans"
+ },
+ "Kefíres tárkonyos csirkegombócleves zöldségesen": {
+  "de": "Kefir-Estragon-Hähnchenklößchensuppe mit Gemüse",
+  "en": "Kefir and tarragon chicken dumpling soup with vegetables"
+ },
+ "Kelbimbó": {
+  "de": "Rosenkohl",
+  "en": "Brussels sprouts"
+ },
+ "Keleties húsraguval töltött cukkinigyűrűk": {
+  "de": "Zucchiniringe gefüllt mit orientalischem Fleischragout",
+  "en": "Zucchini rings stuffed with oriental meat ragout"
+ },
+ "Kelkáposzta": {
+  "de": "Wirsing",
+  "en": "Savoy cabbage"
+ },
+ "Kelkáposztába töltött rizses hús": {
+  "de": "Wirsing gefüllt mit Reis und Fleisch",
+  "en": "Savoy cabbage stuffed with rice and meat"
+ },
+ "Kenyérlángos (2 adag)": {
+  "de": "Brot-Lángos (2 Portionen)",
+  "en": "Bread lángos (2 servings)"
+ },
+ "Kenyérlángos (Flammkuchen)": {
+  "de": "Brot-Lángos (Flammkuchen)",
+  "en": "Bread lángos (Flammkuchen)"
+ },
+ "Kenyérlángos (Flammkuchen) (2 adag)": {
+  "de": "Brot-Lángos (Flammkuchen) (2 Portionen)",
+  "en": "Bread lángos (Flammkuchen) (2 servings)"
+ },
+ "Kenyérlángos (Flammkuchen)_2": {
+  "de": "Brot-Lángos (Flammkuchen)_2",
+  "en": "Bread lángos (Flammkuchen)_2"
+ },
+ "Kenyérlángos tészta (Flammkuchen)": {
+  "de": "Brot-Lángos-Teig (Flammkuchen)",
+  "en": "Bread lángos dough (Flammkuchen)"
+ },
+ "Kenyérlángos tészta (Flammkuchen)_2": {
+  "de": "Brot-Lángos-Teig (Flammkuchen)_2",
+  "en": "Bread lángos dough (Flammkuchen)_2"
+ },
+ "Kenyérsaláta": {
+  "de": "Brotsalat",
+  "en": "Bread salad"
+ },
+ "Kenyérsaláta (1 adag)": {
+  "de": "Brotsalat (1 Portion)",
+  "en": "Bread salad (1 serving)"
+ },
+ "Kesudió": {
+  "de": "Cashewnuss",
+  "en": "Cashew nut"
+ },
+ "Kesudiós csirke basmati rizzsel": {
+  "de": "Hähnchen mit Cashewnüssen und Basmatireis",
+  "en": "Chicken with cashew nuts and basmati rice"
+ },
+ "Kokoschips_Kokosflocken": {
+  "de": "Kokoschips_Kokosflocken",
+  "en": "Coconut chips_coconut flakes"
+ },
+ "Koktélparadicsom": {
+  "de": "Cocktailtomate",
+  "en": "Cherry tomato"
+ },
+ "Konyhafőnök szendvicse": {
+  "de": "Chefkoch-Sandwich",
+  "en": "Chef's sandwich"
+ },
+ "Korpás vajas kifli": {
+  "de": "Buttercroissant mit Kleie",
+  "en": "Bran butter croissant"
+ },
+ "Krémes csoki erdei gyümölccsel": {
+  "de": "Schokocreme mit Waldbeeren",
+  "en": "Chocolate cream with forest berries"
+ },
+ "Kukorica konzerv Freshona_Lidl": {
+  "de": "Mais Dose Freshona_Lidl",
+  "en": "Corn can Freshona_Lidl"
+ },
+ "Kukoricasaláta (1 adag)": {
+  "de": "Maissalat (1 Portion)",
+  "en": "Corn salad (1 serving)"
+ },
+ "Kuszkusz": {
+  "de": "Couscous",
+  "en": "Couscous"
+ },
+ "Kuszkuszsaláta": {
+  "de": "Couscoussalat",
+  "en": "Couscous salad"
+ },
+ "Kápia paprika": {
+  "de": "Kapia-Paprika",
+  "en": "Kapia pepper"
+ },
+ "Káposztasaláta": {
+  "de": "Krautsalat",
+  "en": "Coleslaw"
+ },
+ "Káposztasaláta (2 adag)": {
+  "de": "Krautsalat (2 Portionen)",
+  "en": "Coleslaw (2 servings)"
+ },
+ "Kávétorta": {
+  "de": "Kaffeetorte",
+  "en": "Coffee cake"
+ },
+ "Kígyóuborka": {
+  "de": "Schlangengurke",
+  "en": "Cucumber"
+ },
+ "Kínai kel": {
+  "de": "Chinakohl",
+  "en": "Chinese cabbage"
+ },
+ "Kókuszgolyó": {
+  "de": "Kokoskugel",
+  "en": "Coconut ball"
+ },
+ "Kókuszgolyó egészségesen": {
+  "de": "Kokoskugel - gesunde Variante",
+  "en": "Coconut ball - healthy version"
+ },
+ "Kókuszos cookie": {
+  "de": "Kokos-Cookie",
+  "en": "Coconut cookie"
+ },
+ "Kókuszos puffancs": {
+  "de": "Kokospuffer",
+  "en": "Coconut puff"
+ },
+ "Kókuszos szelet": {
+  "de": "Kokosschnitte",
+  "en": "Coconut slice"
+ },
+ "Kókuszos túrógolyó": {
+  "de": "Kokos-Quarkbällchen",
+  "en": "Coconut quark ball"
+ },
+ "Kókuszos-citromos joghurttorta": {
+  "de": "Kokos-Zitronen-Joghurttorte",
+  "en": "Coconut lemon yogurt cake"
+ },
+ "Kókuszreszelék": {
+  "de": "Kokosraspeln",
+  "en": "Shredded coconut"
+ },
+ "Kókusztej_Kókuszkrém": {
+  "de": "Kokosmilch_Kokoscreme",
+  "en": "Coconut milk_coconut cream"
+ },
+ "Kókuszzsír": {
+  "de": "Kokosfett",
+  "en": "Coconut fat"
+ },
+ "Kókuzszsír": {
+  "de": "Kokosfett",
+  "en": "Coconut fat"
+ },
+ "Köles": {
+  "de": "Hirse",
+  "en": "Millet"
+ },
+ "Kölessaláta": {
+  "de": "Hirsesalat",
+  "en": "Millet salad"
+ },
+ "Körniger Frischkase Milbona Lidl voll": {
+  "de": "Körniger Frischkäse Milbona Lidl voll",
+  "en": "Granular cream cheese Milbona Lidl full-fat"
+ },
+ "Körniger Frischkase Milbona_Lidl leicht": {
+  "de": "Körniger Frischkäse Milbona_Lidl leicht",
+  "en": "Granular cream cheese Milbona_Lidl light"
+ },
+ "Lasagne": {
+  "de": "Lasagne",
+  "en": "Lasagna"
+ },
+ "Lazac": {
+  "de": "Lachs",
+  "en": "Salmon"
+ },
+ "Lazackrémes szendvics": {
+  "de": "Sandwich mit Lachscreme",
+  "en": "Sandwich with salmon cream"
+ },
+ "Lazacleves": {
+  "de": "Lachssuppe",
+  "en": "Salmon soup"
+ },
+ "Leberkése": {
+  "de": "Leberkäse",
+  "en": "Leberkäse"
+ },
+ "Leberkése reggeli": {
+  "de": "Leberkäse-Frühstück",
+  "en": "Leberkäse breakfast"
+ },
+ "Lecsó gombával": {
+  "de": "Lecsó mit Pilzen",
+  "en": "Lecsó with mushrooms"
+ },
+ "Lecsós Húsgombóc": {
+  "de": "Fleischbällchen in Lecsó",
+  "en": "Meatballs in lecsó"
+ },
+ "Lecsós csirkemáj kuszkusszal": {
+  "de": "Hähnchenleber in Lecsó mit Couscous",
+  "en": "Chicken liver in lecsó with couscous"
+ },
+ "Lencse": {
+  "de": "Linsen",
+  "en": "Lentils"
+ },
+ "Lencsés töksaláta": {
+  "de": "Linsen-Kürbis-Salat",
+  "en": "Lentil and pumpkin salad"
+ },
+ "Lencsés töksaláta (1 adag)": {
+  "de": "Linsen-Kürbis-Salat (1 Portion)",
+  "en": "Lentil and pumpkin salad (1 serving)"
+ },
+ "Lenmag": {
+  "de": "Leinsamen",
+  "en": "Flaxseed"
+ },
+ "Lenmag+ Lenmagliszt": {
+  "de": "Leinsamen+ Leinsamenmehl",
+  "en": "Flaxseed+ flaxseed flour"
+ },
+ "Lenmagliszt": {
+  "de": "Leinsamenmehl",
+  "en": "Flaxseed flour"
+ },
+ "Lenmagos Pizzatészta tészta": {
+  "de": "Pizzateig mit Leinsamen",
+  "en": "Pizza dough with flaxseed"
+ },
+ "Lenmagos mandulás túrókenyér": {
+  "de": "Quarkbrot mit Leinsamen und Mandeln",
+  "en": "Quark bread with flaxseed and almonds"
+ },
+ "Lenmagos pizza": {
+  "de": "Pizza mit Leinsamen",
+  "en": "Pizza with flaxseed"
+ },
+ "Lenmagos pizza tészta (1 db)": {
+  "de": "Pizzateig mit Leinsamen (1 Stück)",
+  "en": "Pizza dough with flaxseed (1 pc)"
+ },
+ "Libacomb": {
+  "de": "Gänsekeule",
+  "en": "Goose leg"
+ },
+ "Libanoni húsgombóc": {
+  "de": "Libanesische Fleischbällchen",
+  "en": "Lebanese meatballs"
+ },
+ "Libanoni húsgombóc (1 adag_3 db)": {
+  "de": "Libanesische Fleischbällchen (1 Portion_3 Stück)",
+  "en": "Lebanese meatballs (1 serving_3 pcs)"
+ },
+ "Libanoni húsgombóc fűszeres, joghurtszósszal, zöldséges hajdinával": {
+  "de": "Libanesische Fleischbällchen, gewürzt, mit Joghurtsoße und Gemüse-Buchweizen",
+  "en": "Lebanese meatballs, spiced, with yogurt sauce and vegetable buckwheat"
+ },
+ "Lila hagyma": {
+  "de": "Rote Zwiebel",
+  "en": "Red onion"
+ },
+ "Lila káposzta": {
+  "de": "Rotkohl",
+  "en": "Red cabbage"
+ },
+ "Lilahagyma": {
+  "de": "Rote Zwiebel",
+  "en": "Red onion"
+ },
+ "Lilakáposztás amarántkása sült karajjal": {
+  "de": "Amarantbrei mit Rotkohl und gebratenem Karree",
+  "en": "Amaranth porridge with red cabbage and roasted pork loin"
+ },
+ "Limeos túrós pala": {
+  "de": "Quarkauflauf mit Limette",
+  "en": "Quark bake with lime"
+ },
+ "Lángos": {
+  "de": "Lángos",
+  "en": "Lángos (fried flatbread)"
+ },
+ "Lángos (1 db)": {
+  "de": "Lángos (1 Stück)",
+  "en": "Lángos (1 pc)"
+ },
+ "Lángostészta": {
+  "de": "Lángos-Teig",
+  "en": "Lángos dough"
+ },
+ "Magos rozsropogós": {
+  "de": "Körniges Roggen-Knusperbrot",
+  "en": "Crunchy seeded rye bread"
+ },
+ "Magvas szelet": {
+  "de": "Körnerriegel",
+  "en": "Seed bar"
+ },
+ "Majonéz": {
+  "de": "Mayonnaise",
+  "en": "Mayonnaise"
+ },
+ "Majorannás házi májkrém": {
+  "de": "Hausgemachte Lebercreme mit Majoran",
+  "en": "Homemade liver pâté with marjoram"
+ },
+ "Majorannás házi májkrém (4 adag)": {
+  "de": "Hausgemachte Lebercreme mit Majoran (4 Portionen)",
+  "en": "Homemade liver pâté with marjoram (4 servings)"
+ },
+ "Mandula": {
+  "de": "Mandel",
+  "en": "Almond"
+ },
+ "Mandula (őrölt)": {
+  "de": "Mandel (gemahlen)",
+  "en": "Almond (ground)"
+ },
+ "Mandulaliszt": {
+  "de": "Mandelmehl",
+  "en": "Almond flour"
+ },
+ "Mandulás csokis égitestek": {
+  "de": "Schoko-Mandel-Himmelskörper",
+  "en": "Chocolate almond celestial bodies (cookies)"
+ },
+ "Mandulás mogyoróvajas cookie": {
+  "de": "Mandel-Erdnussbutter-Cookie",
+  "en": "Almond peanut butter cookie"
+ },
+ "Mandulás süti": {
+  "de": "Mandelkuchen",
+  "en": "Almond cake"
+ },
+ "Mangó": {
+  "de": "Mango",
+  "en": "Mango"
+ },
+ "Mangós csirke (1 adag)": {
+  "de": "Mango-Hähnchen (1 Portion)",
+  "en": "Mango chicken (1 serving)"
+ },
+ "Mangós csirke amarántkorongokkal": {
+  "de": "Mango-Hähnchen mit Amarant-Talern",
+  "en": "Mango chicken with amaranth patties"
+ },
+ "Marha bélszín steak": {
+  "de": "Rinderfilet-Steak",
+  "en": "Beef tenderloin steak"
+ },
+ "Marhafasírt": {
+  "de": "Rinderfrikadelle",
+  "en": "Beef patty"
+ },
+ "Marhahús": {
+  "de": "Rindfleisch",
+  "en": "Beef"
+ },
+ "Marhanyárs": {
+  "de": "Rindfleischspieß",
+  "en": "Beef skewer"
+ },
+ "Marhanyárs (1 adag_3 db)": {
+  "de": "Rindfleischspieß (1 Portion_3 Stück)",
+  "en": "Beef skewer (1 serving_3 pcs)"
+ },
+ "Marhanyárs amerikai káposztasalátával": {
+  "de": "Rindfleischspieß mit amerikanischem Krautsalat",
+  "en": "Beef skewer with American coleslaw"
+ },
+ "Marharagus sült padlizsán": {
+  "de": "Gebratene Aubergine mit Rinderragout",
+  "en": "Roasted eggplant with beef ragout"
+ },
+ "Marokkói csirkés vörösbab": {
+  "de": "Marokkanisches Hähnchen mit roten Bohnen",
+  "en": "Moroccan chicken with red beans"
+ },
+ "Marscapone": {
+  "de": "Mascarpone",
+  "en": "Mascarpone"
+ },
+ "Marscapone Milbona-Lidl": {
+  "de": "Mascarpone Milbona-Lidl",
+  "en": "Mascarpone Milbona-Lidl"
+ },
+ "Marscarpone Milbona-Lidl": {
+  "de": "Mascarpone Milbona-Lidl",
+  "en": "Mascarpone Milbona-Lidl"
+ },
+ "Mascarpone": {
+  "de": "Mascarpone",
+  "en": "Mascarpone"
+ },
+ "Mazsola": {
+  "de": "Rosinen",
+  "en": "Raisins"
+ },
+ "Mediterrán boros csirkeragu": {
+  "de": "Mediterranes Hähnchenragout in Wein",
+  "en": "Mediterranean chicken ragout in wine"
+ },
+ "Mentás paradicsomsaláta (1 adag)": {
+  "de": "Minz-Tomatensalat (1 Portion)",
+  "en": "Mint and tomato salad (1 serving)"
+ },
+ "Mexikói quinoasaláta": {
+  "de": "Mexikanischer Quinoasalat",
+  "en": "Mexican quinoa salad"
+ },
+ "Milbona_Schafskéze_Feta_Light": {
+  "de": "Milbona_Schafskäse_Feta_Light",
+  "en": "Milbona_Sheep cheese_Feta_Light"
+ },
+ "Minestrone": {
+  "de": "Minestrone",
+  "en": "Minestrone"
+ },
+ "Mogyorós háromszög": {
+  "de": "Haselnuss-Dreieck",
+  "en": "Hazelnut triangle"
+ },
+ "Mogyorós mártás": {
+  "de": "Haselnusssoße",
+  "en": "Hazelnut sauce"
+ },
+ "Mogyorós mártás (1 adag)": {
+  "de": "Haselnusssoße (1 Portion)",
+  "en": "Hazelnut sauce (1 serving)"
+ },
+ "Mogyoróskeksz": {
+  "de": "Haselnusskeks",
+  "en": "Hazelnut cookie"
+ },
+ "Mogyoróvaj - crunchy (rossman)": {
+  "de": "Erdnussbutter - crunchy (Rossmann)",
+  "en": "Peanut butter - crunchy (Rossmann)"
+ },
+ "Moussaka": {
+  "de": "Moussaka",
+  "en": "Moussaka"
+ },
+ "Mozzarella Milbona_Lidl_light": {
+  "de": "Mozzarella Milbona_Lidl_light",
+  "en": "Mozzarella Milbona_Lidl light"
+ },
+ "Mozzarellával töltött csirkemell (1 adag)": {
+  "de": "Mit Mozzarella gefüllte Hähnchenbrust (1 Portion)",
+  "en": "Chicken breast stuffed with mozzarella (1 serving)"
+ },
+ "Mustár": {
+  "de": "Senf",
+  "en": "Mustard"
+ },
+ "Mustáros-juhtúrós mártogatós_öntet": {
+  "de": "Senf-Schafstopfen-Dip",
+  "en": "Mustard and sheep cheese dip"
+ },
+ "Mustáros-sajtos karfiolfasírt": {
+  "de": "Blumenkohlfrikadellen mit Senf und Käse",
+  "en": "Cauliflower patties with mustard and cheese"
+ },
+ "Májas vagdalt": {
+  "de": "Leber-Hackbraten",
+  "en": "Liver meatloaf"
+ },
+ "Májas vagdalt (1 adag_3 szelet)": {
+  "de": "Leber-Hackbraten (1 Portion_3 Scheiben)",
+  "en": "Liver meatloaf (1 serving_3 slices)"
+ },
+ "Májas vagdalt grillezett sütőtökkel": {
+  "de": "Leber-Hackbraten mit gegrilltem Kürbis",
+  "en": "Liver meatloaf with grilled pumpkin"
+ },
+ "Mákos zabkása": {
+  "de": "Mohn-Haferbrei",
+  "en": "Poppy seed oatmeal porridge"
+ },
+ "Málna": {
+  "de": "Himbeere",
+  "en": "Raspberry"
+ },
+ "Málnás csokis pohárdesszert": {
+  "de": "Schoko-Himbeer-Dessert im Glas",
+  "en": "Chocolate raspberry dessert in a glass"
+ },
+ "Málnás fagyi": {
+  "de": "Himbeereis",
+  "en": "Raspberry ice cream"
+ },
+ "Mézes krémes": {
+  "de": "Honig-Cremeschnitte",
+  "en": "Honey cream slice"
+ },
+ "Napraforgómag": {
+  "de": "Sonnenblumenkerne",
+  "en": "Sunflower seeds"
+ },
+ "Narancs": {
+  "de": "Orange",
+  "en": "Orange"
+ },
+ "Narancshabos mákos szelet": {
+  "de": "Mohnschnitte mit Orangenschaum",
+  "en": "Poppy seed slice with orange foam"
+ },
+ "Narancsmousse": {
+  "de": "Orangenmousse",
+  "en": "Orange mousse"
+ },
+ "Narancsos kelbimbó": {
+  "de": "Rosenkohl mit Orange",
+  "en": "Brussels sprouts with orange"
+ },
+ "Narancsos kelbimbó (1 adag)": {
+  "de": "Rosenkohl mit Orange (1 Portion)",
+  "en": "Brussels sprouts with orange (1 serving)"
+ },
+ "Normál salátakeverék": {
+  "de": "Normale Salatmischung",
+  "en": "Standard salad mix"
+ },
+ "Nyári zöldségleves": {
+  "de": "Sommergemüsesuppe",
+  "en": "Summer vegetable soup"
+ },
+ "Olasz csirkemell olivabogyós bulgurral": {
+  "de": "Italienische Hähnchenbrust mit Oliven-Bulgur",
+  "en": "Italian chicken breast with olive bulgur"
+ },
+ "Olivaolaj": {
+  "de": "Olivenöl",
+  "en": "Olive oil"
+ },
+ "Padlizsán": {
+  "de": "Aubergine",
+  "en": "Eggplant"
+ },
+ "Padlizsángombócok": {
+  "de": "Auberginenbällchen",
+  "en": "Eggplant balls"
+ },
+ "Padlizsángombócok (Ebéd_Hús-féle) (6 db)": {
+  "de": "Auberginenbällchen (Mittagessen_Fleischart) (6 Stück)",
+  "en": "Eggplant balls (Lunch_meat type) (6 pcs)"
+ },
+ "Padlizsángombócok mentás paradicsomsalátával": {
+  "de": "Auberginenbällchen mit Minz-Tomatensalat",
+  "en": "Eggplant balls with mint and tomato salad"
+ },
+ "Padlizsános indiai csirke zabkörettel": {
+  "de": "Indisches Hähnchen mit Aubergine und Haferbeilage",
+  "en": "Indian chicken with eggplant and oat side dish"
+ },
+ "Palacsinta tészta (1) (6 db)": {
+  "de": "Pfannkuchenteig (1) (6 Stück)",
+  "en": "Pancake batter (1) (6 pcs)"
+ },
+ "Palacsinta tészta_1": {
+  "de": "Pfannkuchenteig_1",
+  "en": "Pancake batter_1"
+ },
+ "Palacsinta tészta_2": {
+  "de": "Pfannkuchenteig_2",
+  "en": "Pancake batter_2"
+ },
+ "Palacsinta tészta_2 (2 db)": {
+  "de": "Pfannkuchenteig_2 (2 Stück)",
+  "en": "Pancake batter_2 (2 pcs)"
+ },
+ "Paneer Sajt": {
+  "de": "Paneer-Käse",
+  "en": "Paneer cheese"
+ },
+ "Panírozott cukkini": {
+  "de": "Panierte Zucchini",
+  "en": "Breaded zucchini"
+ },
+ "Paprikás csirkemell": {
+  "de": "Hähnchenbrust in Paprikasoße",
+  "en": "Chicken breast in paprika sauce"
+ },
+ "Paprikás cukkinis egytál": {
+  "de": "Zucchini-Paprika-Eintopf",
+  "en": "Zucchini and pepper one-pot dish"
+ },
+ "Paradicsom": {
+  "de": "Tomate",
+  "en": "Tomato"
+ },
+ "Paradicsomos mediterrán cipó": {
+  "de": "Mediterranes Tomatenbrot",
+  "en": "Mediterranean tomato bread loaf"
+ },
+ "Paradicsomos zöldségleves": {
+  "de": "Tomaten-Gemüsesuppe",
+  "en": "Tomato vegetable soup"
+ },
+ "Parmezán sajt": {
+  "de": "Parmesan-Käse",
+  "en": "Parmesan cheese"
+ },
+ "Parmezán-gouda chips": {
+  "de": "Parmesan-Gouda-Chips",
+  "en": "Parmesan and gouda chips"
+ },
+ "Parmezános sós keksz": {
+  "de": "Salzige Parmesankekse",
+  "en": "Salty parmesan crackers"
+ },
+ "Paszternák": {
+  "de": "Pastinake",
+  "en": "Parsnip"
+ },
+ "Petrezselyemgyökér": {
+  "de": "Petersilienwurzel",
+  "en": "Parsley root"
+ },
+ "Pihe-puha serpenyős pogácsa": {
+  "de": "Flaumweiche Pfannen-Pogatscherl",
+  "en": "Fluffy pan-fried pogácsa (Hungarian scones)"
+ },
+ "Pina Colada tekercs": {
+  "de": "Pina-Colada-Rolle",
+  "en": "Piña colada roll"
+ },
+ "Pizzatészta (2 db)": {
+  "de": "Pizzateig (2 Stück)",
+  "en": "Pizza dough (2 pcs)"
+ },
+ "Pizzatészta_1": {
+  "de": "Pizzateig_1",
+  "en": "Pizza dough_1"
+ },
+ "Pizzatészta_2": {
+  "de": "Pizzateig_2",
+  "en": "Pizza dough_2"
+ },
+ "Pizzatészta_2 (2 db)": {
+  "de": "Pizzateig_2 (2 Stück)",
+  "en": "Pizza dough_2 (2 pcs)"
+ },
+ "Porridge - Rewe": {
+  "de": "Porridge - Rewe",
+  "en": "Porridge - Rewe"
+ },
+ "Pulyka zöldséges tésztával": {
+  "de": "Pute mit Gemüsenudeln",
+  "en": "Turkey with vegetable pasta"
+ },
+ "Pulykacomb": {
+  "de": "Putenschenkel",
+  "en": "Turkey leg"
+ },
+ "Pulykamell": {
+  "de": "Putenbrust",
+  "en": "Turkey breast"
+ },
+ "Pulykanyárs": {
+  "de": "Putenspieß",
+  "en": "Turkey skewer"
+ },
+ "Pulykanyárs (1 adag)": {
+  "de": "Putenspieß (1 Portion)",
+  "en": "Turkey skewer (1 serving)"
+ },
+ "Pulykanyárs csicseriborsóval": {
+  "de": "Putenspieß mit Kichererbsen",
+  "en": "Turkey skewer with chickpeas"
+ },
+ "Pásztortarhonya hadinából": {
+  "de": "Hirtentarhonya aus Buchweizen",
+  "en": "Shepherd's tarhonya from buckwheat"
+ },
+ "Quinoa": {
+  "de": "Quinoa",
+  "en": "Quinoa"
+ },
+ "Quinoa erdei gyümölccsel": {
+  "de": "Quinoa mit Waldbeeren",
+  "en": "Quinoa with forest berries"
+ },
+ "Rakott Brokkolis Karfiol": {
+  "de": "Überbackener Brokkoli-Blumenkohl-Auflauf",
+  "en": "Baked broccoli and cauliflower casserole"
+ },
+ "Rakott brokkoli kölessel és pulykamellel": {
+  "de": "Überbackener Brokkoli mit Hirse und Putenbrust",
+  "en": "Baked broccoli with millet and turkey breast"
+ },
+ "Rakott cukkini kölessel és pulykamellel": {
+  "de": "Überbackene Zucchini mit Hirse und Putenbrust",
+  "en": "Baked zucchini with millet and turkey breast"
+ },
+ "Rakott kel zabpehellyel": {
+  "de": "Überbackener Wirsing mit Haferflocken",
+  "en": "Baked savoy cabbage with oats"
+ },
+ "Rakott kelbimbó": {
+  "de": "Überbackener Rosenkohl",
+  "en": "Baked Brussels sprouts casserole"
+ },
+ "Rakott zöldségek": {
+  "de": "Überbackenes Gemüse",
+  "en": "Baked vegetable casserole"
+ },
+ "Reszelt túrós sütemény": {
+  "de": "Geriebener Quarkkuchen",
+  "en": "Grated quark cake"
+ },
+ "Ribizli": {
+  "de": "Johannisbeere",
+  "en": "Currant"
+ },
+ "Ribizlis kakaós muffin": {
+  "de": "Johannisbeer-Kakao-Muffin",
+  "en": "Currant cocoa muffin"
+ },
+ "Rizses hús": {
+  "de": "Reis mit Fleisch",
+  "en": "Rice with meat"
+ },
+ "Ropogós csirkecsíkok": {
+  "de": "Knusprige Hähnchenstreifen",
+  "en": "Crispy chicken strips"
+ },
+ "Ropogós müzli (3)": {
+  "de": "Knuspermüsli (3)",
+  "en": "Crunchy granola (3)"
+ },
+ "Ropogós müzli_1": {
+  "de": "Knuspermüsli_1",
+  "en": "Crunchy granola_1"
+ },
+ "Ropogós müzli_2": {
+  "de": "Knuspermüsli_2",
+  "en": "Crunchy granola_2"
+ },
+ "Roséra sült kacsamell (1 adag)": {
+  "de": "Rosa gebratene Entenbrust (1 Portion)",
+  "en": "Duck breast cooked medium-rare (1 serving)"
+ },
+ "Roséra sült kacsamell almás lila káposztával": {
+  "de": "Rosa gebratene Entenbrust mit Rotkohl und Apfel",
+  "en": "Medium-rare duck breast with red cabbage and apple"
+ },
+ "Rácsos pite": {
+  "de": "Gitterkuchen",
+  "en": "Lattice pie"
+ },
+ "Rántott karalábécsíkok": {
+  "de": "Panierte Kohlrabistreifen",
+  "en": "Breaded kohlrabi strips"
+ },
+ "Répamuffin": {
+  "de": "Karottenmuffin",
+  "en": "Carrot muffin"
+ },
+ "Répatorta": {
+  "de": "Karottentorte",
+  "en": "Carrot cake"
+ },
+ "Római köményes húsgombóc (1 adag_4 db)": {
+  "de": "Fleischbällchen mit Kreuzkümmel (1 Portion_4 Stück)",
+  "en": "Cumin meatballs (1 serving_4 pcs)"
+ },
+ "Római köményes húsgombóc csicseriborsós salátával": {
+  "de": "Fleischbällchen mit Kreuzkümmel und Kichererbsensalat",
+  "en": "Cumin meatballs with chickpea salad"
+ },
+ "Sajt Light": {
+  "de": "Käse Light",
+  "en": "Light cheese"
+ },
+ "Sajtos rúd": {
+  "de": "Käsestange",
+  "en": "Cheese stick"
+ },
+ "Sajtos sonkás csiga": {
+  "de": "Käse-Schinken-Schnecke",
+  "en": "Cheese and ham swirl pastry"
+ },
+ "Sajtos sonkás rakott karfiol": {
+  "de": "Überbackener Blumenkohl mit Käse und Schinken",
+  "en": "Baked cauliflower with cheese and ham"
+ },
+ "Sajtos tallér": {
+  "de": "Käsetaler",
+  "en": "Cheese disc"
+ },
+ "Sajtos tejfölös paradicsomos villámlepény": {
+  "de": "Blitzfladen mit Käse, Sauerrahm und Tomate",
+  "en": "Quick flatbread with cheese, sour cream and tomato"
+ },
+ "Sajtos túrós teljes kiőrlésű pogácsa": {
+  "de": "Vollkorn-Pogatscherl mit Käse und Quark",
+  "en": "Whole-grain pogácsa with cheese and quark"
+ },
+ "Sajttal, paprikával töltött csirkemell": {
+  "de": "Hähnchenbrust gefüllt mit Käse und Paprika",
+  "en": "Chicken breast stuffed with cheese and pepper"
+ },
+ "Sajttal, paprikával töltött csirkemell, vadrizses basmati rizzsel": {
+  "de": "Hähnchenbrust gefüllt mit Käse und Paprika, mit Wildreis-Basmatireis",
+  "en": "Chicken breast stuffed with cheese and pepper, with wild rice and basmati rice"
+ },
+ "Sajttorta_1": {
+  "de": "Käsekuchen_1",
+  "en": "Cheesecake_1"
+ },
+ "Sajttorta_2": {
+  "de": "Käsekuchen_2",
+  "en": "Cheesecake_2"
+ },
+ "Saláta": {
+  "de": "Salat",
+  "en": "Salad"
+ },
+ "Salátalevél (3 db)": {
+  "de": "Salatblatt (3 Stück)",
+  "en": "Lettuce leaf (3 pcs)"
+ },
+ "Saslik": {
+  "de": "Schaschlik",
+  "en": "Shashlik"
+ },
+ "Saslik (1 adag)": {
+  "de": "Schaschlik (1 Portion)",
+  "en": "Shashlik (1 serving)"
+ },
+ "Saslik kukoricaágyon": {
+  "de": "Schaschlik auf Maisbett",
+  "en": "Shashlik on a bed of corn"
+ },
+ "Saure Sahne": {
+  "de": "Saure Sahne",
+  "en": "Sour cream"
+ },
+ "Saure sahne": {
+  "de": "Saure Sahne",
+  "en": "Sour cream"
+ },
+ "Schinkenwürfel Dulano": {
+  "de": "Schinkenwürfel Dulano",
+  "en": "Ham cubes Dulano"
+ },
+ "Schmelzkase gouda light": {
+  "de": "Schmelzkäse Gouda light",
+  "en": "Processed cheese Gouda light"
+ },
+ "Schmelzkáse gouda light": {
+  "de": "Schmelzkäse Gouda light",
+  "en": "Processed cheese Gouda light"
+ },
+ "Sertéskaraj": {
+  "de": "Schweinekarree",
+  "en": "Pork loin"
+ },
+ "Snidlinges réparöszti": {
+  "de": "Karotten-Rösti mit Schnittlauch",
+  "en": "Carrot rösti with chives"
+ },
+ "Snidlinges réparöszti (1 adag_4 db)": {
+  "de": "Karotten-Rösti mit Schnittlauch (1 Portion_4 Stück)",
+  "en": "Carrot rösti with chives (1 serving_4 pcs)"
+ },
+ "Snidlinges réparöszti Frischkézével": {
+  "de": "Karotten-Rösti mit Schnittlauch und Frischkäse",
+  "en": "Carrot rösti with chives and cream cheese"
+ },
+ "Sonkás karfiolos lepény": {
+  "de": "Schinken-Blumenkohl-Fladen",
+  "en": "Ham and cauliflower flatbread"
+ },
+ "Sonkás karfiolos lepény (1 adag_4 db)": {
+  "de": "Schinken-Blumenkohl-Fladen (1 Portion_4 Stück)",
+  "en": "Ham and cauliflower flatbread (1 serving_4 pcs)"
+ },
+ "Sonkás karfiolos lepény snidlinges tejföllel": {
+  "de": "Schinken-Blumenkohl-Fladen mit Schnittlauch-Sauerrahm",
+  "en": "Ham and cauliflower flatbread with chive sour cream"
+ },
+ "Sonkás sajtkrémes szendvics": {
+  "de": "Sandwich mit Schinken und Käsecreme",
+  "en": "Sandwich with ham and cheese cream"
+ },
+ "Sonkás sajtos rakott padlizsán": {
+  "de": "Überbackene Aubergine mit Schinken und Käse",
+  "en": "Baked eggplant with ham and cheese"
+ },
+ "Sonkás-sajtos muffin": {
+  "de": "Schinken-Käse-Muffin",
+  "en": "Ham and cheese muffin"
+ },
+ "Spagetti": {
+  "de": "Spaghetti",
+  "en": "Spaghetti"
+ },
+ "Spalte1": {
+  "de": "Spalte1",
+  "en": "Column1"
+ },
+ "Speisequark Magerstufe Milbona-Lidl": {
+  "de": "Speisequark Magerstufe Milbona-Lidl",
+  "en": "Quark, low-fat Milbona-Lidl"
+ },
+ "Spenótos Palacsinta": {
+  "de": "Spinat-Pfannkuchen",
+  "en": "Spinach pancake"
+ },
+ "Spenótos bulgur (1 adag)": {
+  "de": "Bulgur mit Spinat (1 Portion)",
+  "en": "Bulgur with spinach (1 serving)"
+ },
+ "Spenótos lencse": {
+  "de": "Linsen mit Spinat",
+  "en": "Lentils with spinach"
+ },
+ "Spenótos palacsintatészta": {
+  "de": "Spinat-Pfannkuchenteig",
+  "en": "Spinach pancake batter"
+ },
+ "Spenótos palacsintatészta (2 db)": {
+  "de": "Spinat-Pfannkuchenteig (2 Stück)",
+  "en": "Spinach pancake batter (2 pcs)"
+ },
+ "Spárga": {
+  "de": "Spargel",
+  "en": "Asparagus"
+ },
+ "Spárgás lazacos tekercs": {
+  "de": "Lachs-Spargel-Rolle",
+  "en": "Salmon and asparagus roll"
+ },
+ "Stefánia vagdalt": {
+  "de": "Hackbraten Stefánia-Art",
+  "en": "Stefánia meatloaf"
+ },
+ "Stefánia vagdalt (1 adag_2 szelet)": {
+  "de": "Hackbraten Stefánia-Art (1 Portion_2 Scheiben)",
+  "en": "Stefánia meatloaf (1 serving_2 slices)"
+ },
+ "Sushi szendvics": {
+  "de": "Sushi-Sandwich",
+  "en": "Sushi sandwich"
+ },
+ "Szezámmag": {
+  "de": "Sesamsamen",
+  "en": "Sesame seeds"
+ },
+ "Szilva (10 db)": {
+  "de": "Pflaume (10 Stück)",
+  "en": "Plum (10 pcs)"
+ },
+ "Szilva (12 db)": {
+  "de": "Pflaume (12 Stück)",
+  "en": "Plum (12 pcs)"
+ },
+ "Szilvás gombóc": {
+  "de": "Pflaumenknödel",
+  "en": "Plum dumpling"
+ },
+ "Szilvás pite": {
+  "de": "Pflaumenkuchen",
+  "en": "Plum pie"
+ },
+ "Szőlőmag olaj": {
+  "de": "Traubenkernöl",
+  "en": "Grape seed oil"
+ },
+ "Sárgarépa": {
+  "de": "Karotte",
+  "en": "Carrot"
+ },
+ "Sárgarépasaláta": {
+  "de": "Karottensalat",
+  "en": "Carrot salad"
+ },
+ "Sárgarépasaláta (1 adag)": {
+  "de": "Karottensalat (1 Portion)",
+  "en": "Carrot salad (1 serving)"
+ },
+ "Sárgarépás cukkinis frikadella": {
+  "de": "Karotten-Zucchini-Frikadelle",
+  "en": "Carrot and zucchini patty"
+ },
+ "Sárgarépás céklafőzelék": {
+  "de": "Rote-Bete-Gemüse mit Karotte",
+  "en": "Beetroot stew with carrot"
+ },
+ "Sárgarépás zöldborsófőzelék (1 adag)": {
+  "de": "Erbsengemüse mit Karotte (1 Portion)",
+  "en": "Pea stew with carrot (1 serving)"
+ },
+ "Sárgarépás zöldborsófőzelék Stefánia vagdalltal": {
+  "de": "Erbsengemüse mit Karotte und Hackbraten Stefánia-Art",
+  "en": "Pea stew with carrot and Stefánia meatloaf"
+ },
+ "Sólett": {
+  "de": "Sólet (jüdischer Bohneneintopf)",
+  "en": "Sólet (Jewish bean stew)"
+ },
+ "Sólett libacombbal": {
+  "de": "Sólet mit Gänsekeule",
+  "en": "Sólet with goose leg"
+ },
+ "Sült csicsriborsó (1 adag)": {
+  "de": "Gebratene Kichererbsen (1 Portion)",
+  "en": "Roasted chickpeas (1 serving)"
+ },
+ "Sült csirke (1 adag)": {
+  "de": "Gebratenes Hähnchen (1 Portion)",
+  "en": "Roasted chicken (1 serving)"
+ },
+ "Sült csirke narancsos kelbimbóval": {
+  "de": "Gebratenes Hähnchen mit Rosenkohl und Orange",
+  "en": "Roasted chicken with Brussels sprouts and orange"
+ },
+ "Süssraum Butter Milbona": {
+  "de": "Süßrahmbutter Milbona",
+  "en": "Sweet cream butter Milbona"
+ },
+ "Sütőben rántott csirkemell": {
+  "de": "Im Ofen paniertes Hähnchenbrust",
+  "en": "Oven-breaded chicken breast"
+ },
+ "Sütőben rántott csirkemell (1 adag)": {
+  "de": "Im Ofen paniertes Hähnchenbrust (1 Portion)",
+  "en": "Oven-breaded chicken breast (1 serving)"
+ },
+ "Sütőben rántott csirkemell spenótos bulgurral": {
+  "de": "Im Ofen paniertes Hähnchenbrust mit Spinat-Bulgur",
+  "en": "Oven-breaded chicken breast with spinach bulgur"
+ },
+ "Sütőpor": {
+  "de": "Backpulver",
+  "en": "Baking powder"
+ },
+ "Sütőtök": {
+  "de": "Kürbis",
+  "en": "Pumpkin"
+ },
+ "Sütőtökös céklafőzelék": {
+  "de": "Rote-Bete-Gemüse mit Kürbis",
+  "en": "Beetroot stew with pumpkin"
+ },
+ "Sütőtökös céklafőzelék (1 adag)": {
+  "de": "Rote-Bete-Gemüse mit Kürbis (1 Portion)",
+  "en": "Beetroot stew with pumpkin (1 serving)"
+ },
+ "Sütőtökös céklafőzelék húsgolyókkal": {
+  "de": "Rote-Bete-Gemüse mit Kürbis und Fleischbällchen",
+  "en": "Beetroot stew with pumpkin and meatballs"
+ },
+ "Sütőtökös krumplipüré (1 adag)": {
+  "de": "Kürbis-Kartoffelpüree (1 Portion)",
+  "en": "Pumpkin mashed potatoes (1 serving)"
+ },
+ "Sűrített paradicsom": {
+  "de": "Tomatenmark",
+  "en": "Tomato paste"
+ },
+ "Sűrített pari": {
+  "de": "Tomatenmark",
+  "en": "Tomato paste"
+ },
+ "TV Paprika": {
+  "de": "TV-Paprika (Spitzpaprika)",
+  "en": "TV pepper (pointed pepper)"
+ },
+ "Tarkabab": {
+  "de": "Bunte Bohnen",
+  "en": "Pinto beans"
+ },
+ "Tej 1,5 %": {
+  "de": "Milch 1,5 %",
+  "en": "Milk 1.5%"
+ },
+ "Tej 3,5 %": {
+  "de": "Milch 3,5 %",
+  "en": "Milk 3.5%"
+ },
+ "Tejföl": {
+  "de": "Sauerrahm",
+  "en": "Sour cream"
+ },
+ "Tejfölös bazsalikomos zöldségleves": {
+  "de": "Gemüsesuppe mit Sauerrahm und Basilikum",
+  "en": "Vegetable soup with sour cream and basil"
+ },
+ "Tejszín milbona Cremosano (főzni 7 %)": {
+  "de": "Sahne Milbona Cremosano (zum Kochen 7 %)",
+  "en": "Cream Milbona Cremosano (for cooking 7%)"
+ },
+ "Tejszín milbona Cremosano (főzni 7%)": {
+  "de": "Sahne Milbona Cremosano (zum Kochen 7%)",
+  "en": "Cream Milbona Cremosano (for cooking 7%)"
+ },
+ "Tejszín milbona Cremosano (főzni)": {
+  "de": "Sahne Milbona Cremosano (zum Kochen)",
+  "en": "Cream Milbona Cremosano (for cooking)"
+ },
+ "Tejszín milbona Cremosano (sütős)": {
+  "de": "Sahne Milbona Cremosano (zum Backen)",
+  "en": "Cream Milbona Cremosano (for baking)"
+ },
+ "Tejszínes húsragus zöldséges egytálétel": {
+  "de": "Sahniges Fleischragout-Gemüse-Eintopf",
+  "en": "Creamy meat ragout and vegetable one-pot dish"
+ },
+ "Tejszínes-málnás desszert": {
+  "de": "Sahne-Himbeer-Dessert",
+  "en": "Cream and raspberry dessert"
+ },
+ "Telj. Kiőrl. Zsemlemorzsa": {
+  "de": "Vollkorn-Semmelbrösel",
+  "en": "Whole-grain breadcrumbs"
+ },
+ "Teljes Kiőrlésű ropi": {
+  "de": "Vollkorn-Knabberstange",
+  "en": "Whole-grain crispbread stick"
+ },
+ "Teljes kiőrl. Fusilli_Barilla": {
+  "de": "Vollkorn-Fusilli_Barilla",
+  "en": "Whole-grain fusilli_Barilla"
+ },
+ "Teljes kiőrl. Kenyér": {
+  "de": "Vollkornbrot",
+  "en": "Whole-grain bread"
+ },
+ "Teljes kiőrl. Kenyér (2 adag_4 szelet)": {
+  "de": "Vollkornbrot (2 Portionen_4 Scheiben)",
+  "en": "Whole-grain bread (2 servings_4 slices)"
+ },
+ "Teljes kiőrl. Penne_Barilla": {
+  "de": "Vollkorn-Penne_Barilla",
+  "en": "Whole-grain penne_Barilla"
+ },
+ "Teljes kiőrl. Spagetti_Barilla": {
+  "de": "Vollkorn-Spaghetti_Barilla",
+  "en": "Whole-grain spaghetti_Barilla"
+ },
+ "Teljes kiőrl. Tortilla Wraps (4 db)": {
+  "de": "Vollkorn-Tortilla-Wraps (4 Stück)",
+  "en": "Whole-grain tortilla wraps (4 pcs)"
+ },
+ "Teljes kiőrl. Tönkölyliszt": {
+  "de": "Vollkorn-Dinkelmehl",
+  "en": "Whole-grain spelt flour"
+ },
+ "Teljes kiőrl. Tönkölyliszt (350)": {
+  "de": "Vollkorn-Dinkelmehl (350)",
+  "en": "Whole-grain spelt flour (350)"
+ },
+ "Teljes kiőrlésű búzaliszt": {
+  "de": "Vollkorn-Weizenmehl",
+  "en": "Whole-grain wheat flour"
+ },
+ "Teljes kiőrlésű fehér": {
+  "de": "Vollkorn (hell)",
+  "en": "Whole-grain white"
+ },
+ "Teljes kiőrlésű fehérliszt": {
+  "de": "Vollkorn-Weißmehl",
+  "en": "Whole-grain white flour"
+ },
+ "Teljes kiőrlésű kenyér": {
+  "de": "Vollkornbrot",
+  "en": "Whole-grain bread"
+ },
+ "Teljes kiőrlésű kenyér (1 adag)": {
+  "de": "Vollkornbrot (1 Portion)",
+  "en": "Whole-grain bread (1 serving)"
+ },
+ "Teljes kiőrlésű kenyér (100 g_4 szelet)": {
+  "de": "Vollkornbrot (100 g_4 Scheiben)",
+  "en": "Whole-grain bread (100 g_4 slices)"
+ },
+ "Teljes kiőrlésű kenyér (2 adag_4 szelet)": {
+  "de": "Vollkornbrot (2 Portionen_4 Scheiben)",
+  "en": "Whole-grain bread (2 servings_4 slices)"
+ },
+ "Teljes kiőrlésű kenyér (2 szelet)": {
+  "de": "Vollkornbrot (2 Scheiben)",
+  "en": "Whole-grain bread (2 slices)"
+ },
+ "Teljes kiőrlésű kenyér (piritva)": {
+  "de": "Vollkornbrot (geröstet)",
+  "en": "Whole-grain bread (toasted)"
+ },
+ "Teljes kiőrlésű kenyér (piritós)": {
+  "de": "Vollkornbrot (Toast)",
+  "en": "Whole-grain bread (toast)"
+ },
+ "Teljes kiőrlésű kenyér (piritós) (25 g_1 adag)": {
+  "de": "Vollkornbrot (Toast) (25 g_1 Portion)",
+  "en": "Whole-grain bread (toast) (25 g_1 serving)"
+ },
+ "Teljes kiőrlésű lepény": {
+  "de": "Vollkornfladen",
+  "en": "Whole-grain flatbread"
+ },
+ "Teljes kiőrlésű lepény (2 db)": {
+  "de": "Vollkornfladen (2 Stück)",
+  "en": "Whole-grain flatbread (2 pcs)"
+ },
+ "Teljes kiőrlésű pizza": {
+  "de": "Vollkorn-Pizza",
+  "en": "Whole-grain pizza"
+ },
+ "Teljes kiőrlésű rozsliszt": {
+  "de": "Vollkorn-Roggenmehl",
+  "en": "Whole-grain rye flour"
+ },
+ "Teljes kiőrlésű sütős fánk": {
+  "de": "Gebackener Vollkorn-Krapfen",
+  "en": "Baked whole-grain donut"
+ },
+ "Teljes kiőrlésű sütős fánk baracklekvárral": {
+  "de": "Gebackener Vollkorn-Krapfen mit Aprikosenmarmelade",
+  "en": "Baked whole-grain donut with apricot jam"
+ },
+ "Teljes kiőrlésű tortilla": {
+  "de": "Vollkorn-Tortilla",
+  "en": "Whole-grain tortilla"
+ },
+ "Teljes kiőrlésű tortillalap": {
+  "de": "Vollkorn-Tortillafladen",
+  "en": "Whole-grain tortilla wrap"
+ },
+ "Teljes kiőrlésű tortillalap (1 db)": {
+  "de": "Vollkorn-Tortillafladen (1 Stück)",
+  "en": "Whole-grain tortilla wrap (1 pc)"
+ },
+ "Teljes kiőrlésű tönkölykalács": {
+  "de": "Vollkorn-Dinkelzopf",
+  "en": "Whole-grain spelt braided bread"
+ },
+ "Teljes kiőrlésű tönkölyliszt": {
+  "de": "Vollkorn-Dinkelmehl",
+  "en": "Whole-grain spelt flour"
+ },
+ "Teljes kiőrlésű villámzsemle": {
+  "de": "Schnelles Vollkornbrötchen",
+  "en": "Quick whole-grain bread roll"
+ },
+ "Teljes kiőrlésű zsemlemorzsa": {
+  "de": "Vollkorn-Semmelbrösel",
+  "en": "Whole-grain breadcrumbs"
+ },
+ "Tengeri halfilé zöldfűszeres morzsában (1 adag)": {
+  "de": "Meeresfischfilet in Kräuterpanade (1 Portion)",
+  "en": "Sea fish fillet in herb breading (1 serving)"
+ },
+ "Tengeri halfilé zöldfűszeres morzsában tormás céklasalátával": {
+  "de": "Meeresfischfilet in Kräuterpanade mit Rote-Bete-Meerrettich-Salat",
+  "en": "Sea fish fillet in herb breading with beetroot and horseradish salad"
+ },
+ "Tengeri tőkehalfilé (fagyaszott)": {
+  "de": "Seelachsfilet (tiefgefroren)",
+  "en": "Cod fillet (frozen)"
+ },
+ "Tex-Mex Rántotta": {
+  "de": "Tex-Mex-Rührei",
+  "en": "Tex-Mex scrambled eggs"
+ },
+ "Thunfisch salzig campos": {
+  "de": "Thunfisch salzig Campos",
+  "en": "Tuna in brine Campos"
+ },
+ "Tiramisu": {
+  "de": "Tiramisu",
+  "en": "Tiramisu"
+ },
+ "Tojás (1 db)": {
+  "de": "Ei (1 Stück)",
+  "en": "Egg (1 pc)"
+ },
+ "Tojás (2 db)": {
+  "de": "Ei (2 Stück)",
+  "en": "Egg (2 pcs)"
+ },
+ "Tojás (3 db)": {
+  "de": "Ei (3 Stück)",
+  "en": "Egg (3 pcs)"
+ },
+ "Tojás (4 db)": {
+  "de": "Ei (4 Stück)",
+  "en": "Egg (4 pcs)"
+ },
+ "Tojás (5 db)": {
+  "de": "Ei (5 Stück)",
+  "en": "Egg (5 pcs)"
+ },
+ "Tojás (6 db)": {
+  "de": "Ei (6 Stück)",
+  "en": "Egg (6 pcs)"
+ },
+ "Tojás (főtt) (2 db)": {
+  "de": "Ei (gekocht) (2 Stück)",
+  "en": "Egg (boiled) (2 pcs)"
+ },
+ "Tojás fehérje (1 db)": {
+  "de": "Eiweiß (1 Stück)",
+  "en": "Egg white (1 pc)"
+ },
+ "Tojás fehérje (2 db)": {
+  "de": "Eiweiß (2 Stück)",
+  "en": "Egg white (2 pcs)"
+ },
+ "Tojás sárgája (1 db)": {
+  "de": "Eigelb (1 Stück)",
+  "en": "Egg yolk (1 pc)"
+ },
+ "Tojás sárgája (2 db)": {
+  "de": "Eigelb (2 Stück)",
+  "en": "Egg yolk (2 pcs)"
+ },
+ "Tojásfehérje (4 db)": {
+  "de": "Eiweiß (4 Stück)",
+  "en": "Egg white (4 pcs)"
+ },
+ "Tojásos muffin": {
+  "de": "Ei-Muffin",
+  "en": "Egg muffin"
+ },
+ "Tojássárgája (1 db)": {
+  "de": "Eigelb (1 Stück)",
+  "en": "Egg yolk (1 pc)"
+ },
+ "Tojássárgája (2 db)": {
+  "de": "Eigelb (2 Stück)",
+  "en": "Egg yolk (2 pcs)"
+ },
+ "Tojássárgája (3 db)": {
+  "de": "Eigelb (3 Stück)",
+  "en": "Egg yolk (3 pcs)"
+ },
+ "Tojássárgája (4 db)": {
+  "de": "Eigelb (4 Stück)",
+  "en": "Egg yolk (4 pcs)"
+ },
+ "Tojássárgája (8 db)": {
+  "de": "Eigelb (8 Stück)",
+  "en": "Egg yolk (8 pcs)"
+ },
+ "Tonhal (Campos) (1 konzerv)": {
+  "de": "Thunfisch (Campos) (1 Dose)",
+  "en": "Tuna (Campos) (1 can)"
+ },
+ "Tonhal campos": {
+  "de": "Thunfisch Campos",
+  "en": "Tuna Campos"
+ },
+ "Tonhalas fasírt": {
+  "de": "Thunfischfrikadelle",
+  "en": "Tuna patty"
+ },
+ "Tonhalas fasírt (1 adag)": {
+  "de": "Thunfischfrikadelle (1 Portion)",
+  "en": "Tuna patty (1 serving)"
+ },
+ "Tonhalas kenyérfelfújt": {
+  "de": "Brotauflauf mit Thunfisch",
+  "en": "Bread bake with tuna"
+ },
+ "Tonhalas paradicsomos saláta": {
+  "de": "Thunfisch-Tomaten-Salat",
+  "en": "Tuna and tomato salad"
+ },
+ "Tonhalas quinoa": {
+  "de": "Quinoa mit Thunfisch",
+  "en": "Quinoa with tuna"
+ },
+ "Tonhalas zabkása": {
+  "de": "Haferbrei mit Thunfisch",
+  "en": "Oatmeal porridge with tuna"
+ },
+ "Tonhallal töltött paradicsom": {
+  "de": "Mit Thunfisch gefüllte Tomate",
+  "en": "Tomato stuffed with tuna"
+ },
+ "Torma": {
+  "de": "Meerrettich",
+  "en": "Horseradish"
+ },
+ "Tormás céklasaláta": {
+  "de": "Rote-Bete-Salat mit Meerrettich",
+  "en": "Beetroot salad with horseradish"
+ },
+ "Tormás céklasaláta (1 adag)": {
+  "de": "Rote-Bete-Salat mit Meerrettich (1 Portion)",
+  "en": "Beetroot salad with horseradish (1 serving)"
+ },
+ "Tormás tojássaláta": {
+  "de": "Eiersalat mit Meerrettich",
+  "en": "Egg salad with horseradish"
+ },
+ "Tormás uborkás Tonhalkrém": {
+  "de": "Thunfischcreme mit Meerrettich und Gurke",
+  "en": "Tuna cream with horseradish and cucumber"
+ },
+ "Tortilla pizza": {
+  "de": "Tortilla-Pizza",
+  "en": "Tortilla pizza"
+ },
+ "Tzatziki_1": {
+  "de": "Tzatziki_1",
+  "en": "Tzatziki_1"
+ },
+ "Tárkonyos csirkecomb": {
+  "de": "Hähnchenschenkel mit Estragon",
+  "en": "Chicken thigh with tarragon"
+ },
+ "Tárkonyos csirkecomb (1 adag)": {
+  "de": "Hähnchenschenkel mit Estragon (1 Portion)",
+  "en": "Chicken thigh with tarragon (1 serving)"
+ },
+ "Tárkonyos csirkecomb ízletes árpakásával": {
+  "de": "Hähnchenschenkel mit Estragon und schmackhaftem Gerstenbrei",
+  "en": "Chicken thigh with tarragon and tasty barley porridge"
+ },
+ "Tökmag": {
+  "de": "Kürbiskerne",
+  "en": "Pumpkin seeds"
+ },
+ "Töltött csirkemell": {
+  "de": "Gefüllte Hähnchenbrust",
+  "en": "Stuffed chicken breast"
+ },
+ "Töltött káposzta árpagyönggyel": {
+  "de": "Gefüllter Kohl mit Perlgraupen",
+  "en": "Stuffed cabbage with pearl barley"
+ },
+ "Töltött padlizsán": {
+  "de": "Gefüllte Aubergine",
+  "en": "Stuffed eggplant"
+ },
+ "Tönkölybúza": {
+  "de": "Dinkel",
+  "en": "Spelt"
+ },
+ "Tönkölybúza tortilla": {
+  "de": "Dinkel-Tortilla",
+  "en": "Spelt tortilla"
+ },
+ "Tönkölygaluska (1 adag)": {
+  "de": "Dinkelnocken (1 Portion)",
+  "en": "Spelt dumplings (1 serving)"
+ },
+ "Török sajt": {
+  "de": "Türkischer Käse",
+  "en": "Turkish cheese"
+ },
+ "Török sajt (milbona_Kashkaval_Lidl)": {
+  "de": "Türkischer Käse (Milbona_Kaschkaval_Lidl)",
+  "en": "Turkish cheese (Milbona_Kashkaval_Lidl)"
+ },
+ "Törökmogyoró": {
+  "de": "Haselnuss",
+  "en": "Hazelnut"
+ },
+ "Törökmogyoró (őrölt)": {
+  "de": "Haselnuss (gemahlen)",
+  "en": "Hazelnut (ground)"
+ },
+ "Túró": {
+  "de": "Quark",
+  "en": "Quark"
+ },
+ "Túrófelfújt": {
+  "de": "Quarkauflauf",
+  "en": "Quark bake"
+ },
+ "Túrórolád": {
+  "de": "Quarkroulade",
+  "en": "Quark roulade"
+ },
+ "Túrós sonkás Zabpehelypuffancs": {
+  "de": "Haferflocken-Puffer mit Quark und Schinken",
+  "en": "Oat puff with quark and ham"
+ },
+ "Túrós spenót (1 adag)": {
+  "de": "Quark-Spinat (1 Portion)",
+  "en": "Quark with spinach (1 serving)"
+ },
+ "Túrós spenót tonhalas fasírttal": {
+  "de": "Quark-Spinat mit Thunfischfrikadelle",
+  "en": "Quark with spinach and tuna patty"
+ },
+ "Túrós-kókuszos zabkocka": {
+  "de": "Quark-Kokos-Haferwürfel",
+  "en": "Quark and coconut oat square"
+ },
+ "Túrós-narancsos zabpehely palacsinta": {
+  "de": "Quark-Orangen-Haferflocken-Pfannkuchen",
+  "en": "Quark and orange oatmeal pancake"
+ },
+ "Túrós-snidlinges Zabgolyó": {
+  "de": "Hafer-Quark-Schnittlauch-Bällchen",
+  "en": "Oat ball with quark and chives"
+ },
+ "Uborkasaláta (1 adag)": {
+  "de": "Gurkensalat (1 Portion)",
+  "en": "Cucumber salad (1 serving)"
+ },
+ "Uborkaszósz": {
+  "de": "Gurkensoße",
+  "en": "Cucumber sauce"
+ },
+ "Uborkás fetakrém": {
+  "de": "Feta-Gurken-Creme",
+  "en": "Feta and cucumber cream"
+ },
+ "Uborkás fetakrémes sonkás szendvics": {
+  "de": "Sandwich mit Feta-Gurken-Creme und Schinken",
+  "en": "Sandwich with feta cucumber cream and ham"
+ },
+ "Ujhagyma": {
+  "de": "Frühlingszwiebel",
+  "en": "Spring onion"
+ },
+ "Vadrizs": {
+  "de": "Wildreis",
+  "en": "Wild rice"
+ },
+ "Vanília Pudingpor Belbake": {
+  "de": "Vanille-Puddingpulver Belbake",
+  "en": "Vanilla pudding powder Belbake"
+ },
+ "Vaníliás karika": {
+  "de": "Vanillekipferl-Ring",
+  "en": "Vanilla ring cookie"
+ },
+ "Vegyes zöldségkrémleves": {
+  "de": "Gemischte Gemüsecremesuppe",
+  "en": "Mixed cream of vegetable soup"
+ },
+ "Villámlepény": {
+  "de": "Blitzfladen",
+  "en": "Quick flatbread"
+ },
+ "Villámlepény (1 db)": {
+  "de": "Blitzfladen (1 Stück)",
+  "en": "Quick flatbread (1 pc)"
+ },
+ "Virsli Dulano (Bécsi)": {
+  "de": "Würstchen Dulano (Wiener)",
+  "en": "Sausage Dulano (Vienna style)"
+ },
+ "Vörösbab konzerv Kings Crown": {
+  "de": "Rote Bohnen Dose Kings Crown",
+  "en": "Red beans can Kings Crown"
+ },
+ "Vörösbor": {
+  "de": "Rotwein",
+  "en": "Red wine"
+ },
+ "Vörösboros marha": {
+  "de": "Rind in Rotwein",
+  "en": "Beef in red wine"
+ },
+ "Vörösboros marha (1 adag)": {
+  "de": "Rind in Rotwein (1 Portion)",
+  "en": "Beef in red wine (1 serving)"
+ },
+ "Vörösboros marha tönkölygaluskával": {
+  "de": "Rind in Rotwein mit Dinkelnocken",
+  "en": "Beef in red wine with spelt dumplings"
+ },
+ "Vöröshagyma": {
+  "de": "Zwiebel",
+  "en": "Onion"
+ },
+ "Vöröslencse": {
+  "de": "Rote Linsen",
+  "en": "Red lentils"
+ },
+ "Wasa kenyér": {
+  "de": "Wasa-Knäckebrot",
+  "en": "Wasa crispbread"
+ },
+ "Yoghurt 2 % Milbona": {
+  "de": "Joghurt 2 % Milbona",
+  "en": "Yogurt 2% Milbona"
+ },
+ "Zabisüti_1": {
+  "de": "Haferkuchen_1",
+  "en": "Oat cake_1"
+ },
+ "Zabisüti_2": {
+  "de": "Haferkuchen_2",
+  "en": "Oat cake_2"
+ },
+ "Zabkorpa": {
+  "de": "Haferkleie",
+  "en": "Oat bran"
+ },
+ "Zabpehely": {
+  "de": "Haferflocken",
+  "en": "Oats"
+ },
+ "Zabpehelybe panírozott csirkemell": {
+  "de": "In Haferflocken panierte Hähnchenbrust",
+  "en": "Chicken breast breaded in oats"
+ },
+ "Zabpehelybe panírpzott csirkemell (1 adag)": {
+  "de": "In Haferflocken panierte Hähnchenbrust (1 Portion)",
+  "en": "Chicken breast breaded in oats (1 serving)"
+ },
+ "Zabpehelykeksz": {
+  "de": "Haferkeks",
+  "en": "Oat cookie"
+ },
+ "Zabpehelyliszt": {
+  "de": "Haferflockenmehl",
+  "en": "Oat flour"
+ },
+ "Zabpelyhes piadina": {
+  "de": "Piadina mit Haferflocken",
+  "en": "Piadina with oats"
+ },
+ "Zabpelyhes-magos csokis kocka": {
+  "de": "Schoko-Hafer-Körner-Würfel",
+  "en": "Chocolate oat and seed square"
+ },
+ "Zabtej": {
+  "de": "Hafermilch",
+  "en": "Oat milk"
+ },
+ "Zakuszás csirke bulgurral": {
+  "de": "Hähnchen Zakuska-Art mit Bulgur",
+  "en": "Chicken Zakuska style with bulgur"
+ },
+ "Zeller": {
+  "de": "Sellerie",
+  "en": "Celery"
+ },
+ "Zsemlemorzsa": {
+  "de": "Semmelbrösel",
+  "en": "Breadcrumbs"
+ },
+ "Zsemlemorzsa (tönkölydara)": {
+  "de": "Semmelbrösel (Dinkelgrieß)",
+  "en": "Breadcrumbs (spelt grit)"
+ },
+ "Zserbótorta": {
+  "de": "Zserbó-Torte",
+  "en": "Zserbó cake"
+ },
+ "Zsidó lecsó_Shakshuka": {
+  "de": "Jüdisches Lecsó_Shakshuka",
+  "en": "Jewish lecsó_Shakshuka"
+ },
+ "Zöld oliva_Edeka": {
+  "de": "Grüne Oliven_Edeka",
+  "en": "Green olives_Edeka"
+ },
+ "Zöldbab (fagyasztott)": {
+  "de": "Grüne Bohnen (tiefgefroren)",
+  "en": "Green beans (frozen)"
+ },
+ "Zöldborsós rizssaláta": {
+  "de": "Reissalat mit Erbsen",
+  "en": "Rice salad with peas"
+ },
+ "Zöldborsós rizssaláta (1 adag)": {
+  "de": "Reissalat mit Erbsen (1 Portion)",
+  "en": "Rice salad with peas (1 serving)"
+ },
+ "Zöldborsós rizssaláta citromos csirkecombbal": {
+  "de": "Reissalat mit Erbsen und Zitronen-Hähnchenschenkel",
+  "en": "Rice salad with peas and lemon chicken thigh"
+ },
+ "Zöldségekkel rakott halszelet": {
+  "de": "Überbackenes Fischfilet mit Gemüse",
+  "en": "Baked fish fillet with vegetables"
+ },
+ "Zöldséges Frittata": {
+  "de": "Gemüse-Frittata",
+  "en": "Vegetable frittata"
+ },
+ "Zöldséges bazsalikomos csirkeleves": {
+  "de": "Gemüse-Basilikum-Hähnchensuppe",
+  "en": "Vegetable and basil chicken soup"
+ },
+ "Zöldséges csirkés quinoa": {
+  "de": "Gemüse-Quinoa mit Hähnchen",
+  "en": "Vegetable quinoa with chicken"
+ },
+ "Zöldséges currys csirke teljes kiőrlésű lepénnyel": {
+  "de": "Gemüse-Curry-Hähnchen mit Vollkornfladen",
+  "en": "Vegetable curry chicken with whole-grain flatbread"
+ },
+ "Zöldséges hajdina (1 adag)": {
+  "de": "Gemüse-Buchweizen (1 Portion)",
+  "en": "Vegetable buckwheat (1 serving)"
+ },
+ "Zöldséges hajdinakása": {
+  "de": "Gemüse-Buchweizenbrei",
+  "en": "Vegetable buckwheat porridge"
+ },
+ "Zöldséges sajttekercs": {
+  "de": "Gemüse-Käse-Rolle",
+  "en": "Vegetable and cheese roll"
+ },
+ "Zöldséges tortilla": {
+  "de": "Gemüse-Tortilla",
+  "en": "Vegetable tortilla"
+ },
+ "Zöldséges tócsni cottage cheesezel": {
+  "de": "Gemüse-Kartoffelpuffer mit Cottage Cheese",
+  "en": "Vegetable potato pancake with cottage cheese"
+ },
+ "Zöldségfasírt": {
+  "de": "Gemüsefrikadelle",
+  "en": "Vegetable patty"
+ },
+ "Zöldteás vöröslencse kebabbal": {
+  "de": "Rote Linsen mit grünem Tee und Kebab",
+  "en": "Red lentils with green tea and kebab"
+ },
+ "alma": {
+  "de": "apfel",
+  "en": "apple"
+ },
+ "aszalt áfonya": {
+  "de": "getrocknete preiselbeeren",
+  "en": "dried cranberries"
+ },
+ "avokádó": {
+  "de": "avocado",
+  "en": "avocado"
+ },
+ "banán": {
+  "de": "banane",
+  "en": "banana"
+ },
+ "cheeder sajt": {
+  "de": "cheddar-käse",
+  "en": "cheddar cheese"
+ },
+ "csirkemell": {
+  "de": "hähnchenbrust",
+  "en": "chicken breast"
+ },
+ "csirkemell sonka": {
+  "de": "hähnchenbrust-schinken",
+  "en": "chicken breast ham"
+ },
+ "cukkini": {
+  "de": "zucchini",
+  "en": "zucchini"
+ },
+ "darált mák": {
+  "de": "gemahlener mohn",
+  "en": "ground poppy seeds"
+ },
+ "dió": {
+  "de": "walnuss",
+  "en": "walnut"
+ },
+ "fehérbor": {
+  "de": "weißwein",
+  "en": "white wine"
+ },
+ "grapefruit": {
+  "de": "grapefruit",
+  "en": "grapefruit"
+ },
+ "joghurt": {
+  "de": "joghurt",
+  "en": "yogurt"
+ },
+ "kakaópor": {
+  "de": "kakaopulver",
+  "en": "cocoa powder"
+ },
+ "karalábé": {
+  "de": "kohlrabi",
+  "en": "kohlrabi"
+ },
+ "karfiol": {
+  "de": "blumenkohl",
+  "en": "cauliflower"
+ },
+ "kechup cm. Kania_Lidl": {
+  "de": "ketchup cm. Kania_Lidl",
+  "en": "ketchup cm. Kania_Lidl"
+ },
+ "konzerv fehérbab": {
+  "de": "weiße bohnen (dose)",
+  "en": "canned white beans"
+ },
+ "kókuszzsír": {
+  "de": "kokosfett",
+  "en": "coconut fat"
+ },
+ "light sajt": {
+  "de": "light-käse",
+  "en": "light cheese"
+ },
+ "mák": {
+  "de": "mohn",
+  "en": "poppy seed"
+ },
+ "mák (1 ek)": {
+  "de": "mohn (1 EL)",
+  "en": "poppy seed (1 tbsp)"
+ },
+ "napraforgo mag": {
+  "de": "sonnenblumenkerne",
+  "en": "sunflower seeds"
+ },
+ "parmezán sajt": {
+  "de": "parmesan-käse",
+  "en": "parmesan cheese"
+ },
+ "quinoa": {
+  "de": "quinoa",
+  "en": "quinoa"
+ },
+ "saure sahne": {
+  "de": "saure sahne",
+  "en": "sour cream"
+ },
+ "schmelzkáse - gouda": {
+  "de": "schmelzkäse - gouda",
+  "en": "processed cheese - gouda"
+ },
+ "szilva": {
+  "de": "pflaume",
+  "en": "plum"
+ },
+ "szilvalekvár": {
+  "de": "pflaumenmarmelade",
+  "en": "plum jam"
+ },
+ "sárgarépa": {
+  "de": "karotte",
+  "en": "carrot"
+ },
+ "telj. Kiőr. Tönkölyliszt": {
+  "de": "Vollkorn-Dinkelmehl",
+  "en": "Whole-grain spelt flour"
+ },
+ "telj. Kiőrl. Tönkölyliszt": {
+  "de": "Vollkorn-Dinkelmehl",
+  "en": "Whole-grain spelt flour"
+ },
+ "telj. Kiőrl. zsemlemorzsa": {
+  "de": "Vollkorn-Semmelbrösel",
+  "en": "Whole-grain breadcrumbs"
+ },
+ "tojás (1 db)": {
+  "de": "ei (1 stück)",
+  "en": "egg (1 pc)"
+ },
+ "tojás (2 db)": {
+  "de": "ei (2 stück)",
+  "en": "egg (2 pcs)"
+ },
+ "tönkölyliszt": {
+  "de": "dinkelmehl",
+  "en": "spelt flour"
+ },
+ "túró": {
+  "de": "quark",
+  "en": "quark"
+ },
+ "vaj": {
+  "de": "butter",
+  "en": "butter"
+ },
+ "zabpehely": {
+  "de": "haferflocken",
+  "en": "oats"
+ },
+ "zöldborsó (fagyasztott)": {
+  "de": "grüne erbsen (tiefgefroren)",
+  "en": "green peas (frozen)"
+ },
+ "Áfonya": {
+  "de": "Heidelbeere",
+  "en": "Blueberry"
+ },
+ "Áfonyás krém": {
+  "de": "Heidelbeercreme",
+  "en": "Blueberry cream"
+ },
+ "Árpagyöngy (gersli)": {
+  "de": "Perlgraupen (Gersli)",
+  "en": "Pearl barley (gersli)"
+ },
+ "Árpagyöngyrizottó": {
+  "de": "Perlgraupen-Risotto",
+  "en": "Pearl barley risotto"
+ },
+ "Árpagyöngyrizottó (1 adag)": {
+  "de": "Perlgraupen-Risotto (1 Portion)",
+  "en": "Pearl barley risotto (1 serving)"
+ },
+ "Árpagyöngyrizottó fűszeres csirkecombbal": {
+  "de": "Perlgraupen-Risotto mit gewürztem Hähnchenschenkel",
+  "en": "Pearl barley risotto with spiced chicken thigh"
+ },
+ "Ázsiai marhatál": {
+  "de": "Asiatischer Rindfleischteller",
+  "en": "Asian beef plate"
+ },
+ "Édesburgonya": {
+  "de": "Süßkartoffel",
+  "en": "Sweet potato"
+ },
+ "Ízletes árpagyöngy": {
+  "de": "Schmackhafte Perlgraupen",
+  "en": "Tasty pearl barley"
+ },
+ "Ízletes árpagyöngy (1 adag)": {
+  "de": "Schmackhafte Perlgraupen (1 Portion)",
+  "en": "Tasty pearl barley (1 serving)"
+ },
+ "Újhagyma": {
+  "de": "Frühlingszwiebel",
+  "en": "Spring onion"
+ },
+ "Újhagyma (2 db)": {
+  "de": "Frühlingszwiebel (2 Stück)",
+  "en": "Spring onion (2 pcs)"
+ },
+ "Újhagymás borsófőzelék": {
+  "de": "Erbsengemüse mit Frühlingszwiebel",
+  "en": "Pea stew with spring onion"
+ },
+ "Újhagymás borsófőzelék (1 adag)": {
+  "de": "Erbsengemüse mit Frühlingszwiebel (1 Portion)",
+  "en": "Pea stew with spring onion (1 serving)"
+ },
+ "Újhagymás borsófőzelék zabpehelybe panírozott csirkemellel": {
+  "de": "Erbsengemüse mit Frühlingszwiebel und in Haferflocken panierter Hähnchenbrust",
+  "en": "Pea stew with spring onion and oat-breaded chicken breast"
+ },
+ "élesztő": {
+  "de": "hefe",
+  "en": "yeast"
+ },
+ "Őrölt mandula": {
+  "de": "Gemahlene Mandeln",
+  "en": "Ground almonds"
+ },
+ "Őszibarack": {
+  "de": "Pfirsich",
+  "en": "Peach"
+ }
+}

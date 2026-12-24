@@ -749,7 +749,8 @@ function defaultData(){
     progressPhotos: [],  // [{id, date, dataUrl}] (downscaled, stored locally only)
     mealPlan: {},        // date -> [ {id,mealId,name,amountG,nutrition,source,eaten} ] — a Heti tervező tervezett (még nem elfogyasztott) tételei
     exercisePlan: {},     // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
-    kajasImported: false  // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
+    kajasImported: false, // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
+    kajasNamesLocalized: false // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
   };
 }
 
@@ -780,18 +781,18 @@ const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora
 function mergeBulkImportData(data){
   const newFoods = (data && data.customFoods_new) || [];
   const newRecipes = (data && data.recipes_new) || [];
-  const existingFoodNames = new Set(DB.customFoods.map(f=>f.name.trim().toLowerCase()));
-  const existingRecipeNames = new Set(DB.recipes.map(r=>r.name.trim().toLowerCase()));
+  const existingFoodNames = new Set(DB.customFoods.map(f=>nameKeyFor(f.name)));
+  const existingRecipeNames = new Set(DB.recipes.map(r=>nameKeyFor(r.name)));
   let addedFoods = 0, addedRecipes = 0;
   newFoods.forEach(f=>{
-    const key = (f.name||'').trim().toLowerCase();
+    const key = nameKeyFor(f.name);
     if(!key || existingFoodNames.has(key)) return;
     existingFoodNames.add(key);
     DB.customFoods.push({id:uid(), name:f.name, brand:f.brand||'', per100:f.per100, barcode:f.barcode||'', tags:f.tags||[]});
     addedFoods++;
   });
   newRecipes.forEach(r=>{
-    const key = (r.name||'').trim().toLowerCase();
+    const key = nameKeyFor(r.name);
     if(!key || existingRecipeNames.has(key)) return;
     existingRecipeNames.add(key);
     DB.recipes.push({id:uid(), name:r.name, ingredients:r.ingredients||[], totalMass:r.totalMass, per100:r.per100, image:r.image||null, servingSize:r.servingSize||null, categories:r.categories||[], tags:r.tags||[]});
@@ -811,6 +812,31 @@ function mergeBulkImportData(data){
   if(addedRecipes || addedFoods){
     document.addEventListener('DOMContentLoaded', ()=>{ toast(t('auto_import_done').replace('{n}', addedRecipes).replace('{m}', addedFoods)); });
   }
+})();
+// Ha egy telefonon korábban (még egynyelvű névvel) már lefutott a fenti automatikus import,
+// ez a — szintén csak EGYSZER lefutó — lépés utólag frissíti ugyanazon receptek nevét és
+// hozzávaló-neveit háromnyelvűre, a beépített KAJAS_IMPORT alapján, név szerint megfeleltetve.
+// Anita saját kézzel felvitt receptjeit nem érinti (azok neve nem egyezik egyik importált
+// recept nevével sem).
+(function upgradeKajasRecipeNamesToTrilingual(){
+  if(DB.kajasNamesLocalized) return;
+  if(typeof KAJAS_IMPORT === 'undefined') return;
+  const byKey = new Map();
+  KAJAS_IMPORT.recipes_new.forEach(r=>byKey.set(nameKeyFor(r.name), r));
+  DB.recipes.forEach(rec=>{
+    if(typeof rec.name !== 'string') return; // már többnyelvű
+    const match = byKey.get(nameKeyFor(rec.name));
+    if(!match) return;
+    rec.name = match.name;
+    const ingByKey = new Map(match.ingredients.map(i=>[nameKeyFor(i.name), i.name]));
+    rec.ingredients.forEach(ing=>{
+      if(typeof ing.name !== 'string') return;
+      const ingMatch = ingByKey.get(nameKeyFor(ing.name));
+      if(ingMatch) ing.name = ingMatch;
+    });
+  });
+  DB.kajasNamesLocalized = true;
+  saveDB();
 })();
 
 /* ---------------- daily motivational quotes ---------------- */
@@ -1120,6 +1146,44 @@ function applyI18n(){
 }
 function mealName(cat){ return cat.name[DB.settings.lang] || cat.name.de; }
 function localeTag(){ return DB.settings.lang==='de' ? 'de-DE' : (DB.settings.lang==='hu' ? 'hu-HU' : 'en-GB'); }
+// Recept- és hozzávaló-nevek lehetnek sima szövegek (Anita saját, kézzel felvitt
+// receptjei — csak egy nyelven élnek) VAGY {de,en,hu} objektumok (a kajas.xlsx-ből
+// automatikusan importált, háromnyelvű receptek). Ez a függvény mindkettőt kezeli,
+// és mindig a jelenleg beállított appnyelven adja vissza a szöveget.
+// A 24 fix recept-címke (sós/édes/kenős, reggeli/ebéd stb., főzés-típus) fordítása —
+// ezek a kajas.xlsx importból jönnek, zárt, előre ismert halmaz, ezért kézzel fordítva.
+const TAG_I18N = {
+  'Sós':{de:'Herzhaft',en:'Savory'}, 'Édes':{de:'Süß',en:'Sweet'}, 'Kenős':{de:'Streichfähig',en:'Spreadable'},
+  'Fűszeres':{de:'Würzig',en:'Spicy'}, 'Főzni kell':{de:'Kochen nötig',en:'Needs cooking'}, 'Sütni kell':{de:'Backen/Braten nötig',en:'Needs baking/frying'},
+  'Gyorsan elkészíthető':{de:'Schnell zubereitet',en:'Quick to make'}, 'Komplett étkezés':{de:'Komplette Mahlzeit',en:'Complete meal'},
+  'Egytálétel':{de:'Eintopfgericht',en:'One-pot meal'}, 'Péksütemény':{de:'Backwaren',en:'Bakery item'},
+  'Köret':{de:'Beilage',en:'Side dish'}, 'Köret_Sali':{de:'Beilage/Salat',en:'Side dish/Salad'},
+  'Hús-féle':{de:'Fleischgericht',en:'Meat dish'}, 'Leves':{de:'Suppe',en:'Soup'}, 'Kenyér':{de:'Brot',en:'Bread'},
+  'Reggeli':{de:'Frühstück',en:'Breakfast'}, 'Ebéd':{de:'Mittagessen',en:'Lunch'}, 'Vacsora':{de:'Abendessen',en:'Dinner'},
+  'Tízórai és Uzsonna':{de:'Zwischenmahlzeit',en:'Snack'}, 'Ebéd és Vacsora':{de:'Mittag- und Abendessen',en:'Lunch and dinner'},
+  'Reggeli vagy Tízórai és Uzsonna':{de:'Frühstück oder Zwischenmahlzeit',en:'Breakfast or snack'},
+  'Reggeli vagy Vacsora':{de:'Frühstück oder Abendessen',en:'Breakfast or dinner'},
+  'Minden':{de:'Alle',en:'All'}, 'Második':{de:'Zweite',en:'Second'}
+};
+function tagName(tag){ const l=DB.settings.lang||'de'; if(l==='hu') return tag; return (TAG_I18N[tag]&&TAG_I18N[tag][l]) || tag; }
+function localizedName(val){
+  if(typeof val === 'string') return val;
+  if(val && typeof val === 'object') return val[DB.settings.lang] || val.hu || val.de || val.en || '';
+  return '';
+}
+// Kereséshez/szűréshez: egy nevet (string vagy {de,en,hu}) minden elérhető
+// nyelvi változatában megad, hogy a felhasználó bármelyik nyelven rákereshessen.
+function allNameVariants(val){
+  if(typeof val === 'string') return [val];
+  if(val && typeof val === 'object') return [val.hu, val.de, val.en].filter(Boolean);
+  return [];
+}
+// Duplikátum-szűréshez egységes, nyelvfüggetlen kulcs egy névből (string vagy {de,en,hu}).
+function nameKeyFor(val){
+  if(typeof val === 'string') return val.trim().toLowerCase();
+  if(val && typeof val === 'object') return (val.hu||val.de||val.en||'').trim().toLowerCase();
+  return '';
+}
 
 /* ---------------- toast ---------------- */
 let toastTimer;
@@ -1882,7 +1946,7 @@ function renderRecipesScreen(){
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(recipeSearchQuery){
     const q = recipeSearchQuery.toLowerCase();
-    list = list.filter(r=> r.name.toLowerCase().includes(q) || (r.tags||[]).some(tag=>tag.toLowerCase().includes(q)) );
+    list = list.filter(r=> allNameVariants(r.name).some(n=>n.toLowerCase().includes(q)) || (r.tags||[]).some(tag=>tagName(tag).toLowerCase().includes(q) || tag.toLowerCase().includes(q)) );
   }
   if(DB.recipes.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes')}</div>`; return; }
   if(list.length===0){ el.innerHTML = `<div class="empty">${t('no_recipes_in_cat')}</div>`; return; }
@@ -1893,8 +1957,8 @@ function renderRecipesScreen(){
     const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)})` : '';
     const catNames = (r.categories||[]).map(cid=>DB.recipeCategories.find(c=>c.id===cid)).filter(Boolean).map(mealName);
     const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
-    const tagsInfo = (r.tags&&r.tags.length) ? `<div class="rc-cats">${r.tags.map(tag=>`<span class="pill">${escapeHtml(tag)}</span>`).join('')}</div>` : '';
-    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(r.name)}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
+    const tagsInfo = (r.tags&&r.tags.length) ? `<div class="rc-cats">${r.tags.map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}</div>` : '';
+    card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(localizedName(r.name))}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
       <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
@@ -1924,7 +1988,7 @@ async function doFoodSearch(q){
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
   // favorites (starred in the Eigene list) are sorted to the top of your own products
   const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0));
-  const localRecipes = DB.recipes.filter(r=>r.name.toLowerCase().includes(ql));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>n.toLowerCase().includes(ql)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
@@ -1944,8 +2008,8 @@ async function doFoodSearch(q){
     localRecipes.forEach(r=>{
       const row = document.createElement('div'); row.className='searchresult';
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
-      row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(r.name)}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
-      row.addEventListener('click',()=>openQtyModal({name:r.name, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
+      row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
+      row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
       el.appendChild(row);
     });
   }
@@ -2316,7 +2380,7 @@ function openRecipeModal(id){
   document.getElementById('rcp-img-input').value='';
   if(id){
     const r = DB.recipes.find(x=>x.id===id);
-    document.getElementById('rcp-name').value = r.name;
+    document.getElementById('rcp-name').value = localizedName(r.name);
     document.getElementById('rcp-totalmass').value = r.totalMass;
     document.getElementById('rcp-servingsize').value = r.servingSize||'';
     const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0),0);
@@ -2394,7 +2458,7 @@ function addIngredientRow(ing){
   const wrap = document.getElementById('rcp-ingredients');
   const row = document.createElement('div'); row.className='ingredient-row';
   row.innerHTML = `
-    <input type="text" class="ing-name" placeholder="Zutat suchen..." value="${ing?escapeHtml(ing.name):''}">
+    <input type="text" class="ing-name" placeholder="Zutat suchen..." value="${ing?escapeHtml(localizedName(ing.name)):''}">
     <div class="ing-row2">
       <input type="number" class="ing-amount mini" placeholder="g" value="${ing?ing.amount:''}">
       <span class="ing-addnew">${t('add_new_ingredient')}</span>

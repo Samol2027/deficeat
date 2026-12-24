@@ -15,7 +15,7 @@
  * megváltoztatni, hogy a telefonok biztosan letöltsék az új verziót.
  */
 
-const CACHE_VERSION = 'deficeat-shell-v2';
+const CACHE_VERSION = 'deficeat-shell-v3';
 
 const APP_SHELL = [
   './',
