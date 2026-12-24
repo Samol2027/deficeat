@@ -1103,6 +1103,7 @@ de:{
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
+  duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
@@ -1182,6 +1183,7 @@ en:{
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
+  duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
@@ -1261,6 +1263,7 @@ hu:{
   streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
+  duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
@@ -2359,9 +2362,13 @@ function renderOwnList(){
       ? `<span class="fav-star" data-fav="${f.id}" style="margin-left:6px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>`
       : '';
     const displayName = item.type==='recipe' ? localizedName(f.name) : f.name;
+    const dupBtn = item.type==='recipe'
+      ? `<span style="margin-left:6px;cursor:pointer;" data-dup="${f.id}" title="${t('duplicate_recipe')}">⧉</span>`
+      : '';
     row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
       <span class="k">${fmtKcal(f.per100.kcal)}/100g</span>
       ${favStar}
+      ${dupBtn}
       <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
     row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:item.type, refId:f.id, lastAmount:(item.type==='recipe'&&f.servingSize)?f.servingSize:undefined}));
@@ -2370,6 +2377,10 @@ function renderOwnList(){
   el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
     toggleFavoriteFood(b.dataset.fav);
+  }));
+  el.querySelectorAll('[data-dup]').forEach(b=>b.addEventListener('click',(ev)=>{
+    ev.stopPropagation();
+    duplicateRecipe(b.dataset.dup);
   }));
   el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
@@ -2427,8 +2438,9 @@ function renderRecipesScreen(){
     const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
     const tagsInfo = (r.tags&&r.tags.length) ? `<div class="rc-cats">${r.tags.map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}</div>` : '';
     card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(localizedName(r.name))}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
-      <div class="rc-actions"><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
+      <div class="rc-actions"><span data-dup="${r.id}" style="cursor:pointer;" title="${t('duplicate_recipe')}">⧉</span><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
+    card.querySelector('[data-dup]').addEventListener('click',(ev)=>{ ev.stopPropagation(); duplicateRecipe(r.id); });
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
     card.querySelector('[data-del]').addEventListener('click',(ev)=>{
       ev.stopPropagation();
@@ -2791,6 +2803,33 @@ function renderRecipeCatSelect(){
     });
     el.appendChild(chip);
   });
+}
+// Lemásolja a megadott receptet egy új, önálló recept-tételbe (új id, a névhez fűzött
+// "(Kopie)"/"(Copy)"/"(Másolat)" toldalékkal), majd azonnal megnyitja szerkesztésre — így pl.
+// egy nagy adag receptet könnyen fel lehet osztani több kisebb, egymástól független változatra.
+function duplicateRecipe(id){
+  const r = DB.recipes.find(x=>x.id===id);
+  if(!r) return;
+  const suffix = t('copy_suffix');
+  const newName = (typeof r.name === 'string')
+    ? r.name + suffix
+    : Object.fromEntries(Object.entries(r.name).map(([lang,val])=>[lang, val + suffix]));
+  const copy = {
+    id: uid(),
+    name: newName,
+    ingredients: (r.ingredients||[]).map(ing=>({...ing})),
+    totalMass: r.totalMass,
+    per100: {...r.per100},
+    image: r.image || null,
+    servingSize: r.servingSize || null,
+    categories: [...(r.categories||[])],
+    tags: [...(r.tags||[])]
+  };
+  DB.recipes.push(copy);
+  saveDB();
+  renderRecipesScreen(); renderOwnList(); renderProfileCustomList();
+  toast(t('recipe_duplicated'));
+  openRecipeModal(copy.id);
 }
 function openRecipeModal(id){
   editingRecipeId = id||null;
