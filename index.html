@@ -696,6 +696,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 
 <div class="toast" id="toast"></div>
 
+<script src="recipes-data.js"></script>
 <script>
 /* =========================================================================
    DEFICEAT — client-side single-page prototype
@@ -747,7 +748,8 @@ function defaultData(){
     measurements: [],    // [{date, waist, hips, chest, arm, thigh}]
     progressPhotos: [],  // [{id, date, dataUrl}] (downscaled, stored locally only)
     mealPlan: {},        // date -> [ {id,mealId,name,amountG,nutrition,source,eaten} ] — a Heti tervező tervezett (még nem elfogyasztott) tételei
-    exercisePlan: {}      // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
+    exercisePlan: {},     // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
+    kajasImported: false  // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
   };
 }
 
@@ -770,6 +772,45 @@ const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora
     if(DEFAULT_CATEGORY_HU[c.id] && !c.name.hu){ c.name.hu = DEFAULT_CATEGORY_HU[c.id]; changed = true; }
   });
   if(changed) saveDB();
+})();
+// Közös, nem-destruktív összefésülő logika: csak ÚJ (név alapján még nem létező)
+// recepteket/termékeket ad hozzá, a meglévő adatokhoz (napló, profil, súly stb.) nem nyúl.
+// Ezt használja a kézi "tömeges importálás" fájl-gomb ÉS az egyszeri automatikus
+// beépített-receptcsomag-betöltés is (lásd lejjebb).
+function mergeBulkImportData(data){
+  const newFoods = (data && data.customFoods_new) || [];
+  const newRecipes = (data && data.recipes_new) || [];
+  const existingFoodNames = new Set(DB.customFoods.map(f=>f.name.trim().toLowerCase()));
+  const existingRecipeNames = new Set(DB.recipes.map(r=>r.name.trim().toLowerCase()));
+  let addedFoods = 0, addedRecipes = 0;
+  newFoods.forEach(f=>{
+    const key = (f.name||'').trim().toLowerCase();
+    if(!key || existingFoodNames.has(key)) return;
+    existingFoodNames.add(key);
+    DB.customFoods.push({id:uid(), name:f.name, brand:f.brand||'', per100:f.per100, barcode:f.barcode||'', tags:f.tags||[]});
+    addedFoods++;
+  });
+  newRecipes.forEach(r=>{
+    const key = (r.name||'').trim().toLowerCase();
+    if(!key || existingRecipeNames.has(key)) return;
+    existingRecipeNames.add(key);
+    DB.recipes.push({id:uid(), name:r.name, ingredients:r.ingredients||[], totalMass:r.totalMass, per100:r.per100, image:r.image||null, servingSize:r.servingSize||null, categories:r.categories||[], tags:r.tags||[]});
+    addedRecipes++;
+  });
+  return {addedRecipes, addedFoods};
+}
+// Anita saját kajas.xlsx táblázatából feldolgozott receptcsomag (recipes-data.js, KAJAS_IMPORT)
+// automatikus, EGYSZERI betöltése — minden telefonon csak egyszer fut le (DB.kajasImported flag),
+// utána bárki szabadon törölheti/szerkesztheti a bekerült recepteket, nem kerülnek vissza.
+(function autoImportKajasRecipes(){
+  if(DB.kajasImported) return;
+  if(typeof KAJAS_IMPORT === 'undefined') return; // recipes-data.js nem töltődött be (pl. offline, első látogatás)
+  const {addedRecipes, addedFoods} = mergeBulkImportData(KAJAS_IMPORT);
+  DB.kajasImported = true;
+  saveDB();
+  if(addedRecipes || addedFoods){
+    document.addEventListener('DOMContentLoaded', ()=>{ toast(t('auto_import_done').replace('{n}', addedRecipes).replace('{m}', addedFoods)); });
+  }
 })();
 
 /* ---------------- daily motivational quotes ---------------- */
@@ -871,7 +912,7 @@ de:{
   gdpr_full:'Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.',
   export_btn:'📤 Daten exportieren (JSON)', import_btn:'📥 Daten importieren', delete_all_btn:'🗑 Alle Daten löschen',
   manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept',
-  bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden',
+  bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum',
   tab_all:'Alle', tab_frequent:'Häufig', tab_favorites:'Favoriten', tab_own:'Eigene', tab_barcode:'Barcode',
@@ -944,7 +985,7 @@ en:{
   gdpr_full:'Your data (profile, diary, weight, recipes) is stored locally in this browser only. No data is sent to any server except for food search (Open Food Facts, EU project). You can export or fully delete all data at any time.',
   export_btn:'📤 Export data (JSON)', import_btn:'📥 Import data', delete_all_btn:'🗑 Delete all data',
   manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe',
-  bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file',
+  bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
   add_food:'Add food', meal_category:'Category', date:'Date',
   tab_all:'All', tab_frequent:'Frequent', tab_favorites:'Favorites', tab_own:'Own', tab_barcode:'Barcode',
@@ -1017,7 +1058,7 @@ hu:{
   gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
   export_btn:'📤 Adatok exportálása (JSON)', import_btn:'📥 Adatok importálása', delete_all_btn:'🗑 Összes adat törlése',
   manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
-  bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni',
+  bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
   tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Saját', tab_barcode:'Vonalkód',
@@ -2891,25 +2932,7 @@ document.getElementById('btn-bulk-import').addEventListener('change', e=>{
   reader.onload = ()=>{
     try{
       const data = JSON.parse(reader.result);
-      const newFoods = data.customFoods_new || [];
-      const newRecipes = data.recipes_new || [];
-      const existingFoodNames = new Set(DB.customFoods.map(f=>f.name.trim().toLowerCase()));
-      const existingRecipeNames = new Set(DB.recipes.map(r=>r.name.trim().toLowerCase()));
-      let addedFoods = 0, addedRecipes = 0;
-      newFoods.forEach(f=>{
-        const key = (f.name||'').trim().toLowerCase();
-        if(!key || existingFoodNames.has(key)) return;
-        existingFoodNames.add(key);
-        DB.customFoods.push({id:uid(), name:f.name, brand:f.brand||'', per100:f.per100, barcode:f.barcode||'', tags:f.tags||[]});
-        addedFoods++;
-      });
-      newRecipes.forEach(r=>{
-        const key = (r.name||'').trim().toLowerCase();
-        if(!key || existingRecipeNames.has(key)) return;
-        existingRecipeNames.add(key);
-        DB.recipes.push({id:uid(), name:r.name, ingredients:r.ingredients||[], totalMass:r.totalMass, per100:r.per100, image:r.image||null, servingSize:r.servingSize||null, categories:r.categories||[], tags:r.tags||[]});
-        addedRecipes++;
-      });
+      const {addedRecipes, addedFoods} = mergeBulkImportData(data);
       saveDB();
       renderOwnList(); renderProfileCustomList(); renderRecipesScreen();
       toast(t('bulk_import_done').replace('{n}', addedRecipes).replace('{m}', addedFoods));

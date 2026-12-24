@@ -15,7 +15,7 @@
  * megváltoztatni, hogy a telefonok biztosan letöltsék az új verziót.
  */
 
-const CACHE_VERSION = 'deficeat-shell-v1';
+const CACHE_VERSION = 'deficeat-shell-v2';
 
 const APP_SHELL = [
   './',
@@ -23,7 +23,8 @@ const APP_SHELL = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './recipes-data.js'
 ];
 
 self.addEventListener('install', (event) => {
