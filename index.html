@@ -80,7 +80,8 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .week-day.today{border-color:var(--accent2);}
 .week-day.active{border-color:var(--accent);background:var(--accent);color:#fff;}
 .week-day .wd-label{font-size:10.5px;opacity:.75;}
-.week-day .wd-num{font-weight:700;font-size:15px;margin:2px 0 5px;}
+.week-day .wd-num{font-weight:700;font-size:15px;margin:2px 0 3px;}
+.week-day .wd-kcal{font-size:10px;font-weight:700;margin-bottom:4px;}
 .week-color-bar{height:5px;border-radius:3px;overflow:hidden;display:flex;background:var(--border);}
 .week-color-bar span{flex:1;}
 .cat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;}
@@ -421,6 +422,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <div id="planner-week-label" style="font-weight:700;"></div>
         <button class="btn small secondary" id="planner-next">›</button>
       </div>
+      <div id="planner-goal-note" style="font-size:11.5px;color:var(--muted);margin-bottom:6px;"></div>
       <div id="planner-week-strip" class="week-strip"></div>
       <div id="planner-day-detail"></div>
     </div>
@@ -1040,7 +1042,7 @@ de:{
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
-  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt',
+  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
@@ -1116,7 +1118,7 @@ en:{
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
-  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total',
+  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
@@ -1192,7 +1194,7 @@ hu:{
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
-  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen',
+  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
@@ -1943,6 +1945,15 @@ document.getElementById('new-task-cat-add').addEventListener('click', ()=>{
   document.getElementById('new-task-cat-name').value='';
   renderTaskCatsList();
 });
+// A tervezett (még nem feltétlenül elfogyasztott) kalória egy adott napra — ez a heti
+// tervezés lényege: vasárnap előre be lehet állítani minden nap étkezéseit, és itt,
+// a hét-sávban egy pillantásra látszik, melyik napon van túl/alul a napi célhoz képest.
+function plannedKcalForDate(dateStr){
+  return (DB.mealPlan[dateStr]||[]).reduce((s,it)=>s+it.nutrition.kcal, 0);
+}
+function plannedExerciseKcalForDate(dateStr){
+  return (DB.exercisePlan[dateStr]||[]).reduce((s,it)=>s+it.kcal, 0);
+}
 // A hét-sáv egy napjának színes csíkja: az adott napra eső teendők (kategorizáltak)
 // egyedi színeiből áll össze, egyenlő szeletekben (Excel-es színkódolás ihlette, letisztultabb formában).
 function dayColorBarHtml(dateStr){
@@ -1964,13 +1975,21 @@ function renderPlannerScreen(){
   for(let i=0;i<7;i++){ const d=new Date(plannerWeekStart); d.setDate(d.getDate()+i); days.push(d); }
   document.getElementById('planner-week-label').textContent = `${fmt(days[0])} – ${fmt(days[6])}`;
   const todayStr = toLocalISODate(new Date());
-  // --- Hét-sáv: 7 nap, mindegyik egy-egy kis színes csíkkal, a kiválasztott nap kiemelve ---
+  const goalKcal = (DB.profile && DB.profile.targets) ? DB.profile.targets.kcal : null;
+  // --- Hét-sáv: 7 nap, mindegyik a tervezett napi kalóriával (a cél-kalóriához viszonyítva
+  // színezve) és egy kis színes csíkkal a Teendők kategóriáiból — a kiválasztott nap kiemelve ---
   const strip = document.getElementById('planner-week-strip'); strip.innerHTML='';
+  if(goalKcal) document.getElementById('planner-goal-note').textContent = `${t('planner_daily_goal')}: ${fmtKcal(goalKcal)}`;
   days.forEach(d=>{
     const dateStr = toLocalISODate(d);
+    const planned = plannedKcalForDate(dateStr);
+    const net = planned - plannedExerciseKcalForDate(dateStr);
+    let kcalColor = 'var(--muted)';
+    if(planned>0 && goalKcal) kcalColor = net>goalKcal ? 'var(--danger)' : 'var(--accent3)';
+    const kcalHtml = planned>0 ? `<div class="wd-kcal" style="color:${kcalColor};">${Math.round(planned)}</div>` : `<div class="wd-kcal" style="color:var(--muted);">–</div>`;
     const cell = document.createElement('div');
     cell.className = 'week-day'+(dateStr===plannerSelectedDate?' active':'')+(dateStr===todayStr?' today':'');
-    cell.innerHTML = `<div class="wd-label">${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]}</div><div class="wd-num">${d.getDate()}</div>${dayColorBarHtml(dateStr)}`;
+    cell.innerHTML = `<div class="wd-label">${WEEKDAY_SHORT[lang][(d.getDay()+6)%7]}</div><div class="wd-num">${d.getDate()}</div>${kcalHtml}${dayColorBarHtml(dateStr)}`;
     cell.addEventListener('click',()=>{ plannerSelectedDate = dateStr; renderPlannerScreen(); });
     strip.appendChild(cell);
   });
