@@ -635,14 +635,22 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="modal-handle"></div>
     <h2 data-i18n="add_exercise">Sport hinzufügen</h2>
     <label data-i18n="exercise_type">Art</label>
-    <select id="ex-type"></select>
+    <div class="grid2">
+      <select id="ex-type"></select>
+      <div style="display:flex;align-items:center;font-size:12.5px;">
+        <span data-i18n="auto_calc_calories">Automatisch berechnete Kalorien</span>:&nbsp;<b id="ex-auto-kcal">0</b>&nbsp;kcal
+      </div>
+    </div>
     <div id="ex-custom-met-wrap" style="display:none;">
       <label data-i18n="custom_name">Eigene Bezeichnung</label><input type="text" id="ex-custom-name">
       <label data-i18n="met_value">MET-Wert</label><input type="number" id="ex-custom-met" step="0.1">
     </div>
     <label data-i18n="duration_min">Dauer (Minuten)</label><input type="number" id="ex-duration" value="30">
-    <div class="row"><span style="font-size:12.5px;" data-i18n="auto_calc_calories">Automatisch berechnete Kalorien</span><b id="ex-auto-kcal">0</b></div>
-    <label data-i18n="manual_override">Oder manuell Kalorien eingeben</label><input type="number" id="ex-manual-kcal" placeholder="optional">
+    <label data-i18n="manual_override">Oder manuell Kalorien eingeben</label>
+    <div class="grid2">
+      <input type="number" id="ex-manual-kcal" placeholder="optional">
+      <div style="display:flex;align-items:center;font-size:12.5px;color:var(--muted);">kcal</div>
+    </div>
     <button class="btn" id="ex-save" data-i18n="add_btn">Hinzufügen</button>
     <button class="btn secondary" id="ex-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
@@ -1933,6 +1941,7 @@ function openPlannerAddExercise(date){
   plannerSavedViewDate = viewDate;
   viewDate = date;
   planMode = true;
+  populateExTypeSelect();
   document.getElementById('ex-duration').value = 30;
   document.getElementById('ex-manual-kcal').value = '';
   updateExAutoCalc();
@@ -3102,9 +3111,17 @@ const MET_LIST = [
   {name:'Yoga', met:2.5},{name:'HIIT', met:8.0},{name:'Wandern', met:6.0},{name:'Tanzen', met:4.8},
   {name:'Fußball', met:7.0},{name:'Hausarbeit', met:3.0},{name:'custom', met:null}
 ];
-function renderExercise(){
+// Az "Art" legördülőt korábban csak a renderExercise() töltötte fel opciókkal — ha valaki egy
+// munkamenetben sosem nyitotta meg az Aktivität/Sport képernyőt, és a tervezőből nyitotta meg
+// közvetlenül a Sport hozzáadása ablakot, a legördülő teljesen üresen (opciók nélkül) jelent meg,
+// ezért a lefelé nyílra kattintva "nem történt semmi" — nem volt mit kiválasztani. Ezért ez most
+// egy önálló, bárhonnan hívható függvény, amit mindkét megnyitási út (Aktivität és Tervező) hív.
+function populateExTypeSelect(){
   const sel = document.getElementById('ex-type'); sel.innerHTML='';
   MET_LIST.forEach(m=>{ const o=document.createElement('option'); o.value=m.name; o.textContent = m.name==='custom'?'+ Eigene Aktivität':m.name+` (MET ${m.met})`; sel.appendChild(o); });
+}
+function renderExercise(){
+  populateExTypeSelect();
   const entries = DB.exercise[viewDate]||[];
   document.getElementById('ex-today-total').textContent = fmtKcal(entries.reduce((s,e)=>s+e.kcal,0));
   const list = document.getElementById('ex-list');
