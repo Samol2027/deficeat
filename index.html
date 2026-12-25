@@ -2177,14 +2177,18 @@ function renderDaySummaryCard(burned, goalKcal, consumed){
   const prevEntry = DB.weight.filter(w=>w.date<viewDate).sort((a,b)=>a.date.localeCompare(b.date)).pop();
   const prevWeightHtml = `<div class="ds-row"><span>${t('ds_prev_weight')}</span><b>${prevEntry ? prevEntry.kg+' kg' : t('ds_no_measurement')}</b></div>`;
 
-  // 2) A mai (viewDate-re eső) testsúly megadása/módosítása közvetlenül itt — ugyanaz a logika,
-  // mint a "Gewicht" gyorsgomb/modal-weight ablaknál.
+  // 2) A felhasználó kérésére (2026-12-25): a mai (viewDate-re eső) testsúlyt mostantól KIZÁRÓLAG
+  // a "Gewicht" gyorsgombon/modal-weight ablakon keresztül adja meg a felhasználó (fent, az
+  // Aktivität tetején) — itt, a Tageszusammenfassungban nincs külön beírható mező, csak egy
+  // CSAK-OLVASHATÓ megjelenítés ugyanabból a DB.weight tárból, plusz egy kis ceruza-ikon, ami
+  // ugyanazt a modal-weight ablakot nyitja meg (nem egy duplikált, saját mentési logika) — így
+  // nem kell ugyanazt az adatot két helyen, kétféleképpen beírni.
   const currentVal = DB.weight.find(w=>w.date===viewDate);
   const weightInputHtml = `<div class="ds-row" style="align-items:center;">
     <span>${t('ds_add_today_weight')}</span>
-    <div style="display:flex;gap:6px;align-items:center;">
-      <input type="number" id="ds-wt-input" step="0.1" value="${currentVal?currentVal.kg:''}" style="width:72px;padding:6px 8px;">
-      <button class="btn" id="ds-wt-save" style="padding:6px 12px;font-size:12px;">${t('save_btn')}</button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <b>${currentVal ? currentVal.kg+' kg' : '–'}</b>
+      <span class="icon-btn" id="ds-wt-edit" style="width:28px;height:28px;font-size:14px;cursor:pointer;" title="${t('edit')}">✎</span>
     </div>
   </div>`;
 
@@ -2236,16 +2240,9 @@ function renderDaySummaryCard(burned, goalKcal, consumed){
   el.innerHTML = prevWeightHtml + weightInputHtml + overallHtml
     + kcalHtml + totalBurnedHtml + deficitHtml + feedbackHtml + plateauHtml;
 
-  document.getElementById('ds-wt-save').addEventListener('click',()=>{
-    const v = parseFloat(document.getElementById('ds-wt-input').value);
-    if(!v) return;
-    const existing = DB.weight.find(w=>w.date===viewDate);
-    if(existing) existing.kg = v; else DB.weight.push({date:viewDate, kg:v});
-    DB.weight.sort((a,b)=>a.date.localeCompare(b.date));
-    saveDB();
-    const milestone = checkWeightMilestone();
-    renderDashboard();
-    toast(milestone || t('saved'), milestone ? 3200 : 1800);
+  document.getElementById('ds-wt-edit').addEventListener('click',()=>{
+    document.getElementById('wt-value').value = currentVal ? currentVal.kg : (DB.weight.length?DB.weight[DB.weight.length-1].kg:DB.profile.weight);
+    openModal('modal-weight');
   });
 }
 
