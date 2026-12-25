@@ -730,13 +730,17 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <input type="number" id="rcp-finalmass">
     <div class="help" id="rcp-sum-hint"></div>
     <div class="macro-badges" id="rcp-sum-macros"></div>
-    <!-- A felhasználó kérésére (2026-12-25): hány adagra osztja az elkészült ételt — ebből az
-         app automatikusan kiszámolja a Portionsgrößét (= Gesamtgewicht fertiges Gericht / adagok
-         száma). A Portionsgröße mező emellett továbbra is kézzel is finomítható, ha szükséges. -->
-    <label data-i18n="portion_count">Wie viele Portionen ergibt das Gericht?</label>
-    <input type="number" id="rcp-portions" min="1" step="1">
-    <label data-i18n="serving_size">Portionsgröße (g, optional)</label>
-    <input type="number" id="rcp-servingsize" min="0">
+    <!-- A felhasználó kérésére (2026-12-25): bal oldalt az étel össz-darabszáma (pl. 16 db
+         amarántkorong), jobb oldalt az adagszám (pl. 4 adag) — ebből az app automatikusan
+         kiszámolja az alatta lévő sorban az 1 adag súlyát (g) és az 1 adagra jutó darabszámot. -->
+    <div class="grid2">
+      <div><label data-i18n="total_pieces">Wie viele Stück insgesamt?</label><input type="number" id="rcp-totalpieces" min="0" step="1"></div>
+      <div><label data-i18n="portion_count">Portionen</label><input type="number" id="rcp-portions" min="1" step="1"></div>
+    </div>
+    <div class="grid2">
+      <div><label data-i18n="serving_size">1 Portion (g)</label><input type="number" id="rcp-servingsize" min="0"></div>
+      <div><label data-i18n="pieces_per_serving">Stück pro Portion</label><input type="number" id="rcp-piecesperserving" readonly style="opacity:.75;"></div>
+    </div>
     <div class="help" id="rcp-serving-hint" data-i18n="serving_size_hint">Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.</div>
     <button class="btn" id="rcp-save" data-i18n="save_btn">Speichern</button>
     <button class="btn secondary" id="rcp-cancel" data-i18n="cancel_btn">Abbrechen</button>
@@ -1263,7 +1267,7 @@ de:{
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
   total_mass:'Rohgewicht der Zutaten (g)', total_mass_final:'Gesamtgewicht fertiges Gericht (g)', soup_hint:'Bei Suppen gut umrühren, bevor du portionierst, damit Brühe und Einlage in jeder Portion gleichmäßig verteilt sind — so stimmt der Kaloriengehalt für jede Portion.', add_exercise:'Sport hinzufügen', exercise_type:'Art',
-  portion_count:'Wie viele Portionen ergibt das Gericht?', serving_size:'Portionsgröße (g, optional)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)',
+  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)',
   custom_name:'Eigene Bezeichnung', met_value:'MET-Wert', duration_min:'Dauer (Minuten)',
   auto_calc_calories:'Automatisch berechnete Kalorien', manual_override:'Oder manuell Kalorien eingeben', ex_manual_type:'Sonstiges (nur manuelle Kalorien)',
   log_weight:'Gewicht erfassen', log_water:'Wasser erfassen', custom_amount:'Eigene Menge (ml)', close_btn:'Schließen',
@@ -1343,7 +1347,7 @@ en:{
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
   total_mass:'Raw ingredient weight (g)', total_mass_final:'Total weight of finished dish (g)', soup_hint:'For soups, stir well before portioning so the broth and the solid ingredients are evenly distributed in every portion — that way each portion\'s calories come out right.', add_exercise:'Add exercise', exercise_type:'Type',
-  portion_count:'How many servings does this dish make?', serving_size:'Serving size (g, optional)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)',
+  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)',
   custom_name:'Custom name', met_value:'MET value', duration_min:'Duration (minutes)',
   auto_calc_calories:'Auto-calculated calories', manual_override:'Or enter calories manually', ex_manual_type:'Other (manual calories only)',
   log_weight:'Log weight', log_water:'Log water', custom_amount:'Custom amount (ml)', close_btn:'Close',
@@ -1423,7 +1427,7 @@ hu:{
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
   total_mass:'Nyers étel súlya (g)', total_mass_final:'Kész étel össztömege (g)', soup_hint:'Levesnél jól keverd el, mielőtt adagolod, hogy a lé és a levesbetét egyenlő arányban legyen minden porcióban — így minden adag kalóriatartalma helyesen jön ki.', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
-  portion_count:'Hány adagra oszlik az elkészült étel?', serving_size:'Egy adag mérete (g, opcionális)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)',
+  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)',
   custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
   auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát', ex_manual_type:'Egyéb (csak kézi kalória)',
   log_weight:'Testsúly rögzítése', log_water:'Víz rögzítése', custom_amount:'Egyéni mennyiség (ml)', close_btn:'Bezárás',
@@ -3345,6 +3349,7 @@ function openRecipeModal(id){
     document.getElementById('rcp-finalmass').value = r.totalMass;
     document.getElementById('rcp-servingsize').value = r.servingSize||'';
     document.getElementById('rcp-portions').value = r.portions||'';
+    document.getElementById('rcp-totalpieces').value = r.totalPieces||'';
     const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0)*unitFactor(i.unit||'g'),0);
     finalMassAuto = Math.abs((r.totalMass||0) - ingSum) < 0.5; // még sosem írták felül kézzel -> marad automatikus
     r.ingredients.forEach(ing=>addIngredientRow(ing));
@@ -3356,6 +3361,7 @@ function openRecipeModal(id){
     document.getElementById('rcp-finalmass').value='';
     document.getElementById('rcp-servingsize').value='';
     document.getElementById('rcp-portions').value='';
+    document.getElementById('rcp-totalpieces').value='';
     finalMassAuto = true;
     addIngredientRow();
     editingRecipeImage = null;
@@ -3573,6 +3579,11 @@ function updateRecipeSum(){
   } else {
     servingSizeField.readOnly = false;
   }
+  // "Hány darab" (1 adagra jutó darabszám) = össz-darabszám / adagszám — mindig automatikusan
+  // számolt, csak-olvasható mező (pl. 16 db amarántkorong ÷ 4 adag = 4 db/adag).
+  const totalPieces = parseFloat(document.getElementById('rcp-totalpieces').value);
+  const piecesField = document.getElementById('rcp-piecesperserving');
+  piecesField.value = (totalPieces>0 && portions>0) ? Math.round((totalPieces/portions)*10)/10 : '';
   const per100kcal = totalKcal/finalMass*100;
   const hint = document.getElementById('rcp-sum-hint');
   if(finalMassAuto){
@@ -3604,6 +3615,7 @@ function updateServingHint(per100kcal){
 }
 document.getElementById('rcp-servingsize').addEventListener('input', ()=>updateRecipeSum());
 document.getElementById('rcp-portions').addEventListener('input', ()=>updateRecipeSum());
+document.getElementById('rcp-totalpieces').addEventListener('input', ()=>updateRecipeSum());
 document.getElementById('rcp-save').addEventListener('click',()=>{
   const name = document.getElementById('rcp-name').value.trim();
   if(!name){ toast(t('name_missing')); return; }
@@ -3638,7 +3650,8 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
   const portions = parseFloat(document.getElementById('rcp-portions').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, categories: Array.from(editingRecipeCategories), tags: editingRecipeTags};
+  const totalPieces = parseFloat(document.getElementById('rcp-totalpieces').value)||null;
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: editingRecipeTags};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
