@@ -1833,6 +1833,18 @@ function applyTheme(){
 document.getElementById('btn-theme').addEventListener('click',()=>{ DB.settings.dark=!DB.settings.dark; saveDB(); applyTheme(); document.getElementById('set-dark').checked = DB.settings.dark; });
 document.getElementById('btn-settings-shortcut').addEventListener('click',()=>showScreen('profile'));
 
+// A felhasználó kérésére (2026-12-25) kiderült: korábban a "legutóbbi ismert testsúly" mindenhol
+// egyszerűen a DB.weight tömb UTOLSÓ elemét vette (dátum szerint rendezve), ami hibás, amint
+// bármikor létezik egy JÖVŐBELI dátumú bejegyzés (pl. teszt/tervezés céljából felvitt súly egy
+// jövőbeli napra) — hiszen rendezés után az mindig a tömb végén landol, és attól kezdve a mai
+// napi súlyt soha nem mutatja, akárhányszor is írja felül azt a felhasználó. Ez a helper ehelyett
+// a MA-ig (vagy a megadott dátumig) bezárólag utolsó, tehát ténylegesen "aktuális" ismert súlyt
+// adja vissza, a jövőbeli teszt-bejegyzéseket figyelmen kívül hagyva.
+function latestKnownWeight(asOfDate){
+  const limit = asOfDate || todayStr();
+  const known = DB.weight.filter(w=>w.date<=limit);
+  return known.length ? known[known.length-1].kg : null;
+}
 /* ---------------- BMR / TDEE ---------------- */
 function calcBMR(p){
   const base = 10*p.weight + 6.25*p.height - 5*p.age;
@@ -2072,7 +2084,7 @@ function renderDashboard(){
   });
 
   // quick buttons
-  const lastW = DB.weight.length? DB.weight[DB.weight.length-1].kg : DB.profile.weight;
+  const lastW = latestKnownWeight() ?? DB.profile.weight;
   document.getElementById('qb-weight-val').textContent = lastW+' kg';
   document.getElementById('qb-water-val').textContent = (DB.water[viewDate]||0)+' ml';
   document.getElementById('qb-exercise-val').textContent = fmtKcal(exerciseBurned);
@@ -2241,7 +2253,7 @@ function renderDaySummaryCard(burned, goalKcal, consumed){
     + kcalHtml + totalBurnedHtml + deficitHtml + feedbackHtml + plateauHtml;
 
   document.getElementById('ds-wt-edit').addEventListener('click',()=>{
-    document.getElementById('wt-value').value = currentVal ? currentVal.kg : (DB.weight.length?DB.weight[DB.weight.length-1].kg:DB.profile.weight);
+    document.getElementById('wt-value').value = currentVal ? currentVal.kg : (latestKnownWeight() ?? DB.profile.weight);
     openModal('modal-weight');
   });
 }
@@ -2397,7 +2409,7 @@ document.getElementById('act-steps-save').addEventListener('click',()=>{
 
 /* ---------------- fab / quick add ---------------- */
 document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id, false); });
-document.getElementById('qb-weight').addEventListener('click',()=>{ document.getElementById('wt-value').value = DB.weight.length?DB.weight[DB.weight.length-1].kg:DB.profile.weight; openModal('modal-weight'); });
+document.getElementById('qb-weight').addEventListener('click',()=>{ document.getElementById('wt-value').value = latestKnownWeight() ?? DB.profile.weight; openModal('modal-weight'); });
 document.getElementById('wt-cancel').addEventListener('click',()=>closeModal('modal-weight'));
 document.getElementById('wt-save').addEventListener('click',()=>{
   const v = parseFloat(document.getElementById('wt-value').value);
