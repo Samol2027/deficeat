@@ -1902,7 +1902,11 @@ function renderDaySummaryCard(burned, goalKcal, consumed){
 
   // Platófigyelmeztetés (ld. plateauMessage() — ugyanaz a logika, mint a Profil oldalon) — ez
   // a felhasználó kérésére itt marad, a motivációs idézet viszont feljebb, saját kártyára került.
-  const plateau = plateauMessage();
+  // A felhasználó kérésére (2026-12-25) ez CSAK vasárnaponként jelenik meg a Tageszusammenfassungban,
+  // hogy ne legyen túlzsúfolt a kártya — hiszen a plató-logika amúgy is heti ütemet vizsgál, elég
+  // heti egyszer megmutatni. A Profil oldali plató-kártya továbbra is bármikor elérhető marad.
+  const isViewSunday = new Date(viewDate+'T00:00:00').getDay()===0;
+  const plateau = isViewSunday ? plateauMessage() : null;
   const plateauHtml = plateau ? `<div class="ds-quote" style="margin-top:2px;">📉 ${escapeHtml(plateau)}</div>` : '';
 
   // A "Tageszusammenfassung" cím a külső szekció-fejlécben (.main-section-title) jelenik meg.
