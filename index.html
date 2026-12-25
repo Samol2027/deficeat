@@ -564,6 +564,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <button class="btn secondary" id="btn-import-trigger" data-i18n="import_btn">📥 Daten importieren</button>
           <input type="file" id="btn-import" accept="application/json" style="display:none;">
           <button class="btn danger" id="btn-delete-all" data-i18n="delete_all_btn">🗑 Alle Daten löschen</button>
+          <!-- Rendszer visszaállítása / "új kezdés" (a felhasználó kérésére, 2026-12-25) — a fenti
+               GDPR-törléstől eltérően ez a receptkönyvtárat, a saját termékeket, a teendő-sablonokat
+               és az alkalmazás-beállításokat MEGTARTJA, csak a profilt és minden napi/egyedi
+               bejegyzést (napló, testsúly, sport, lépésszám, víz, mérföldkövek stb.) töröl, majd
+               újraindítja az onboarding-folyamatot új célokkal. Erősebb véletlen-védelemmel (be
+               kell írni egy szót), mivel ez egy ritkábban, de tudatosan használt funkció.-->
+          <div class="help" style="margin-top:14px;" data-i18n="reset_system_hint">Neustart: Profil, Tagebuch, Gewicht, Sport, Schritte und alle Meilensteine werden gelöscht — Rezepte, eigene Produkte, Aufgaben-Vorlagen und Einstellungen bleiben erhalten.</div>
+          <button class="btn danger" id="btn-reset-system" data-i18n="reset_system_btn">🔄 Neustart (Rezepte bleiben erhalten)</button>
         </div>
       </div>
       <div style="text-align:center;color:var(--muted);font-size:11px;padding:10px 0 20px;">DEFICEAT v1.0 · <span id="app-build"></span></div>
@@ -1486,6 +1494,11 @@ de:{
   gdpr_full:'Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.',
   backup_reminder_msg:'📦 Tipp: Alle Daten liegen nur auf diesem Gerät. Erstelle regelmäßig ein Backup unter Einstellungen → „Daten exportieren".',
   export_btn:'📤 Daten exportieren (JSON)', import_btn:'📥 Daten importieren', delete_all_btn:'🗑 Alle Daten löschen',
+  reset_system_btn:'🔄 Neustart (Rezepte bleiben erhalten)',
+  reset_system_hint:'Neustart: Profil, Tagebuch, Gewicht, Sport, Schritte und alle Meilensteine werden gelöscht — Rezepte, eigene Produkte, Aufgaben-Vorlagen und Einstellungen bleiben erhalten.',
+  reset_system_confirm_prompt:'Dies löscht dauerhaft dein Profil, Tagebuch, Gewicht, Sport-, Schritt- und alle anderen Tagesdaten (Rezepte, eigene Produkte, Aufgaben-Vorlagen und Einstellungen bleiben erhalten). Tippe zur Bestätigung genau dieses Wort ein: {word}',
+  reset_system_confirm_word:'NEUSTART',
+  reset_system_cancelled:'Abgebrochen — das eingegebene Wort stimmte nicht überein.',
   manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept',
   bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
@@ -1574,6 +1587,11 @@ en:{
   gdpr_full:'Your data (profile, diary, weight, recipes) is stored locally in this browser only. No data is sent to any server except for food search (Open Food Facts, EU project). You can export or fully delete all data at any time.',
   backup_reminder_msg:'📦 Tip: all your data lives only on this device. Make a regular backup under Settings → "Export data".',
   export_btn:'📤 Export data (JSON)', import_btn:'📥 Import data', delete_all_btn:'🗑 Delete all data',
+  reset_system_btn:'🔄 Fresh start (recipes are kept)',
+  reset_system_hint:'Fresh start: profile, diary, weight, exercise, steps and all milestones are deleted — recipes, custom foods, task templates and settings are kept.',
+  reset_system_confirm_prompt:'This permanently deletes your profile, diary, weight, exercise, steps and all other day-by-day data (recipes, custom foods, task templates and settings are kept). Type this word exactly to confirm: {word}',
+  reset_system_confirm_word:'RESET',
+  reset_system_cancelled:'Cancelled — the word you typed did not match.',
   manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe',
   bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
@@ -1662,6 +1680,11 @@ hu:{
   gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
   backup_reminder_msg:'📦 Tipp: minden adatod csak ezen a készüléken van meg. Érdemes rendszeresen mentést készíteni a Beállítások → „Adatok exportálása" gombbal.',
   export_btn:'📤 Adatok exportálása (JSON)', import_btn:'📥 Adatok importálása', delete_all_btn:'🗑 Összes adat törlése',
+  reset_system_btn:'🔄 Újrakezdés (a receptek megmaradnak)',
+  reset_system_hint:'Újrakezdés: a profil, a napló, a testsúly, a sport, a lépésszám és minden mérföldkő törlődik — a receptek, a saját termékek, a teendő-sablonok és a beállítások megmaradnak.',
+  reset_system_confirm_prompt:'Ez véglegesen törli a profilodat, a naplódat, a testsúlyodat, a sportodat, a lépésszámodat és minden más napi adatodat (a receptek, a saját termékek, a teendő-sablonok és a beállítások megmaradnak). A megerősítéshez írd be pontosan ezt a szót: {word}',
+  reset_system_confirm_word:'TÖRLÉS',
+  reset_system_cancelled:'Megszakítva — a beírt szó nem egyezett.',
   manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
   bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
@@ -4825,6 +4848,35 @@ document.getElementById('btn-delete-all').addEventListener('click',()=>{
   if(!confirm(t('delete_all_confirm'))) return;
   localStorage.removeItem(LS_KEY);
   DB = defaultData();
+  location.reload();
+});
+
+// "Rendszer visszaállítása / Neustart" (a felhasználó kérésére, 2026-12-25): a GDPR-törléstől
+// eltérően ez MEGTARTJA a receptkönyvtárat, a saját termékeket, a teendő-kategóriákat/ismétlődő
+// teendő-sablonokat és az alkalmazás-beállításokat (nyelv, mértékegység, sötét mód, kalória-bank,
+// emlékeztető) — ezek tartós könyvtár/konfiguráció, nem napi bejegyzés. Minden más (profil, napló,
+// testsúly, sport, lépésszám, víz, alkohol, testméretek, fotók, tervező, mérföldkövek stb.) törlődik,
+// és a profil nullázása miatt az app a következő betöltéskor automatikusan visszatér az onboarding-
+// folyamathoz, hogy a felhasználó új célokkal, új "báziszdátummal" kezdhessen. Az egyszeri
+// migrációs flag-eket (kajasImported és társai) is megőrizzük, különben a megtartott receptek
+// mellett a beépített kajas-csomag újra importálódna, duplikálva a recepteket.
+const RESET_PRESERVED_MIGRATION_FLAGS = ['snackNameFixedV1','favoritesUnified','kajasImported','kajasNamesLocalized2','waterProductAdded','roastDuckAdded','recipeCatsMigratedV2','recipeTagsPurgedV1'];
+document.getElementById('btn-reset-system').addEventListener('click',()=>{
+  const word = t('reset_system_confirm_word');
+  const typed = prompt(t('reset_system_confirm_prompt').replace('{word}', word));
+  if(typed===null) return; // Mégse
+  if(typed.trim()!==word){ toast(t('reset_system_cancelled')); return; }
+  const fresh = defaultData();
+  fresh.recipes = DB.recipes;
+  fresh.recipeCategories = DB.recipeCategories;
+  fresh.customFoods = DB.customFoods;
+  fresh.mealCategories = DB.mealCategories;
+  fresh.taskCategories = DB.taskCategories;
+  fresh.recurringTasks = DB.recurringTasks;
+  fresh.settings = Object.assign({}, DB.settings, {onboarded:false});
+  RESET_PRESERVED_MIGRATION_FLAGS.forEach(k=>{ fresh[k]=DB[k]; });
+  DB = fresh;
+  saveDB();
   location.reload();
 });
 
