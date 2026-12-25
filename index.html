@@ -316,6 +316,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div style="display:flex;gap:8px;"><div class="icon-btn" id="btn-theme">🌙</div><div class="icon-btn" id="btn-settings-shortcut">⚙️</div></div>
     </header>
     <div class="screen" style="display:block;padding:0 0 0;">
+      <!-- A felhasználó kérésére (2026-12-25): a dátum felett a naptári hét száma is látszik,
+           ugyanazzal a formátummal, mint a Tervezőben (pl. "52. hét"/"KW 52") — de itt NEM a
+           tervező hét-sávja (napok kipipálható listája) kell, csak ez az egy sor szöveg. -->
+      <div id="dashboard-week-label" style="text-align:center;font-size:11.5px;color:var(--muted);padding-top:6px;"></div>
       <div class="datebar" style="padding:0 16px;">
         <button id="date-prev">‹</button>
         <!-- Rákattintva egy saját, beépített naptár-választó (modal-datepicker) nyílik meg,
@@ -2031,6 +2035,7 @@ function calorieBankAdjustment(date){
 function renderDashboard(){
   if(!DB.profile) return;
   document.getElementById('date-label').textContent = fmtDateLabel(viewDate);
+  document.getElementById('dashboard-week-label').textContent = t('planner_week_number').replace('{n}', isoWeekNumber(new Date(viewDate+'T00:00:00')));
   document.getElementById('search-date').value = viewDate;
   renderGreeting();
   renderDailyMotivation();
