@@ -3537,16 +3537,13 @@ function renderRecipesScreen(){
     const prepTimePill = r.prepTime ? `<span class="pill">⏱ ${escapeHtml(tagName(r.prepTime))}</span>` : '';
     const tagsInfo = (r.tags&&r.tags.length) || prepTimePill ? `<div class="rc-cats">${(r.tags||[]).map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}${prepTimePill}</div>` : '';
     card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(localizedName(r.name))}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
-      <div class="rc-actions"><span data-dup="${r.id}" style="cursor:pointer;" title="${t('duplicate_recipe')}">⧉</span><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
+      <div class="rc-actions"><span data-dup="${r.id}" style="cursor:pointer;" title="${t('duplicate_recipe')}">⧉</span><span data-edit="${r.id}" style="cursor:pointer;">✎</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
     card.querySelector('[data-dup]').addEventListener('click',(ev)=>{ ev.stopPropagation(); duplicateRecipe(r.id); });
     card.querySelector('[data-edit]').addEventListener('click',(ev)=>{ ev.stopPropagation(); openRecipeModal(r.id); });
-    card.querySelector('[data-del]').addEventListener('click',(ev)=>{
-      ev.stopPropagation();
-      if(!confirm(t('delete_confirm'))) return;
-      DB.recipes = DB.recipes.filter(x=>x.id!==r.id);
-      saveDB(); renderRecipesScreen(); renderOwnList(); renderProfileCustomList();
-    });
+    // A felhasználó kérésére (2026-12-25): a gyors-törlés (✕) ITT levéve a kártyáról — a törlés
+    // mostantól csak a szerkesztő ablakon (modal-recipe, "rcp-delete" gomb) belülről, megerősítő
+    // kérdéssel érhető el, a kártyán csak a másolás (⧉) és a szerkesztés (✎) marad.
     el.appendChild(card);
   });
 }
