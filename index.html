@@ -505,18 +505,18 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div><label data-i18n="meal_category">Kategorie</label><select id="search-meal"></select></div>
       <div><label data-i18n="date">Datum</label><input type="date" id="search-date"></div>
     </div>
-    <div id="pane-all">
-      <input type="text" id="search-input" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
-      <div id="search-results" style="min-height:40px;"></div>
-    </div>
-    <div class="row" style="margin:8px 0;">
-      <span class="linklike" id="own-new-product" data-i18n="new_product">+ Eigenes Produkt</span>
-      <span class="linklike" id="own-goto-recipes" data-i18n="manage_recipes_link">🍲 Rezepte verwalten</span>
-    </div>
+    <input type="text" id="search-input" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
     <div class="tabs" id="search-tabs">
       <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
       <button class="s-tab" data-tab="own" data-i18n="tab_own">Eigene</button>
       <button class="s-tab" data-tab="barcode" data-i18n="tab_barcode">Barcode</button>
+    </div>
+    <div class="row" style="justify-content:space-between;margin:6px 0 10px;font-size:11.5px;">
+      <span class="linklike" id="own-new-product" data-i18n="new_product">+ Eigenes Produkt</span>
+      <span class="linklike" id="own-goto-recipes" data-i18n="manage_recipes_link">🍲 Rezepte verwalten</span>
+    </div>
+    <div id="pane-all">
+      <div id="search-results" style="min-height:40px;"></div>
     </div>
     <div id="pane-own" style="display:none;">
       <div id="own-list"></div>
@@ -906,6 +906,22 @@ const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora
     if(DEFAULT_CATEGORY_HU[c.id] && !c.name.hu){ c.name.hu = DEFAULT_CATEGORY_HU[c.id]; changed = true; }
   });
   if(changed) saveDB();
+})();
+// A csillagozásnak korábban KÉT, egymástól független változata volt: a saját termékeknél/OFF-
+// találatoknál a `customFoods[].favorite` mező, és külön a "Favoriten" fül mögötti DB.favorites
+// lista (amit a mennyiség-megadó ablak csillaga írt). Ez a lépés — csak EGYSZER, telefononként —
+// egyesíti a kettőt: minden korábban `favorite:true` jelzésű saját terméket bemásol a DB.favorites
+// listába (ha még nincs ott név szerint), utána mindenhol kizárólag a DB.favorites a csillagozás
+// egyetlen forrása (lásd isFav()/toggleFav()).
+(function unifyFavorites(){
+  if(DB.favoritesUnified) return;
+  DB.customFoods.forEach(f=>{
+    if(f.favorite && !DB.favorites.some(fav=>fav.name===f.name)){
+      DB.favorites.push({name:f.name, per100:f.per100, unitHint:'g'});
+    }
+  });
+  DB.favoritesUnified = true;
+  saveDB();
 })();
 // Közös, nem-destruktív összefésülő logika: csak ÚJ (név alapján még nem létező)
 // recepteket/termékeket ad hozzá, a meglévő adatokhoz (napló, profil, súly stb.) nem nyúl.
@@ -2319,9 +2335,7 @@ function renderFavorites(){
 function toggleFavoriteFood(id){
   const f = DB.customFoods.find(x=>x.id===id);
   if(!f) return;
-  f.favorite = !f.favorite;
-  saveDB();
-  renderOwnList();
+  toggleFav(f.name, f.per100, 'g');
 }
 // Matches an Open Food Facts search result to a product already saved under "Saját termékek" —
 // used so the star in the Alle tab can tell whether an OFF result is already one of your own
@@ -2337,17 +2351,18 @@ function findLocalMatchForOffProduct(p){
   const brand = (cleanBrands(p.brands)||'').toLowerCase();
   return DB.customFoods.find(x=>!x.barcode && x.name.toLowerCase()===name && (x.brand||'').toLowerCase()===brand);
 }
-// Starring an OFF result directly in the Alle tab: if you already saved this product, just toggle
-// its favorite flag; otherwise save it as a new "Saját termék" (marked favorite right away), so it
-// is remembered and shows up first everywhere afterwards — including the recipe ingredient search.
+// Starring an OFF result directly in the search: if you already saved this product locally,
+// just toggle its favorite status; otherwise save it as a new "Saját termék" first (so it's
+// remembered and shows up everywhere afterwards — including the recipe ingredient search),
+// then mark it as a favorite. Favorite status itself always lives in DB.favorites (see toggleFav),
+// the single, unified favoriting list shared with the "Favoriten" tab.
 function favoriteOffProduct(p, per100){
   let f = findLocalMatchForOffProduct(p);
-  if(f){
-    f.favorite = !f.favorite;
-  } else {
-    f = {id:uid(), name:p.product_name, brand:cleanBrands(p.brands)||'', per100, tags:[], barcode:p.code||'', favorite:true};
+  if(!f){
+    f = {id:uid(), name:p.product_name, brand:cleanBrands(p.brands)||'', per100, tags:[], barcode:p.code||''};
     DB.customFoods.push(f);
   }
+  toggleFav(f.name, f.per100, 'g');
   saveDB();
   renderOwnList(); renderProfileCustomList();
 }
@@ -2453,6 +2468,12 @@ let searchDebounce;
 document.getElementById('search-input').addEventListener('input', e=>{
   clearTimeout(searchDebounce);
   const q = e.target.value.trim();
+  // A keresőmező most minden fül fölött, mindig látszik — ha valaki beírni kezd valamit,
+  // miközben pl. a Favoriten/Eigene/Barcode fülön áll, automatikusan visszaváltunk kereső
+  // módba, hogy az eredmények ténylegesen megjelenjenek (a search-results doboz csak akkor
+  // látszik, ha egyik fül sincs aktívan kiválasztva).
+  const activeTab = document.querySelector('.s-tab.active');
+  if(activeTab) setSearchTab('all');
   if(q.length<2){ document.getElementById('search-results').innerHTML=''; return; }
   searchDebounce = setTimeout(()=>doFoodSearch(q), 450);
 });
@@ -2462,17 +2483,18 @@ async function doFoodSearch(q){
   const ql = q.toLowerCase();
 
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
-  // favorites (starred in the Eigene list) are sorted to the top of your own products
+  // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
-  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0) || foodColl.compare(a.name, b.name));
+  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(a.name, b.name));
   const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>n.toLowerCase().includes(ql))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
     localProducts.forEach(f=>{
       const row = document.createElement('div'); row.className='searchresult';
+      const fav = isFav(f.name);
       row.innerHTML = `<div><div class="n">📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
-        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>
+        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${fav?'#f2a33d':'#bbb'};" title="${fav?t('fav_remove'):t('fav_add')}">${fav?'★':'☆'}</span>
         <div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
       row.querySelector('.fav-star').addEventListener('click',(ev)=>{
@@ -2518,11 +2540,11 @@ async function doFoodSearch(q){
     products.slice(0,20).forEach(p=>{
       const per100 = offToNutrition(p.nutriments);
       const existing = findLocalMatchForOffProduct(p);
-      const isFav = !!(existing && existing.favorite);
+      const offFav = !!(existing && isFav(existing.name)) || isFav(p.product_name);
       const row = document.createElement('div'); row.className='searchresult';
       const ns = p.nutriscore_grade;
       row.innerHTML = `<div><div class="n">${escapeHtml(p.product_name)}${ns?`<span class="nutriscore" style="background:${nutriColor(ns)}">${ns.toUpperCase()}</span>`:''}</div><div class="b">${escapeHtml(cleanBrands(p.brands))}</div></div>
-        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${isFav?'#f2a33d':'#bbb'};" title="${isFav?t('fav_remove'):t('fav_add')}">${isFav?'★':'☆'}</span>
+        <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${offFav?'#f2a33d':'#bbb'};" title="${offFav?t('fav_remove'):t('fav_add')}">${offFav?'★':'☆'}</span>
         <div class="k">${fmtKcal(per100.kcal)}/100g</div>`;
       row.addEventListener('click',()=>openQtyModal({name:p.product_name, per100, unitHint:'g', source:'off', barcode:p.code}));
       row.querySelector('.fav-star').addEventListener('click',(ev)=>{
@@ -2644,7 +2666,16 @@ function openQtyModal(ctx){
   openModal('modal-qty');
   closeModal('modal-search');
 }
+// Egységes csillagozás: a DB.favorites (név szerinti) lista az EGYETLEN hely, ami azt tárolja,
+// mi van becsillagozva — bármilyen étel (saját termék, saját recept vagy OFF-találat) ugyanide
+// kerül, és a "Favoriten" fül, a saját termékek/OFF-találatok ⭐-ja, valamint a mennyiség-megadó
+// ablak csillaga is ugyanezt a listát olvassa/írja.
 function isFav(name){ return DB.favorites.some(f=>f.name===name); }
+function toggleFav(name, per100, unitHint){
+  if(isFav(name)) DB.favorites = DB.favorites.filter(f=>f.name!==name);
+  else DB.favorites.push({name, per100, unitHint: unitHint||'g'});
+  saveDB();
+}
 document.getElementById('qty-amount').addEventListener('input', updateQtyPreview);
 document.getElementById('qty-unit').addEventListener('change', updateQtyPreview);
 function amountInGrams(){
@@ -2669,9 +2700,7 @@ function updateQtyPreview(){
   document.getElementById('qty-household-hint').textContent = (unit!=='g'&&unit!=='ml') ? `≈ ${Math.round(g)} ${(unit==='dl'||unit==='l')?'ml':'g'}` : '';
 }
 document.getElementById('qty-fav-toggle').addEventListener('click',()=>{
-  if(isFav(qtyCtx.name)) DB.favorites = DB.favorites.filter(f=>f.name!==qtyCtx.name);
-  else DB.favorites.push({name:qtyCtx.name, per100:qtyCtx.per100, unitHint:qtyCtx.unitHint||'g'});
-  saveDB();
+  toggleFav(qtyCtx.name, qtyCtx.per100, qtyCtx.unitHint);
   document.getElementById('qty-fav-toggle').textContent = isFav(qtyCtx.name) ? '★' : t('add_favorite');
 });
 document.querySelectorAll('.hunger-btn').forEach(b=>b.addEventListener('click',()=>{
@@ -2935,12 +2964,12 @@ function addIngredientRow(ing){
     if(q.length<2){ results.innerHTML=''; return; }
     dbnc = setTimeout(async ()=>{
       results.innerHTML = `<div class="empty">${t('searching')}</div>`;
-      // search local custom foods + OFF — favorites (starred in the Eigene list) are sorted first
+      // search local custom foods + OFF — favorites (the unified DB.favorites list) are sorted first
       const localMatches = DB.customFoods.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()))
-        .sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0)).slice(0,5);
+        .sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0)).slice(0,5);
       let html='';
       localMatches.forEach(f=>{
-        const star = f.favorite ? '<span style="color:#f2a33d;">★</span> ' : '';
+        const star = isFav(f.name) ? '<span style="color:#f2a33d;">★</span> ' : '';
         html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${star}${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`;
       });
       try{
