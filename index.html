@@ -2915,6 +2915,12 @@ function renderPlannerScreen(){
   const el = document.getElementById('planner-day-detail'); el.innerHTML='';
   const card = document.createElement('div'); card.className='card';
   let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(selDate.getDay()+6)%7]} · ${fmt(selDate)}</div>`;
+  // A felhasználó kérésére (2026-12-25): a nap-részletező nézet mostantól HÁROM külön kártyára
+  // tagolva jelenik meg (nem egyetlen nagy kártyában): 1) étkezések + a tervezett kalória/makró
+  // összegző, 2) Sport & Bewegung, 3) Teendők (Aufgaben) — ez csak vizuális tagolás, az adatok
+  // és a logika (DB.mealPlan/exercisePlan/taskPlan) nem változik.
+  let htmlSport = '';
+  let htmlTasks = '';
   let dayTotal = 0;
   // A felhasználó kérésére (2026-12-25): a tervezőben is megjelenik egy, az Aktivität fül
   // "Kalorienaufnahme" gyűrűjével/makró-sávjaival AZONOS KINÉZETŰ (de halványabb színű) kis
@@ -3011,10 +3017,10 @@ function renderPlannerScreen(){
   }
   const exItems = DB.exercisePlan[dateStr]||[];
   const directExItems = (DB.exercise[dateStr]||[]).filter(e=>!linkedExIds.has(e.id));
-  html += `<div class="plan-row"><div class="plan-row-head"><span>${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
-  if(exItems.length===0 && directExItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+  htmlSport += `<div class="plan-row"><div class="plan-row-head"><span>🏃 ${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
+  if(exItems.length===0 && directExItems.length===0) htmlSport += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
   exItems.forEach(it=>{
-    html += `<div class="plan-item">
+    htmlSport += `<div class="plan-item">
       <span class="plan-item-name">${escapeHtml(it.name)}</span>
       <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
       <span class="plan-check${it.done?' done':''}" data-ex-done="${dateStr}|${it.id}">✓</span>
@@ -3022,35 +3028,41 @@ function renderPlannerScreen(){
     </div>`;
   });
   directExItems.forEach(e=>{
-    html += `<div class="plan-item">
+    htmlSport += `<div class="plan-item">
       <span class="plan-item-name">${escapeHtml(e.name)}</span>
       <span class="plan-item-kcal">${fmtKcal(e.kcal)}</span>
       <span class="plan-check done" title="${t('added_in_activity')}">✓</span>
       <span class="plan-del" data-del-ex-direct="${dateStr}|${e.id}">✕</span>
     </div>`;
   });
-  html += `</div>`;
+  htmlSport += `</div>`;
   const taskItems = tasksForDate(dateStr);
-  html += `<div class="plan-row"><div class="plan-row-head"><span>${t('tasks_title')}</span><button class="add-mini" data-add-task="${dateStr}">+</button></div>`;
-  if(taskItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+  htmlTasks += `<div class="plan-row"><div class="plan-row-head"><span>✅ ${t('tasks_title')}</span><button class="add-mini" data-add-task="${dateStr}">+</button></div>`;
+  if(taskItems.length===0) htmlTasks += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
   taskItems.forEach(it=>{
     const cat = taskCategoryById(it.categoryId);
     const dot = cat ? `<span class="cat-dot" style="background:${cat.color};margin-right:5px;"></span>` : '';
     // A naptár-ikon csak akkor jelenik meg, ha a teendőhöz van időpont megadva — enélkül nincs
     // mit a telefon saját Naptár/Emlékeztető appjába exportálni (lásd addTaskToCalendar lejjebb).
     const calBtn = it.time ? `<span class="plan-cal" data-cal-task="${dateStr}|${it.kind}|${it.id}" title="${t('add_to_calendar')}" style="cursor:pointer;margin-right:6px;">📅</span>` : '';
-    html += `<div class="plan-item">
+    htmlTasks += `<div class="plan-item">
       <span class="plan-item-name">${dot}${it.kind==='rec'?'🔁 ':''}${it.time?`<b>${escapeHtml(it.time)}</b> `:''}${escapeHtml(it.text)}</span>
       ${calBtn}
       <span class="plan-check${it.done?' done':''}" data-task-toggle="${dateStr}|${it.kind}|${it.id}">✓</span>
       <span class="plan-del" data-del-task="${dateStr}|${it.kind}|${it.id}">✕</span>
     </div>`;
   });
-  html += `</div>`;
+  htmlTasks += `</div>`;
   html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
   html += `<div style="margin-top:8px;text-align:right;"><button type="button" class="linklike-btn" id="plan-copy-day-link">📋 ${t('copy_plan_day')}</button></div>`;
   card.innerHTML = html;
   el.appendChild(card);
+  const cardSport = document.createElement('div'); cardSport.className='card'; cardSport.style.marginTop='10px';
+  cardSport.innerHTML = htmlSport;
+  el.appendChild(cardSport);
+  const cardTasks = document.createElement('div'); cardTasks.className='card'; cardTasks.style.marginTop='10px';
+  cardTasks.innerHTML = htmlTasks;
+  el.appendChild(cardTasks);
   document.getElementById('plan-copy-day-link').addEventListener('click', openCopyPlanDayModal);
   el.querySelectorAll('[data-add-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, mealId] = b.dataset.addMeal.split('|');
