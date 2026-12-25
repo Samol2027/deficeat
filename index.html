@@ -519,15 +519,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <header class="topbar"><h1 data-i18n="recipes_title">Rezepte</h1><div class="icon-btn" id="btn-add-recipe">+</div></header>
     <div style="padding:0 16px;">
       <input type="text" id="recipe-search" placeholder="🔍" style="margin-bottom:8px;">
-      <!-- A felhasználó kérésére (2026-12-25): legördülő menü, amivel kiválasztható, hogy a keresés
-           mire vonatkozzon (név / címke / hozzávaló), az "Alle" pedig mindhármat egyszerre nézi. -->
-      <select id="recipe-search-field" style="margin-bottom:8px;">
-        <option value="all" data-i18n="search_field_all">Alle</option>
-        <option value="name" data-i18n="search_field_name">Name</option>
-        <option value="tags" data-i18n="search_field_tags">Tags</option>
-        <option value="ingredients" data-i18n="search_field_ingredients">Zutaten</option>
-      </select>
-      <div id="recipe-cat-filter" style="margin-bottom:4px;"></div>
+      <!-- A felhasználó pontosítása alapján (2026-12-25): ez a legördülő NEM a keresési mezőt
+           választja ki, hanem a recept-kategóriát (Frühstück/Zwischenmahlzeit/... — ugyanaz a lista,
+           mint a DB.recipeCategories), hogy a szöveges kereséssel (név + hozzávaló) együtt, "ÉS"
+           kapcsolattal lehessen szűkíteni (pl. "Apfel" + "Zwischenmahlzeit"). Az "Alle" az összes
+           kategóriát jelenti. Ez váltja ki a korábbi chip-alapú kategória-szűrőt.-->
+      <select id="recipe-cat-select" style="margin-bottom:8px;"></select>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
         <span class="linklike" id="btn-manage-recipe-cats" data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</span>
@@ -2842,40 +2839,29 @@ document.getElementById('own-goto-recipes').addEventListener('click',()=>{ close
 document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
 document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
 document.getElementById('recipe-search').addEventListener('input', e=>{ recipeSearchQuery = e.target.value.trim(); renderRecipesScreen(); });
-let recipeSearchField = 'all';
-document.getElementById('recipe-search-field').addEventListener('change', e=>{ recipeSearchField = e.target.value; renderRecipesScreen(); });
-// null = "Mind" (minden recept); egyébként egy DB.recipeCategories elem id-je.
+// null = "Alle" (minden recept); egyébként egy DB.recipeCategories elem id-je. A legördülő
+// (recipe-cat-select) a szöveges keresővel EGYÜTT, "ÉS" kapcsolattal szűkít (pl. "Apfel" a
+// keresőben + "Zwischenmahlzeit" a legördülőben) — a felhasználó kérésére (2026-12-25).
 let recipeCategoryFilter = null;
-function renderRecipeCatFilter(){
-  const el = document.getElementById('recipe-cat-filter'); el.innerHTML='';
-  const allChip = document.createElement('span');
-  allChip.className = 'cat-chip' + (recipeCategoryFilter===null ? ' active' : '');
-  allChip.textContent = t('tab_all');
-  allChip.addEventListener('click',()=>{ recipeCategoryFilter=null; renderRecipesScreen(); });
-  el.appendChild(allChip);
-  DB.recipeCategories.forEach(cat=>{
-    const chip = document.createElement('span');
-    chip.className = 'cat-chip' + (recipeCategoryFilter===cat.id ? ' active' : '');
-    chip.textContent = mealName(cat);
-    chip.addEventListener('click',()=>{ recipeCategoryFilter = (recipeCategoryFilter===cat.id) ? null : cat.id; renderRecipesScreen(); });
-    el.appendChild(chip);
-  });
+function populateRecipeCatSelect(){
+  const sel = document.getElementById('recipe-cat-select');
+  sel.innerHTML = `<option value="">${t('tab_all')}</option>` + DB.recipeCategories.map(cat=>`<option value="${cat.id}">${escapeHtml(mealName(cat))}</option>`).join('');
+  sel.value = recipeCategoryFilter || '';
 }
+document.getElementById('recipe-cat-select').addEventListener('change', e=>{ recipeCategoryFilter = e.target.value || null; renderRecipesScreen(); });
 let recipeSearchQuery = '';
 function renderRecipesScreen(){
-  renderRecipeCatFilter();
+  populateRecipeCatSelect();
   const el = document.getElementById('recipe-list');
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(recipeSearchQuery){
+    // A felhasználó kérésére: a szöveges keresés csak a névre és a hozzávalókra vonatkozik,
+    // a címkék (tags) nem — az étkezés/kategória szerinti szűkítést a legördülő végzi.
     const q = recipeSearchQuery.toLowerCase();
     list = list.filter(r=>{
       const matchesName = allNameVariants(r.name).some(n=>n.toLowerCase().includes(q));
-      const matchesTags = (r.tags||[]).some(tag=>tagName(tag).toLowerCase().includes(q) || tag.toLowerCase().includes(q));
       const matchesIngredients = (r.ingredients||[]).some(ing=>allNameVariants(ing.name).some(n=>n.toLowerCase().includes(q)));
-      if(recipeSearchField==='name') return matchesName;
-      if(recipeSearchField==='tags') return matchesTags;
-      if(recipeSearchField==='ingredients') return matchesIngredients;
-      return matchesName || matchesTags || matchesIngredients; // "all"
+      return matchesName || matchesIngredients;
     });
   }
   const recColl = nameCollator();
