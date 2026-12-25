@@ -880,8 +880,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div><label data-i18n="pieces_per_serving">Stück pro Portion</label><input type="number" id="rcp-piecesperserving" readonly style="opacity:.75;"></div>
     </div>
     <div class="help" id="rcp-serving-hint" data-i18n="serving_size_hint">Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.</div>
+    <!-- A felhasználó kérésére (2026-12-25): az "Abbrechen" gomb kivéve — a jobb felső sarokban
+         lévő X (recipe-close-x) ugyanazt csinálja (bezárja a modalt mentés nélkül), feleslegessé
+         téve a duplikált gombot. -->
     <button class="btn" id="rcp-save" data-i18n="save_btn">Speichern</button>
-    <button class="btn secondary" id="rcp-cancel" data-i18n="cancel_btn">Abbrechen</button>
     <!-- A felhasználó kérésére (2026-12-25): a termék-szerkesztőéhez hasonlóan, megerősítő
          kérdéssel — csak meglévő recept szerkesztésekor látszik, újnál rejtve van. -->
     <button class="btn danger" id="rcp-delete" data-i18n="delete_recipe_btn" style="display:none;">🗑 Rezept löschen</button>
@@ -4192,7 +4194,6 @@ document.getElementById('rcp-finalmass').addEventListener('input', ()=>{
   updateRecipeSum();
 });
 document.getElementById('rcp-add-ing').addEventListener('click',()=>addIngredientRow());
-document.getElementById('rcp-cancel').addEventListener('click',()=>closeModal('modal-recipe'));
 document.getElementById('rcp-delete').addEventListener('click',()=>{
   if(!editingRecipeId) return;
   if(!confirm(t('delete_confirm'))) return;
