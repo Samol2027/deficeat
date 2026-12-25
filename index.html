@@ -882,6 +882,9 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="help" id="rcp-serving-hint" data-i18n="serving_size_hint">Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.</div>
     <button class="btn" id="rcp-save" data-i18n="save_btn">Speichern</button>
     <button class="btn secondary" id="rcp-cancel" data-i18n="cancel_btn">Abbrechen</button>
+    <!-- A felhasználó kérésére (2026-12-25): a termék-szerkesztőéhez hasonlóan, megerősítő
+         kérdéssel — csak meglévő recept szerkesztésekor látszik, újnál rejtve van. -->
+    <button class="btn danger" id="rcp-delete" data-i18n="delete_recipe_btn" style="display:none;">🗑 Rezept löschen</button>
   </div>
 </div>
 
@@ -1542,7 +1545,7 @@ de:{
   privacy_text:'DEFICEAT speichert alle Nutzer-, Ernährungs- und Gesundheitsdaten (Gewicht, Kalorien, Mahlzeiten) ausschließlich lokal im Speicher deines Browsers (localStorage). Es findet keine Übertragung an eigene Server statt und es ist kein Konto erforderlich. Bei der Lebensmittelsuche werden Suchanfragen an die Open-Food-Facts-API (gemeinnütziges EU-Projekt) gesendet, um Produktdaten abzurufen. Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung (Funktion „Alle Daten löschen") und Datenübertragbarkeit (Funktion „Daten exportieren", JSON-Format gemäß Art. 20 DSGVO). Da keine Konten existieren, liegt die Datensicherung in deiner Verantwortung – nutze regelmäßig die Export-Funktion.',
   good_morning:'Guten Morgen!', good_day:'Hallo!', good_evening:'Guten Abend!',
   today:'Heute', yesterday:'Gestern', kcal_remaining:'kcal übrig', kcal_over:'kcal über Ziel', pick_date:'Datum wählen',
-  no_entries:'Noch keine Einträge', delete_confirm:'Wirklich löschen?', delete_all_confirm:'Wirklich ALLE Daten unwiderruflich löschen? Exportiere vorher ein Backup!', delete_product_btn:'🗑 Produkt löschen', delete_product_confirm:'Dieses Produkt wirklich dauerhaft löschen?',
+  no_entries:'Noch keine Einträge', delete_confirm:'Wirklich löschen?', delete_all_confirm:'Wirklich ALLE Daten unwiderruflich löschen? Exportiere vorher ein Backup!', delete_product_btn:'🗑 Produkt löschen', delete_product_confirm:'Dieses Produkt wirklich dauerhaft löschen?', delete_recipe_btn:'🗑 Rezept löschen',
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_recipes_empty:'Noch keine Rezepte mit mindestens 2 Zutaten.', own_section_label:'Deine eigenen Produkte & Rezepte',
@@ -1635,7 +1638,7 @@ en:{
   privacy_text:'DEFICEAT stores all user, nutrition and health data (weight, calories, meals) locally in your browser storage only. No data is sent to any own server and no account is required. Food search sends queries to the Open Food Facts API (non-profit EU project) to fetch product data. You can access, correct, delete ("Delete all data") and export your data ("Export data", JSON per GDPR Art. 20) at any time. Since there are no accounts, backing up your data is your responsibility — use the export function regularly.',
   good_morning:'Good morning!', good_day:'Hello!', good_evening:'Good evening!',
   today:'Today', yesterday:'Yesterday', kcal_remaining:'kcal left', kcal_over:'kcal over goal', pick_date:'Pick a date',
-  no_entries:'No entries yet', delete_confirm:'Really delete?', delete_all_confirm:'Really delete ALL data permanently? Export a backup first!', delete_product_btn:'🗑 Delete product', delete_product_confirm:'Really delete this product permanently?',
+  no_entries:'No entries yet', delete_confirm:'Really delete?', delete_all_confirm:'Really delete ALL data permanently? Export a backup first!', delete_product_btn:'🗑 Delete product', delete_product_confirm:'Really delete this product permanently?', delete_recipe_btn:'🗑 Delete recipe',
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_recipes_empty:'No recipes with at least 2 ingredients yet.', own_section_label:'Your own products & recipes',
@@ -1728,7 +1731,7 @@ hu:{
   privacy_text:'A DEFICEAT minden felhasználói, étrendi és egészségügyi adatot (testsúly, kalória, étkezések) kizárólag a böngésződ helyi tárhelyén (localStorage) tárol. Nem történik adattovábbítás saját szerverek felé, és fiók sem szükséges. Az élelmiszerkeresés során a keresési kérések az Open Food Facts API-hoz (nonprofit uniós projekt) kerülnek elküldésre a termékadatok lekéréséhez. Bármikor jogod van a betekintéshez, helyesbítéshez, törléshez ("Összes adat törlése" funkció) és adathordozhatósághoz ("Adatok exportálása" funkció, JSON formátum a GDPR 20. cikke szerint). Mivel nincs fiók, az adatmentés a te felelősséged – használd rendszeresen az exportálás funkciót.',
   good_morning:'Jó reggelt!', good_day:'Szia!', good_evening:'Jó estét!',
   today:'Ma', yesterday:'Tegnap', kcal_remaining:'kcal maradt', kcal_over:'kcal a cél felett', pick_date:'Dátum kiválasztása',
-  no_entries:'Még nincs bejegyzés', delete_confirm:'Biztosan törlöd?', delete_all_confirm:'Biztosan véglegesen törlöd AZ ÖSSZES adatot? Előtte exportálj egy biztonsági mentést!', delete_product_btn:'🗑 Termék törlése', delete_product_confirm:'Biztosan véglegesen törlöd ezt a terméket?',
+  no_entries:'Még nincs bejegyzés', delete_confirm:'Biztosan törlöd?', delete_all_confirm:'Biztosan véglegesen törlöd AZ ÖSSZES adatot? Előtte exportálj egy biztonsági mentést!', delete_product_btn:'🗑 Termék törlése', delete_product_confirm:'Biztosan véglegesen törlöd ezt a terméket?', delete_recipe_btn:'🗑 Recept törlése',
   saved:'Mentve', deleted:'Törölve', added:'Hozzáadva', exported:'Export letöltve', imported:'Sikeres importálás',
   streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_recipes_empty:'Még nincs legalább 2 hozzávalós recepted.', own_section_label:'Saját termékeid & receptjeid',
@@ -4094,6 +4097,9 @@ function openRecipeModal(id){
   showRecipeImagePreview(editingRecipeImage);
   updateRecipeSum();
   updateSoupHint();
+  // A felhasználó kérésére (2026-12-25): a termék-szerkesztőhöz hasonlóan a recept-szerkesztőben
+  // is csak meglévő recept szerkesztésekor látszik a törlés gomb, újnál rejtve van.
+  document.getElementById('rcp-delete').style.display = id ? '' : 'none';
   openModal('modal-recipe');
   closeModal('modal-search');
 }
@@ -4190,6 +4196,15 @@ document.getElementById('rcp-finalmass').addEventListener('input', ()=>{
 });
 document.getElementById('rcp-add-ing').addEventListener('click',()=>addIngredientRow());
 document.getElementById('rcp-cancel').addEventListener('click',()=>closeModal('modal-recipe'));
+document.getElementById('rcp-delete').addEventListener('click',()=>{
+  if(!editingRecipeId) return;
+  if(!confirm(t('delete_confirm'))) return;
+  DB.recipes = DB.recipes.filter(x=>x.id!==editingRecipeId);
+  saveDB();
+  closeModal('modal-recipe');
+  renderRecipesScreen(); renderOwnList(); renderProfileCustomList();
+  toast(t('saved'));
+});
 document.getElementById('recipe-close-x').addEventListener('click',()=>closeModal('modal-recipe'));
 function addIngredientRow(ing){
   const wrap = document.getElementById('rcp-ingredients');
