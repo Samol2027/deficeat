@@ -1142,7 +1142,7 @@ de:{
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}',
-  tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.',
+  tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   copy_plan_day:'Tag kopieren', copy_plan_title:'Tagesplan kopieren', copy_plan_from:'Von', copy_plan_to_days:'Auf welche Tage?', task_more_options:'+ Kategorie, Wiederholung...',
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
@@ -1222,7 +1222,7 @@ en:{
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}',
-  tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.',
+  tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   copy_plan_day:'Copy day', copy_plan_title:'Copy day plan', copy_plan_from:'From', copy_plan_to_days:'To which days?', task_more_options:'+ Category, repeat...',
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
@@ -1302,7 +1302,7 @@ hu:{
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét',
-  tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.',
+  tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   copy_plan_day:'Nap másolása', copy_plan_title:'Napi terv másolása', copy_plan_from:'Honnan', copy_plan_to_days:'Mely napokra?', task_more_options:'+ Kategória, ismétlődés...',
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
@@ -2002,6 +2002,39 @@ function tasksForDate(dateStr){
   return oneOff.concat(recurring).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
 }
 function taskCategoryById(id){ return DB.taskCategories.find(c=>c.id===id) || null; }
+// Egy teendő naptári eseménnyé alakítása (.ics fájl) — mivel ez az app statikus, szerver nélküli
+// weboldal, saját, megbízható hangjelzéses emlékeztetőt nem tud adni, ha be van zárva. A telefon
+// saját Naptár/Emlékeztető appja viszont ezt már megbízhatóan tudja — ezért ahelyett, hogy ezt
+// próbálnánk újra megépíteni, inkább egy szabványos .ics fájlt adunk át neki, amit megnyitva a
+// telefon felajánlja az esemény mentését a saját naptárba, a saját emlékeztetőjével együtt.
+function buildTaskICS(dateStr, timeStr, text){
+  const [y,mo,d] = dateStr.split('-').map(Number);
+  const [hh,mm] = (timeStr||'09:00').split(':').map(Number);
+  const start = new Date(y, mo-1, d, hh, mm, 0);
+  const end = new Date(start.getTime() + 30*60000); // 30 perces alapértelmezett időtartam
+  const fmt = dt => dt.getFullYear().toString().padStart(4,'0') + String(dt.getMonth()+1).padStart(2,'0') + String(dt.getDate()).padStart(2,'0')
+    + 'T' + String(dt.getHours()).padStart(2,'0') + String(dt.getMinutes()).padStart(2,'0') + '00';
+  const esc = s => String(s).replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n');
+  const uid = 'deficeat-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'@samol2027.github.io';
+  return [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DEFICEAT//Teendo//HU',
+    'BEGIN:VEVENT',
+    'UID:'+uid,
+    'DTSTAMP:'+fmt(new Date()),
+    'DTSTART:'+fmt(start),
+    'DTEND:'+fmt(end),
+    'SUMMARY:'+esc(text),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc(text),'TRIGGER:-PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'
+  ].join('\r\n');
+}
+function addTaskToCalendar(dateStr, timeStr, text){
+  const ics = buildTaskICS(dateStr, timeStr, text);
+  const href = 'data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  const a = document.createElement('a');
+  a.href = href; a.download = 'teendo.ics';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
 function toggleTaskDone(date, kind, id){
   if(kind==='rec'){
     const key = date+'|'+id;
@@ -2244,8 +2277,12 @@ function renderPlannerScreen(){
   taskItems.forEach(it=>{
     const cat = taskCategoryById(it.categoryId);
     const dot = cat ? `<span class="cat-dot" style="background:${cat.color};margin-right:5px;"></span>` : '';
+    // A naptár-ikon csak akkor jelenik meg, ha a teendőhöz van időpont megadva — enélkül nincs
+    // mit a telefon saját Naptár/Emlékeztető appjába exportálni (lásd addTaskToCalendar lejjebb).
+    const calBtn = it.time ? `<span class="plan-cal" data-cal-task="${dateStr}|${it.kind}|${it.id}" title="${t('add_to_calendar')}" style="cursor:pointer;margin-right:6px;">📅</span>` : '';
     html += `<div class="plan-item">
       <span class="plan-item-name">${dot}${it.kind==='rec'?'🔁 ':''}${it.time?`<b>${escapeHtml(it.time)}</b> `:''}${escapeHtml(it.text)}</span>
+      ${calBtn}
       <span class="plan-check${it.done?' done':''}" data-task-toggle="${dateStr}|${it.kind}|${it.id}">✓</span>
       <span class="plan-del" data-del-task="${dateStr}|${it.kind}|${it.id}">✕</span>
     </div>`;
@@ -2273,6 +2310,11 @@ function renderPlannerScreen(){
   el.querySelectorAll('[data-task-toggle]').forEach(b=>b.addEventListener('click',()=>{
     const [date, kind, id] = b.dataset.taskToggle.split('|');
     toggleTaskDone(date, kind, id);
+  }));
+  el.querySelectorAll('[data-cal-task]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, kind, id] = b.dataset.calTask.split('|');
+    const item = tasksForDate(date).find(x=>x.kind===kind && x.id===id);
+    if(item) addTaskToCalendar(date, item.time, item.text);
   }));
   el.querySelectorAll('[data-del-meal]').forEach(b=>b.addEventListener('click',()=>{
     const [date, id] = b.dataset.delMeal.split('|');
