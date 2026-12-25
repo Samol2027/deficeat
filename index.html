@@ -548,8 +548,17 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card">
         <div class="acc-header" id="acc-head-custom"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:22px;">🍲</span><div class="section-title" data-i18n="manage_foods" style="margin:0;">Eigene Produkte &amp; Rezepte verwalten</div></div><span class="acc-chevron">▾</span></div>
         <div class="acc-body" id="acc-body-custom">
+          <!-- A felhasználó kérésére (2026-12-25): a lista elemei mostantól kattinthatók (ugyanazt
+               a szerkesztő ablakot nyitják meg, mint a Receptek fül / a termék-keresés), és mindegyik
+               mellett van egy ✕ törlés — ettől lesz ez a kártya VALÓBAN "verwalten" (kezelés), nem
+               csak egy másodlagos, csak-olvasható áttekintő lista. Ez az EGYETLEN hely az egész
+               appban, ahol a saját termékek (nem receptek) szerkeszthetők/törölhetők — máshol
+               (keresés, vonalkód) csak megjelennek, de nem módosíthatók. -->
           <div id="prof-custom-list"></div>
-          <button class="btn secondary" id="btn-new-custom-from-profile" data-i18n="new_custom_btn">+ Neues eigenes Produkt / Rezept</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn secondary" id="btn-new-product-from-profile" style="flex:1;" data-i18n="new_product_btn">+ Neues Produkt</button>
+            <button class="btn secondary" id="btn-new-recipe-from-profile" style="flex:1;" data-i18n="new_recipe_btn">+ Neues Rezept</button>
+          </div>
           <div class="section-title" data-i18n="bulk_import_title">📥 Receptek &amp; termékek tömeges importálása</div>
           <div class="help" data-i18n="bulk_import_help">Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.</div>
           <button class="btn secondary" id="btn-bulk-import-trigger" data-i18n="bulk_import_btn">📥 Fájl kiválasztása</button>
@@ -1499,7 +1508,7 @@ de:{
   reset_system_confirm_prompt:'Dies löscht dauerhaft dein Profil, Tagebuch, Gewicht, Sport-, Schritt- und alle anderen Tagesdaten (Rezepte, eigene Produkte, Aufgaben-Vorlagen und Einstellungen bleiben erhalten). Tippe zur Bestätigung genau dieses Wort ein: {word}',
   reset_system_confirm_word:'NEUSTART',
   reset_system_cancelled:'Abgebrochen — das eingegebene Wort stimmte nicht überein.',
-  manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept',
+  manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept', new_product_btn:'+ Neues Produkt', new_recipe_btn:'+ Neues Rezept',
   bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum',
@@ -1592,7 +1601,7 @@ en:{
   reset_system_confirm_prompt:'This permanently deletes your profile, diary, weight, exercise, steps and all other day-by-day data (recipes, custom foods, task templates and settings are kept). Type this word exactly to confirm: {word}',
   reset_system_confirm_word:'RESET',
   reset_system_cancelled:'Cancelled — the word you typed did not match.',
-  manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe',
+  manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe', new_product_btn:'+ New product', new_recipe_btn:'+ New recipe',
   bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
   add_food:'Add food', meal_category:'Category', date:'Date',
@@ -1685,7 +1694,7 @@ hu:{
   reset_system_confirm_prompt:'Ez véglegesen törli a profilodat, a naplódat, a testsúlyodat, a sportodat, a lépésszámodat és minden más napi adatodat (a receptek, a saját termékek, a teendő-sablonok és a beállítások megmaradnak). A megerősítéshez írd be pontosan ezt a szót: {word}',
   reset_system_confirm_word:'TÖRLÉS',
   reset_system_cancelled:'Megszakítva — a beírt szó nem egyezett.',
-  manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
+  manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept', new_product_btn:'+ Új termék', new_recipe_btn:'+ Új recept',
   bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
@@ -3467,7 +3476,8 @@ function renderOwnList(){
 }
 document.getElementById('own-new-product').addEventListener('click',()=>openProductModal());
 document.getElementById('own-goto-recipes').addEventListener('click',()=>{ closeModal('modal-search'); showScreen('recipes'); });
-document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
+document.getElementById('btn-new-product-from-profile').addEventListener('click',()=>openProductModal());
+document.getElementById('btn-new-recipe-from-profile').addEventListener('click',()=>openRecipeModal());
 document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
 document.getElementById('recipe-search').addEventListener('input', e=>{ recipeSearchQuery = e.target.value.trim(); renderRecipesScreen(); });
 // null = "Alle" (minden recept); egyébként egy DB.recipeCategories elem id-je. A legördülő
@@ -4757,7 +4767,28 @@ function renderProfileCustomList(){
   const el = document.getElementById('prof-custom-list');
   const all = [...DB.customFoods.map(f=>({type:'Produkt',data:f})), ...DB.recipes.map(r=>({type:'Rezept',data:r}))];
   if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
-  el.innerHTML = all.map(i=>`<div class="pill">${i.type==='Rezept'?'🍲':'📦'} ${escapeHtml(localizedName(i.data.name))}</div>`).join('');
+  // A felhasználó kérésére (2026-12-25): minden elem kattintható (a termékekét/recepteket a saját
+  // szerkesztőjük nyitja meg), és van egy ✕ törlés is — ez teszi a kártyát valódi "kezelő" felületté,
+  // nem csak egy másodlagos, csak-olvasható összefoglalóvá.
+  el.innerHTML = all.map(i=>`<div class="pill" data-type="${i.type}" data-id="${i.data.id}" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">${i.type==='Rezept'?'🍲':'📦'} ${escapeHtml(localizedName(i.data.name))}<span class="del" data-del-type="${i.type}" data-del-id="${i.data.id}" style="margin-left:2px;">✕</span></div>`).join('');
+  el.querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click', ev=>{
+      if(ev.target.closest('[data-del-id]')) return; // a ✕-re kattintva ne nyissa meg a szerkesztőt
+      const type = p.dataset.type, id = p.dataset.id;
+      if(type==='Rezept') openRecipeModal(id); else openProductModal(id);
+    });
+  });
+  el.querySelectorAll('[data-del-id]').forEach(d=>{
+    d.addEventListener('click', ev=>{
+      ev.stopPropagation();
+      if(!confirm(t('delete_confirm'))) return;
+      const type = d.dataset.delType, id = d.dataset.delId;
+      if(type==='Rezept') DB.recipes = DB.recipes.filter(x=>x.id!==id);
+      else DB.customFoods = DB.customFoods.filter(x=>x.id!==id);
+      saveDB();
+      renderProfileCustomList(); renderRecipesScreen(); renderOwnList();
+    });
+  });
 }
 document.getElementById('p-recalc').addEventListener('click',()=>{
   const p = DB.profile;
