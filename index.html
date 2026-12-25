@@ -500,7 +500,8 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <h2 id="search-title" data-i18n="add_food">Lebensmittel hinzufügen</h2>
       <span class="icon-btn" id="search-close">✕</span>
     </div>
-    <div class="grid2" style="margin-bottom:10px;">
+    <div id="search-context-label" style="display:none;font-size:13px;color:var(--muted);margin-bottom:10px;"></div>
+    <div class="grid2" id="search-meal-date-row" style="margin-bottom:10px;">
       <div><label data-i18n="meal_category">Kategorie</label><select id="search-meal"></select></div>
       <div><label data-i18n="date">Datum</label><input type="date" id="search-date"></div>
     </div>
@@ -2276,6 +2277,21 @@ function openSearchModal(mealId){
   document.getElementById('search-date').value = viewDate;
   document.getElementById('search-input').value='';
   document.getElementById('search-results').innerHTML='';
+  // Ha a tervezőből nyitottuk (planMode): az étkezés és a dátum már egyértelmű abból,
+  // melyik napra és melyik kategória "+" gombjára kattintott a felhasználó — ilyenkor
+  // a kategória/dátum választót elrejtjük, helyette egy rövid kontextus-sort mutatunk.
+  const row = document.getElementById('search-meal-date-row');
+  const ctx = document.getElementById('search-context-label');
+  if(planMode){
+    row.style.display = 'none';
+    const cat = DB.mealCategories.find(c=>c.id===searchTargetMeal);
+    const dateLabel = new Date(viewDate+'T00:00:00').toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
+    ctx.textContent = `${cat ? mealName(cat) : ''} · ${dateLabel}`;
+    ctx.style.display = 'block';
+  } else {
+    row.style.display = '';
+    ctx.style.display = 'none';
+  }
   setSearchTab('all');
   openModal('modal-search');
   document.getElementById('search-input').focus();
