@@ -538,6 +538,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <div class="settings-row"><span data-i18n="reminder">Tägliche Erinnerung</span>
             <label class="switch"><input type="checkbox" id="set-reminder"><span class="slider"></span></label>
           </div>
+          <div class="help" style="margin:-4px 0 10px;" data-i18n="reminder_hint">Hinweis, falls bis 19 Uhr noch nichts eingetragen wurde — funktioniert nur, wenn die App zu diesem Zeitpunkt geöffnet ist (kein Server-Push).</div>
         </div>
       </div>
       <div class="card">
@@ -1124,7 +1125,10 @@ function defaultData(){
     recurringTasks: [],   // [ {id, weekday(0=hétfő..6=vasárnap), text, time, categoryId} ] — minden héten automatikusan megjelenő teendők
     recurringTaskDone: {}, // "dátum|recurringTaskId" -> true, az adott heti előfordulás kipipálva-e
     kajasImported: false, // true, ha a beépített kajas.xlsx-receptcsomag már be lett töltve (egyszeri automatikus import)
-    kajasNamesLocalized: false // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
+    kajasNamesLocalized: false, // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
+    lastReminderDate: null,      // melyik napra mutattuk már meg az esti "napi emlékeztető" toastot (legfeljebb napi 1x)
+    lastBackupReminderMonth: null, // melyik "ÉÉÉÉ-HH" hónapra mutattuk már meg a havi mentés-emlékeztetőt
+    stepsStreakMilestone: 0      // a lépéscél-streak melyik (3/7/14/30/60/100/200/365 napos) szintjét ünnepeltük már
   };
 }
 
@@ -1460,8 +1464,13 @@ de:{
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
   settings:'Einstellungen', language:'Sprache', units:'Einheit', dark_mode:'Dunkelmodus', calorie_bank:'Kalorien-Bank (Woche)', reminder:'Tägliche Erinnerung',
+  reminder_hint:'Hinweis, falls bis 19 Uhr noch nichts eingetragen wurde — funktioniert nur, wenn die App zu diesem Zeitpunkt geöffnet ist (kein Server-Push).',
+  reminder_explain:'Du bekommst ab 19 Uhr einen Hinweis, falls noch nichts eingetragen wurde — aber nur, solange diese App zu diesem Zeitpunkt geöffnet ist.',
+  reminder_toast_title:'DEFICEAT — Erinnerung',
+  reminder_toast_msg:'Heute noch nichts eingetragen — nicht vergessen! 📝',
   data_privacy:'Daten & Datenschutz (DSGVO)',
   gdpr_full:'Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.',
+  backup_reminder_msg:'📦 Tipp: Alle Daten liegen nur auf diesem Gerät. Erstelle regelmäßig ein Backup unter Einstellungen → „Daten exportieren".',
   export_btn:'📤 Daten exportieren (JSON)', import_btn:'📥 Daten importieren', delete_all_btn:'🗑 Alle Daten löschen',
   manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept',
   bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
@@ -1543,8 +1552,13 @@ en:{
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
   settings:'Settings', language:'Language', units:'Unit', dark_mode:'Dark mode', calorie_bank:'Weekly calorie bank', reminder:'Daily reminder',
+  reminder_hint:'Reminds you after 7pm if nothing was logged yet — only works while the app is open at that time (no server push).',
+  reminder_explain:'From 7pm you will get a reminder if nothing was logged yet — but only while this app is open at that time.',
+  reminder_toast_title:'DEFICEAT — Reminder',
+  reminder_toast_msg:'Nothing logged yet today — do not forget! 📝',
   data_privacy:'Data & Privacy (GDPR)',
   gdpr_full:'Your data (profile, diary, weight, recipes) is stored locally in this browser only. No data is sent to any server except for food search (Open Food Facts, EU project). You can export or fully delete all data at any time.',
+  backup_reminder_msg:'📦 Tip: all your data lives only on this device. Make a regular backup under Settings → "Export data".',
   export_btn:'📤 Export data (JSON)', import_btn:'📥 Import data', delete_all_btn:'🗑 Delete all data',
   manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe',
   bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
@@ -1626,8 +1640,13 @@ hu:{
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
   settings:'Beállítások', language:'Nyelv', units:'Mértékegység', dark_mode:'Sötét mód', calorie_bank:'Kalória-bank (heti)', reminder:'Napi emlékeztető',
+  reminder_hint:'Este 19 óra után jelez, ha még nem rögzítettél semmit aznap — csak akkor működik, ha ekkor nyitva van az app (nincs szerver általi push-értesítés).',
+  reminder_explain:'19 óra után kapsz egy emlékeztetőt, ha még nem rögzítettél semmit aznap — de csak akkor, ha ekkor nyitva van az alkalmazás.',
+  reminder_toast_title:'DEFICEAT — Emlékeztető',
+  reminder_toast_msg:'Ma még nem rögzítettél semmit — ne feledkezz meg róla! 📝',
   data_privacy:'Adatok & adatvédelem (GDPR)',
   gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
+  backup_reminder_msg:'📦 Tipp: minden adatod csak ezen a készüléken van meg. Érdemes rendszeresen mentést készíteni a Beállítások → „Adatok exportálása" gombbal.',
   export_btn:'📤 Adatok exportálása (JSON)', import_btn:'📥 Adatok importálása', delete_all_btn:'🗑 Összes adat törlése',
   manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept',
   bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
@@ -1815,6 +1834,46 @@ function checkWeightMilestone(){
     return t('milestone_reached').replace('{kg}', level);
   }
   return null;
+}
+
+// Havi biztonsági mentés emlékeztető (2026-12-25, a felhasználó kérésére): mivel az app összes
+// adata KIZÁRÓLAG ebben a böngészőben, helyben tárolódik (nincs felhő-szinkron, ld. a korábbi
+// "hol vannak az adataim" kérdésre adott válasz), havonta egyszer, amikor az app először
+// megnyílik egy új naptári hónapban, egy toast emlékezteti a felhasználót, hogy érdemes
+// elkészíteni egy export-mentést (Beállítások → "Daten exportieren" gomb) — pl. egy felhős
+// mappába (Google Drive, iCloud stb.) mentve azt a letöltött .json fájlt.
+function checkBackupReminder(){
+  if(!DB.profile) return;
+  const now = new Date();
+  const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  if(DB.lastBackupReminderMonth === ym) return;
+  if(Object.keys(DB.diary||{}).length===0) return; // ne zaklassuk, mielőtt egyáltalán használni kezdte volna
+  DB.lastBackupReminderMonth = ym; saveDB();
+  toast(t('backup_reminder_msg'), 6500);
+}
+
+// Napi emlékeztető (2026-12-25, a felhasználó kérésére "utánanézve" javítva): korábban a
+// kapcsoló csak a böngésző értesítési engedélyét kérte be, de SEMMILYEN tényleges időzítés/
+// emlékeztetés nem történt mögötte — ez félrevezető volt. Mivel ennek az appnak nincs szervere
+// (csak localStorage, nincs push-végpont), valódi, az app bezárása után is megérkező
+// értesítés technikailag nem lehetséges. Amit viszont ŐSZINTÉN és ténylegesen meg lehet
+// valósítani: ha az app meg van nyitva (vagy nyitva marad a háttérben) este 19 óra után, és
+// aznapra még nincs rögzítve semmilyen étkezés, egyszer megjelenik egy emlékeztető (OS-szintű
+// Notification, ha arra engedélyt adott + egy app-on belüli toast is, biztosra menve). Ez
+// pontosan annyit tud, amennyit egy szerver nélküli, csak-kliensoldali PWA tud — ezt a korlátot
+// a Beállításoknál lévő magyarázó szöveg is egyértelművé teszi.
+function checkDailyReminder(){
+  if(!DB.settings.reminder || !DB.profile) return;
+  const today = todayStr();
+  if(DB.lastReminderDate === today) return; // ma már megmutattuk
+  if(new Date().getHours() < 19) return; // csak este emlékeztetünk
+  if((DB.diary[today]||[]).length > 0) return; // már rögzített ma étkezést, nincs rá szükség
+  DB.lastReminderDate = today; saveDB();
+  const msg = t('reminder_toast_msg');
+  if('Notification' in window && Notification.permission==='granted'){
+    try{ new Notification(t('reminder_toast_title'), {body:msg, icon:'icon-192.png'}); }catch(e){}
+  }
+  toast(msg, 5000);
 }
 
 /* ---------------- navigation ---------------- */
@@ -4640,7 +4699,10 @@ document.getElementById('set-dark').addEventListener('change',e=>{ DB.settings.d
 document.getElementById('set-bank').addEventListener('change',e=>{ DB.settings.calorieBank=e.target.checked; saveDB(); renderDashboard(); });
 document.getElementById('set-reminder').addEventListener('change',e=>{
   DB.settings.reminder=e.target.checked; saveDB();
-  if(e.target.checked && 'Notification' in window){ Notification.requestPermission(); toast('Hinweis: Erinnerungen funktionieren nur solange diese Seite/App-Tab offen bleibt.'); }
+  if(e.target.checked){
+    if('Notification' in window) Notification.requestPermission();
+    toast(t('reminder_explain'), 4500);
+  }
 });
 
 /* -------- export / import / delete -------- */
@@ -4712,6 +4774,11 @@ function init(){
     document.getElementById('screen-onboard').classList.remove('active');
     showScreen('dashboard');
     renderDashboard();
+    checkDailyReminder();
+    checkBackupReminder();
+    // Amíg az app/tab nyitva marad, félóránként újra megnézzük, hogy elérkezett-e az esti
+    // emlékeztető ideje (ha reggel/délután nyitották meg és nyitva hagyták).
+    setInterval(checkDailyReminder, 30*60*1000);
   } else {
     document.body.classList.add('pre-onboard');
     document.getElementById('screen-onboard').classList.add('active');
