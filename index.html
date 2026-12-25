@@ -1521,7 +1521,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
-  kcal_per100_label:'kcal/100g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
@@ -1616,7 +1616,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
-  kcal_per100_label:'kcal/100g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ serving',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
@@ -1711,7 +1711,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
-  kcal_per100_label:'kcal/100g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ adag',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
@@ -3551,8 +3551,12 @@ function renderOwnList(){
     const row = document.createElement('div'); row.className='searchresult';
     const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
     const displayName = localizedName(r.name);
+    // A felhasználó kérésére (2026-12-26): a Tervezőből nyitott keresőben (planMode) a kcal
+    // kijelzés is a teljes adag kalóriáját mutatja (a szűrővel összhangban), máshol (pl. ha
+    // az Aktivität/FAB-ból nyitottuk meg ugyanezt a Rezepte-listát) marad a kcal/100g.
+    const kcalLabel = planMode ? `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}` : `${fmtKcal(r.per100.kcal)}/100g`;
     row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(displayName)}</div></div></div>
-      <span class="k">${fmtKcal(r.per100.kcal)}/100g</span>
+      <span class="k">${kcalLabel}</span>
       <span style="margin-left:6px;cursor:pointer;" data-dup="${r.id}" title="${t('duplicate_recipe')}">⧉</span>
       <span style="margin-left:6px;cursor:pointer;" data-edit="${r.id}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${r.id}">✕</span>`;
@@ -3686,7 +3690,10 @@ async function doFoodSearch(q){
     localRecipes.forEach(r=>{
       const row = document.createElement('div'); row.className='searchresult';
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
-      row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
+      // A felhasználó kérésére (2026-12-26): planMode esetén a teljes adag kalóriáját mutatjuk
+      // a kcal/100g helyett, hogy a kijelzés a szűrővel összhangban legyen.
+      const kcalLabel = planMode ? `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}` : `${fmtKcal(r.per100.kcal)}/100g`;
+      row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${kcalLabel}</div>`;
       row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined, pieceGrams:pieceGramsOf(r)}));
       el.appendChild(row);
     });
