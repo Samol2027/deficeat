@@ -575,7 +575,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
            mint a DB.recipeCategories), hogy a szöveges kereséssel (név + hozzávaló) együtt, "ÉS"
            kapcsolattal lehessen szűkíteni (pl. "Apfel" + "Zwischenmahlzeit"). Az "Alle" az összes
            kategóriát jelenti. Ez váltja ki a korábbi chip-alapú kategória-szűrőt.-->
-      <select id="recipe-cat-select" style="margin-bottom:8px;"></select>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <select id="recipe-cat-select" style="flex:1;"></select>
+        <!-- A felhasználó kérésére (2026-12-25): második, FÜGGETLEN szűrő az elkészítési idő
+             szerint (r.prepTime, ld. a recept-szerkesztő harmadik dropdownja) — a kategória-
+             szűrővel és a szöveges kereséssel együtt, "ÉS" kapcsolattal szűkít. -->
+        <select id="recipe-preptime-select" style="flex:1;"></select>
+      </div>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
         <span class="linklike" id="btn-manage-recipe-cats" data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</span>
@@ -3350,11 +3356,22 @@ function populateRecipeCatSelect(){
   sel.value = recipeCategoryFilter || '';
 }
 document.getElementById('recipe-cat-select').addEventListener('change', e=>{ recipeCategoryFilter = e.target.value || null; renderRecipesScreen(); });
+// null = "Alle" (minden elkészítési idő); egyébként egy PREP_TIME_TAGS elem. A felhasználó
+// kérésére (2026-12-25) hozzáadott, a kategória-szűrőtől független második szűrő.
+let recipePrepTimeFilter = null;
+function populateRecipePrepTimeSelect(){
+  const sel = document.getElementById('recipe-preptime-select');
+  sel.innerHTML = `<option value="">${t('tab_all')}</option>` + PREP_TIME_TAGS.map(tag=>`<option value="${escapeHtml(tag)}">${escapeHtml(tagName(tag))}</option>`).join('');
+  sel.value = recipePrepTimeFilter || '';
+}
+document.getElementById('recipe-preptime-select').addEventListener('change', e=>{ recipePrepTimeFilter = e.target.value || null; renderRecipesScreen(); });
 let recipeSearchQuery = '';
 function renderRecipesScreen(){
   populateRecipeCatSelect();
+  populateRecipePrepTimeSelect();
   const el = document.getElementById('recipe-list');
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
+  if(recipePrepTimeFilter!==null) list = list.filter(r=>r.prepTime===recipePrepTimeFilter);
   if(recipeSearchQuery){
     // A felhasználó kérésére: a szöveges keresés csak a névre és a hozzávalókra vonatkozik,
     // a címkék (tags) nem — az étkezés/kategória szerinti szűkítést a legördülő végzi.
