@@ -678,8 +678,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <h2 data-i18n="add_task">Aufgabe hinzufügen</h2>
     <label data-i18n="task_text">Was?</label><input type="text" id="task-text" placeholder="z. B. Kochen, Putzen, Sport...">
     <label data-i18n="task_time_optional">Uhrzeit (optional)</label><input type="time" id="task-time">
-    <div style="margin:2px 0 10px;"><span id="task-more-toggle" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="task_more_options">+ Kategorie, Wiederholung...</span></div>
-    <div id="task-more-options" style="display:none;">
+    <div id="task-more-options">
       <label data-i18n="task_category">Kategorie</label>
       <div id="task-cat-picker" class="cat-picker"></div>
       <div style="margin:-6px 0 10px;"><span id="task-cat-manage-link" style="font-size:12px;color:var(--accent);cursor:pointer;" data-i18n="manage_task_cats">🎨 Kategorien verwalten</span></div>
@@ -2080,15 +2079,9 @@ function openPlannerAddTask(date){
   document.getElementById('task-text').value = '';
   document.getElementById('task-time').value = '';
   document.getElementById('task-repeat').checked = false;
-  document.getElementById('task-more-options').style.display = 'none';
-  document.getElementById('task-more-toggle').style.display = 'block';
   renderTaskCatPicker();
   openModal('modal-task');
 }
-document.getElementById('task-more-toggle').addEventListener('click', ()=>{
-  document.getElementById('task-more-options').style.display = 'block';
-  document.getElementById('task-more-toggle').style.display = 'none';
-});
 document.getElementById('task-cancel').addEventListener('click', ()=>closeModal('modal-task'));
 document.getElementById('task-save').addEventListener('click', ()=>{
   const text = document.getElementById('task-text').value.trim();
