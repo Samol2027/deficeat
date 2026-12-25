@@ -396,6 +396,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
               <button class="btn" id="act-steps-save" style="padding:6px 12px;font-size:12px;" data-i18n="save_btn">Speichern</button>
             </div>
           </div>
+          <div class="help" style="font-size:11px;margin-top:-2px;" data-i18n="steps_kcal_hint">Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.</div>
           <div class="help" id="act-steps-feedback" style="margin-top:4px;font-size:12px;display:none;"></div>
         </div>
       </div>
@@ -1421,7 +1422,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
-  steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉',
+  steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
   settings:'Einstellungen', language:'Sprache', units:'Einheit', dark_mode:'Dunkelmodus', calorie_bank:'Kalorien-Bank (Woche)', reminder:'Tägliche Erinnerung',
@@ -1472,7 +1473,7 @@ de:{
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
-  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'📋 Geplante Kalorienaufnahme', ds_actual_kcal:'🍽️ Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'📏 Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'🔥 Tatsächlich verbrannte Kalorien (inkl. Sport)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation',
+  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'📋 Geplante Kalorienaufnahme', ds_actual_kcal:'🍽️ Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'📏 Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'🔥 Tatsächlich verbrannte Kalorien (inkl. Sport & Schritte)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -1504,7 +1505,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
-  steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉',
+  steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
   settings:'Settings', language:'Language', units:'Unit', dark_mode:'Dark mode', calorie_bank:'Weekly calorie bank', reminder:'Daily reminder',
@@ -1555,7 +1556,7 @@ en:{
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
-  ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'📋 Planned calorie intake', ds_actual_kcal:'🍽️ Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'📏 Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'🔥 Actually burned calories (incl. exercise)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation',
+  ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'📋 Planned calorie intake', ds_actual_kcal:'🍽️ Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'📏 Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'🔥 Actually burned calories (incl. exercise & steps)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -1587,7 +1588,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
-  steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉',
+  steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
   settings:'Beállítások', language:'Nyelv', units:'Mértékegység', dark_mode:'Sötét mód', calorie_bank:'Kalória-bank (heti)', reminder:'Napi emlékeztető',
@@ -1638,7 +1639,7 @@ hu:{
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
-  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'📋 Tervezett bevitt kalória', ds_actual_kcal:'🍽️ Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'📏 Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'🔥 Ténylegesen elégetett kalória (sporttal együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció',
+  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'📋 Tervezett bevitt kalória', ds_actual_kcal:'🍽️ Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'📏 Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'🔥 Ténylegesen elégetett kalória (sporttal és lépésekkel együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció',
   search_placeholder:'pl. teljes kiőrlésű kenyér, joghurt, alma...', searching:'Keresés folyamatban...', no_results:'Nincs találat.',
   offline_note:'Offline: az Open Food Facts keresés nem elérhető.', search_failed_note:'A keresés sikertelen (a szerver nem érhető el). Kérjük, próbáld újra később.', camera_not_supported:'A kamerás vonalkódolvasást ez a böngésző nem támogatja. Kérjük, add meg a vonalkódot kézzel.',
   low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
@@ -2312,16 +2313,37 @@ function stepsFeedbackKey(goal, actual){
   if(actual >= goal*1.3) return 'steps_fb_much_more';
   return 'steps_fb_reached';
 }
+// A felhasználó kérésére (2026-12-25): automatikus kalória-becslés a beírt lépésszámból, hogy
+// ne kelljen minden nap kézzel kikeresni az okosóra appjából. Közkeletű, durva ökölszabály:
+// kb. 0,0005 kcal / lépés / testtömeg-kg (egy ~70 kg-os embernél 10 000 lépés ≈ 350 kcal).
+// A megtekintett naphoz legközelebbi (azt megelőző vagy aznapi) mért testsúlyt használjuk, ha
+// nincs ilyen, a profil kiinduló testsúlyát. A becslés mindig felülírható — amint a felhasználó
+// kézzel belepiszkál a kcal mezőbe, onnantól (a nap render-ig) nem számolja felül automatikusan.
+let stepsKcalAuto = true;
+function estimateStepsKcal(steps){
+  const w = DB.weight.filter(x=>x.date<=viewDate).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  const weight = w ? w.kg : (DB.profile ? DB.profile.weight : 70);
+  return Math.round(steps * weight * 0.0005);
+}
 function renderActivitySteps(){
   const rec = (DB.steps && DB.steps[viewDate]) || {};
   document.getElementById('act-steps-goal').value = (DB.stepsGoal!=null) ? DB.stepsGoal : '';
   document.getElementById('act-steps-count').value = (rec.count!=null) ? rec.count : '';
   document.getElementById('act-steps-kcal').value = (rec.kcal!=null) ? rec.kcal : '';
+  stepsKcalAuto = true; // minden (nap-váltásos) rendernél újra automatikus becslésre állunk
   const fbEl = document.getElementById('act-steps-feedback');
   const fbKey = stepsFeedbackKey(DB.stepsGoal, rec.count!=null ? rec.count : null);
   if(fbKey){ fbEl.style.display='block'; fbEl.textContent = t(fbKey); }
   else { fbEl.style.display='none'; fbEl.textContent=''; }
 }
+document.getElementById('act-steps-count').addEventListener('input',()=>{
+  if(!stepsKcalAuto) return;
+  const steps = parseFloat(document.getElementById('act-steps-count').value)||0;
+  document.getElementById('act-steps-kcal').value = steps>0 ? estimateStepsKcal(steps) : '';
+});
+document.getElementById('act-steps-kcal').addEventListener('input',()=>{
+  stepsKcalAuto = false; // kézi felülírás — a lépésszám további módosítása már nem írja felül
+});
 document.getElementById('act-steps-save').addEventListener('click',()=>{
   const goalVal = document.getElementById('act-steps-goal').value;
   const countVal = document.getElementById('act-steps-count').value;
