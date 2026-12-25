@@ -1178,6 +1178,7 @@ function defaultData(){
     kajasNamesLocalized: false, // true, ha a korábban (még egynyelvű névvel) importált kajas-receptek neve már frissült háromnyelvűre
     lastReminderDate: null,      // melyik napra mutattuk már meg az esti "napi emlékeztető" toastot (legfeljebb napi 1x)
     lastBackupReminderMonth: null, // melyik "ÉÉÉÉ-HH" hónapra mutattuk már meg a havi mentés-emlékeztetőt
+    lastMeasurementReminderDate: null, // melyik napon mutattuk meg utoljára a kéthetenkénti testméret-emlékeztetőt
     stepsStreakMilestone: 0      // a lépéscél-streak melyik (3/7/14/30/60/100/200/365 napos) szintjét ünnepeltük már
   };
 }
@@ -1518,6 +1519,7 @@ de:{
   reminder_explain:'Du bekommst ab 19 Uhr einen Hinweis, falls noch nichts eingetragen wurde — aber nur, solange diese App zu diesem Zeitpunkt geöffnet ist.',
   reminder_toast_title:'DEFICEAT — Erinnerung',
   reminder_toast_msg:'Heute noch nichts eingetragen — nicht vergessen! 📝',
+  measurement_reminder_msg:'📏 Zeit für neue Körpermaße — erfasse sie im Profil unter „Körpermaße & Fortschrittsfotos".',
   data_privacy:'Daten & Datenschutz (DSGVO)',
   gdpr_full:'Deine Daten (Profil, Tagebuch, Gewicht, Rezepte) werden ausschließlich lokal in diesem Browser gespeichert. Es erfolgt keine Übertragung an Server Dritter außer bei der Lebensmittelsuche (Open Food Facts, EU-Projekt). Du kannst jederzeit alle Daten exportieren oder vollständig löschen.',
   backup_reminder_msg:'📦 Tipp: Alle Daten liegen nur auf diesem Gerät. Erstelle regelmäßig ein Backup unter Einstellungen → „Daten exportieren".',
@@ -1611,6 +1613,7 @@ en:{
   reminder_explain:'From 7pm you will get a reminder if nothing was logged yet — but only while this app is open at that time.',
   reminder_toast_title:'DEFICEAT — Reminder',
   reminder_toast_msg:'Nothing logged yet today — do not forget! 📝',
+  measurement_reminder_msg:'📏 Time for new body measurements — log them in your Profile under "Body measurements & progress photos".',
   data_privacy:'Data & Privacy (GDPR)',
   gdpr_full:'Your data (profile, diary, weight, recipes) is stored locally in this browser only. No data is sent to any server except for food search (Open Food Facts, EU project). You can export or fully delete all data at any time.',
   backup_reminder_msg:'📦 Tip: all your data lives only on this device. Make a regular backup under Settings → "Export data".',
@@ -1704,6 +1707,7 @@ hu:{
   reminder_explain:'19 óra után kapsz egy emlékeztetőt, ha még nem rögzítettél semmit aznap — de csak akkor, ha ekkor nyitva van az alkalmazás.',
   reminder_toast_title:'DEFICEAT — Emlékeztető',
   reminder_toast_msg:'Ma még nem rögzítettél semmit — ne feledkezz meg róla! 📝',
+  measurement_reminder_msg:'📏 Itt az ideje új testméretet rögzíteni — a Profilnál, a „Testméretek & haladási fotók" résznél teheted meg.',
   data_privacy:'Adatok & adatvédelem (GDPR)',
   gdpr_full:'Az adataid (profil, napló, testsúly, receptek) kizárólag ebben a böngészőben, helyben tárolódnak. Nem történik adattovábbítás külső szerverek felé, kivéve az élelmiszerkeresést (Open Food Facts, uniós projekt). Bármikor exportálhatod vagy véglegesen törölheted az összes adatodat.',
   backup_reminder_msg:'📦 Tipp: minden adatod csak ezen a készüléken van meg. Érdemes rendszeresen mentést készíteni a Beállítások → „Adatok exportálása" gombbal.',
@@ -1915,6 +1919,22 @@ function checkBackupReminder(){
   if(Object.keys(DB.diary||{}).length===0) return; // ne zaklassuk, mielőtt egyáltalán használni kezdte volna
   DB.lastBackupReminderMonth = ym; saveDB();
   toast(t('backup_reminder_msg'), 6500);
+}
+
+// Kéthetenkénti testméret-emlékeztető (a felhasználó kérésére, 2026-12-26): két ötlet közül
+// (havonta a hónap első napján VAGY kéthetente) a felhasználó a kéthetente mellett döntött. Az
+// első induláskor csak rögzítjük a mai dátumot (nem zaklatjuk azonnal egy vadonatúj felhasználót),
+// utána minden alkalommal, amikor 14+ nap telt el az utolsó emlékeztető óta, egy toast figyelmeztet,
+// hogy itt az ideje új testméretet rögzíteni (Profil → "Körpermaße" szakasz).
+function checkMeasurementReminder(){
+  if(!DB.profile) return;
+  if(Object.keys(DB.diary||{}).length===0) return; // még nem is kezdte el használni az appot
+  const today = todayStr();
+  if(DB.lastMeasurementReminderDate==null){ DB.lastMeasurementReminderDate = today; saveDB(); return; }
+  const daysSince = Math.floor((new Date(today+'T00:00:00') - new Date(DB.lastMeasurementReminderDate+'T00:00:00')) / 86400000);
+  if(daysSince < 14) return;
+  DB.lastMeasurementReminderDate = today; saveDB();
+  toast(t('measurement_reminder_msg'), 6000);
 }
 
 // Napi emlékeztető (2026-12-25, a felhasználó kérésére "utánanézve" javítva): korábban a
@@ -4975,6 +4995,7 @@ function init(){
     renderDashboard();
     checkDailyReminder();
     checkBackupReminder();
+    checkMeasurementReminder();
     // Amíg az app/tab nyitva marad, félóránként újra megnézzük, hogy elérkezett-e az esti
     // emlékeztető ideje (ha reggel/délután nyitották meg és nyitva hagyták).
     setInterval(checkDailyReminder, 30*60*1000);
