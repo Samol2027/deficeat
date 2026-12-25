@@ -2915,10 +2915,12 @@ function renderPlannerScreen(){
   const el = document.getElementById('planner-day-detail'); el.innerHTML='';
   const card = document.createElement('div'); card.className='card';
   let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(selDate.getDay()+6)%7]} · ${fmt(selDate)}</div>`;
-  // A felhasználó kérésére (2026-12-25): a nap-részletező nézet mostantól HÁROM külön kártyára
-  // tagolva jelenik meg (nem egyetlen nagy kártyában): 1) étkezések + a tervezett kalória/makró
-  // összegző, 2) Sport & Bewegung, 3) Teendők (Aufgaben) — ez csak vizuális tagolás, az adatok
-  // és a logika (DB.mealPlan/exercisePlan/taskPlan) nem változik.
+  // A felhasználó kérésére (2026-12-25): a nap-részletező nézet NÉGY külön kártyára tagolva
+  // jelenik meg (nem egyetlen nagy kártyában): 1) a tervezett kalória/makró/sport áttekintő
+  // kártya (a lap tetején, ld. lejjebb az indoklást), 2) nap+dátum+étkezések, 3) Sport &
+  // Bewegung, 4) Teendők (Aufgaben) — ez csak vizuális tagolás, az adatok és a logika
+  // (DB.mealPlan/exercisePlan/taskPlan) nem változik.
+  let htmlOverview = '';
   let htmlSport = '';
   let htmlTasks = '';
   let dayTotal = 0;
@@ -2999,8 +3001,7 @@ function renderPlannerScreen(){
       const pctm = Math.min(1, val/(m.goal||1));
       return `<div class="macro-row"><div class="lbl"><span>${m.label}</span><span>${Math.round(val)} / ${m.goal} g</span></div><div class="bar"><div style="width:${pctm*100}%;background:${m.color};opacity:0.55;"></div></div></div>`;
     }).join('');
-    html += `<div class="plan-row">
-      <div class="plan-row-head"><span>🍽️ ${t('planner_macro_title')}</span></div>
+    htmlOverview += `<div class="plan-row-head" style="margin-bottom:8px;"><span>🍽️🏃 ${t('planner_macro_title')}</span></div>
       <div class="ring-wrap" style="margin:4px 0 10px;">
         <div class="ring" style="width:92px;height:92px;">
           <svg width="92" height="92" viewBox="0 0 92 92">
@@ -3012,8 +3013,7 @@ function renderPlannerScreen(){
         <div class="macro-list">${pMacroRows}</div>
       </div>
       <div class="ds-row" style="padding:3px 0;font-size:12px;border-top:none;"><span>${t('planner_intake_row')}</span><b>${fmtKcal(planTotals.kcal)}</b></div>
-      <div class="ds-row" style="padding:3px 0;font-size:12px;"><span>${t('planner_sport_row')}</span><b>${fmtKcal(planExerciseKcal)}</b></div>
-    </div>`;
+      <div class="ds-row" style="padding:3px 0;font-size:12px;"><span>${t('planner_sport_row')}</span><b>${fmtKcal(planExerciseKcal)}</b></div>`;
   }
   const exItems = DB.exercisePlan[dateStr]||[];
   const directExItems = (DB.exercise[dateStr]||[]).filter(e=>!linkedExIds.has(e.id));
@@ -3055,7 +3055,17 @@ function renderPlannerScreen(){
   htmlTasks += `</div>`;
   html += `<div class="plan-daytotal">${t('planner_daytotal')}: ${fmtKcal(dayTotal)}</div>`;
   html += `<div style="margin-top:8px;text-align:right;"><button type="button" class="linklike-btn" id="plan-copy-day-link">📋 ${t('copy_plan_day')}</button></div>`;
+  // A felhasználó kérésére (2026-12-25): a 4 kártya sorrendje — az áttekintő kártya (kalória/
+  // makró/sport gyűrű) a LAP TETEJÉN, még az étkezések előtt, ugyanazt a logikát követve, mint
+  // az Aktivität fülön (ott is a Kalorienaufnahme-gyűrű van legfelül, a meal-kártyák előtt) —
+  // így egy pillantással látható a nap tervezett állása, mielőtt a részletekbe mennénk.
+  if(htmlOverview){
+    const cardOverview = document.createElement('div'); cardOverview.className='card';
+    cardOverview.innerHTML = htmlOverview;
+    el.appendChild(cardOverview);
+  }
   card.innerHTML = html;
+  card.style.marginTop = htmlOverview ? '10px' : '0';
   el.appendChild(card);
   const cardSport = document.createElement('div'); cardSport.className='card'; cardSport.style.marginTop='10px';
   cardSport.innerHTML = htmlSport;
