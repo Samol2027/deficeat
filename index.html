@@ -290,9 +290,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="screen" style="display:block;padding:0 0 0;">
       <div class="datebar" style="padding:0 16px;">
         <button id="date-prev">‹</button>
-        <div class="daylabel" id="date-label">Heute</div>
+        <!-- Rákattintva egy natív naptár-választó nyílik (date-jump, lentebb), hogy ne kelljen
+             sokszor a ‹/› nyílra kattintani évekkel korábbi/későbbi dátum eléréséhez. -->
+        <div class="daylabel" id="date-label" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" title="📅">Heute</div>
         <button id="date-next">›</button>
       </div>
+      <input type="date" id="date-jump" style="position:absolute;opacity:0;width:0;height:0;border:none;pointer-events:none;">
     </div>
     <div style="padding:0 16px;">
       <!-- Napi Motiváció: a felhasználó kérésére (2026-12-25) a korábban a Tageszusammenfassung
@@ -1559,6 +1562,17 @@ function fmtDateLabel(d){
 }
 document.getElementById('date-prev').addEventListener('click',()=>{ shiftDate(-1); });
 document.getElementById('date-next').addEventListener('click',()=>{ shiftDate(1); });
+// A "Heute"/dátum felirat rákattintva egy natív naptár-választót nyit meg (date-jump input),
+// amivel akár évekkel korábbi vagy későbbi dátumra is egy lépésben ugorhatunk — nem kell
+// sokszor a ‹/› nyílra kattintani. Nincs min/max korlát, bármeddig vissza vagy előre mehet.
+document.getElementById('date-label').addEventListener('click',()=>{
+  const inp = document.getElementById('date-jump');
+  inp.value = viewDate;
+  if(inp.showPicker){ inp.showPicker(); } else { inp.style.pointerEvents='auto'; inp.click(); }
+});
+document.getElementById('date-jump').addEventListener('change', e=>{
+  if(e.target.value){ viewDate = e.target.value; renderDashboard(); }
+});
 function shiftDate(delta){
   const dt = new Date(viewDate+'T00:00:00'); dt.setDate(dt.getDate()+delta);
   viewDate = toLocalISODate(dt);
