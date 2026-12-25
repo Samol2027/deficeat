@@ -719,6 +719,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <label data-i18n="recipe_name">Rezeptname</label><input type="text" id="rcp-name">
     <label data-i18n="recipe_category_label">Kategorien</label>
     <div id="rcp-cat-select" style="margin-bottom:4px;"></div>
+    <!-- A felhasználó kérésére (2026-12-25): második, szabadon pipálható chip-lista — "milyen
+         fajta étel" (sós/édes/fűszeres/főzni-sütni kell/köret/hús stb.), a meglévő kategória-
+         választó (Reggeli/Ebéd/Vacsora stb.) mellett, de attól elkülönítve. -->
+    <label data-i18n="recipe_type_label">Art des Gerichts</label>
+    <div id="rcp-type-select" style="margin-bottom:4px;"></div>
     <div class="section-title" data-i18n="ingredients">Zutaten</div>
     <div id="rcp-ingredients"></div>
     <div class="row" style="margin:6px 0;">
@@ -1313,7 +1318,7 @@ de:{
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_recipes_empty:'Noch keine Rezepte mit mindestens 2 Zutaten.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
-  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten',
+  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten', recipe_type_label:'Art des Gerichts',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
@@ -1394,7 +1399,7 @@ en:{
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_recipes_empty:'No recipes with at least 2 ingredients yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
-  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients',
+  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients', recipe_type_label:'Type of dish',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
@@ -1475,7 +1480,7 @@ hu:{
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_recipes_empty:'Még nincs legalább 2 hozzávalós recepted.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
-  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók',
+  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók', recipe_type_label:'Milyen fajta étel?',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
@@ -1519,6 +1524,7 @@ function localeTag(){ return DB.settings.lang==='de' ? 'de-DE' : (DB.settings.la
 const TAG_I18N = {
   'Sós':{de:'Herzhaft',en:'Savory'}, 'Édes':{de:'Süß',en:'Sweet'}, 'Kenős':{de:'Streichfähig',en:'Spreadable'},
   'Fűszeres':{de:'Würzig',en:'Spicy'}, 'Főzni kell':{de:'Kochen nötig',en:'Needs cooking'}, 'Sütni kell':{de:'Backen/Braten nötig',en:'Needs baking/frying'},
+  'Húsmentes':{de:'Fleischlos',en:'Meatless'}, // A felhasználó kérésére (2026-12-25): ez a cimke még nem volt a kajas.xlsx importban, kézzel vettük fel, hogy a recept-szerkesztőben a "Hús-féle" párjaként kiválasztható legyen.
   'Gyorsan elkészíthető':{de:'Schnell zubereitet',en:'Quick to make'}, 'Komplett étkezés':{de:'Komplette Mahlzeit',en:'Complete meal'},
   'Egytálétel':{de:'Eintopfgericht',en:'One-pot meal'}, 'Péksütemény':{de:'Backwaren',en:'Bakery item'},
   'Köret':{de:'Beilage',en:'Side dish'}, 'Köret_Sali':{de:'Beilage/Salat',en:'Side dish/Salad'},
@@ -1530,6 +1536,12 @@ const TAG_I18N = {
   'Minden':{de:'Alle',en:'All'}, 'Második':{de:'Zweite',en:'Second'}
 };
 function tagName(tag){ const l=DB.settings.lang||'de'; if(l==='hu') return tag; return (TAG_I18N[tag]&&TAG_I18N[tag][l]) || tag; }
+// A felhasználó kérésére (2026-12-25): a recept szerkesztőben mostantól egy második, "milyen
+// fajta étel" kérdéskörű chip-választó is pipálható (a meglévő Reggeli/Ebéd/Vacsora-jellegű
+// kategória-választó mellett) — ez a fix, kézzel kiválasztott listája azoknak a régi
+// kajas.xlsx-ből örökölt címkéknek, amik erre alkalmasak. A "Péksütemény" szándékosan hiányzik
+// innen, mert az már önálló recept-kategória (Backwaren). A "Húsmentes" új, kézzel felvett címke.
+const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres','Főzni kell','Sütni kell','Gyorsan elkészíthető','Komplett étkezés','Egytálétel','Köret','Hús-féle','Húsmentes','Leves','Kenyér'];
 function localizedName(val){
   if(typeof val === 'string') return val;
   if(val && typeof val === 'object') return val[DB.settings.lang] || val.hu || val.de || val.en || '';
@@ -3351,7 +3363,13 @@ document.getElementById('prd-save').addEventListener('click',()=>{
 let editingRecipeId = null;
 let editingRecipeImage = null; // data URL of the recipe photo, or null
 let editingRecipeCategories = new Set(); // kiválasztott DB.recipeCategories id-k erre a receptre
-let editingRecipeTags = []; // Excel-importból örökölt szabad címkék; a modal nem szerkeszti, csak megőrzi mentéskor
+// A felhasználó kérésére (2026-12-25): a kajas.xlsx-importból örökölt szabad címkék (r.tags) mostantól
+// két részre vannak szétválogatva. Amik a RECIPE_TYPE_TAGS fix listájában szerepelnek ("milyen fajta
+// étel"), azok mostantól a chip-választóval ténylegesen szerkeszthetők (editingRecipeTypeTags).
+// Minden más, ebbe a listába nem tartozó régi címke (pl. elavult étkezés-jellegű variánsok, "Minden",
+// "Második") továbbra is csak megőrződik mentéskor, a modal nem jeleníti meg és nem szerkeszti őket.
+let editingRecipeTypeTags = new Set();
+let editingRecipeOtherTags = [];
 let recipeIngRow = null; // the ingredient row waiting for a new custom product (created via the recipe modal) to land in it
 // A felhasználó kérésére (2026-12-25) a felső "nyers össztömeg" mező (rcp-totalmass) mostantól
 // MINDIG a hozzávalók összegével szinkronban van, kézi felülírás nincs — ezt a változót ezért
@@ -3373,6 +3391,20 @@ function renderRecipeCatSelect(){
       if(editingRecipeCategories.has(cat.id)) editingRecipeCategories.delete(cat.id);
       else editingRecipeCategories.add(cat.id);
       renderRecipeCatSelect();
+    });
+    el.appendChild(chip);
+  });
+}
+function renderRecipeTypeSelect(){
+  const el = document.getElementById('rcp-type-select'); el.innerHTML='';
+  RECIPE_TYPE_TAGS.forEach(tag=>{
+    const chip = document.createElement('span');
+    chip.className = 'cat-chip' + (editingRecipeTypeTags.has(tag) ? ' active' : '');
+    chip.textContent = tagName(tag);
+    chip.addEventListener('click',()=>{
+      if(editingRecipeTypeTags.has(tag)) editingRecipeTypeTags.delete(tag);
+      else editingRecipeTypeTags.add(tag);
+      renderRecipeTypeSelect();
     });
     el.appendChild(chip);
   });
@@ -3420,7 +3452,10 @@ function openRecipeModal(id){
     r.ingredients.forEach(ing=>addIngredientRow(ing));
     editingRecipeImage = r.image || null;
     editingRecipeCategories = new Set(r.categories||[]);
-    editingRecipeTags = r.tags||[];
+    // A kezelt ("ételfajta") címkék a chip-választóba kerülnek, minden más (nem kezelt, régi)
+    // címke változatlanul megőrződik, csak nem jelenik meg a felületen.
+    editingRecipeTypeTags = new Set((r.tags||[]).filter(tag=>RECIPE_TYPE_TAGS.includes(tag)));
+    editingRecipeOtherTags = (r.tags||[]).filter(tag=>!RECIPE_TYPE_TAGS.includes(tag));
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-finalmass').value='';
@@ -3431,9 +3466,11 @@ function openRecipeModal(id){
     addIngredientRow();
     editingRecipeImage = null;
     editingRecipeCategories = new Set();
-    editingRecipeTags = [];
+    editingRecipeTypeTags = new Set();
+    editingRecipeOtherTags = [];
   }
   renderRecipeCatSelect();
+  renderRecipeTypeSelect();
   showRecipeImagePreview(editingRecipeImage);
   updateRecipeSum();
   updateSoupHint();
@@ -3731,7 +3768,7 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
   const portions = parseFloat(document.getElementById('rcp-portions').value)||null;
   const totalPieces = parseFloat(document.getElementById('rcp-totalpieces').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: editingRecipeTags};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: [...editingRecipeOtherTags, ...Array.from(editingRecipeTypeTags)]};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
