@@ -362,6 +362,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <span class="linklike" id="btn-manage-meals" data-i18n="manage_meals">Kategorien verwalten</span>
         </div>
         <div class="card" id="day-summary-card" style="margin-bottom:20px;"></div>
+        <!-- Kis motivációs grafikon: a testsúly alakulása a kezdő méréstől a megtekintett napig,
+           hogy a haladás ütemét vizuálisan is lássa a felhasználó, ne csak számokban. -->
+        <div class="card" id="weight-progress-card">
+          <div class="section-title" style="margin:0 0 8px;" data-i18n="weight_progress_title">Gewichtsverlauf seit Start</div>
+          <div class="chart-wrap" style="height:140px;"><canvas id="chart-weight-progress"></canvas></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1240,7 +1246,7 @@ de:{
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
   plateau_title:'Mögliches Plateau erkannt', plateau_lose:'Dein Gewicht hat sich in den letzten Wochen trotz Kaloriendefizit kaum verändert. Das ist normal (z. B. Wassereinlagerung, langsamerer Stoffwechsel nach Gewichtsverlust). Erwäge, deine Ziele in Profil → „Ziele neu berechnen" zu aktualisieren.',
   plateau_gain:'Dein Gewicht hat sich in den letzten Wochen trotz Kalorienüberschuss kaum verändert. Erwäge, deine Ziele in Profil → „Ziele neu berechnen" zu aktualisieren.',
-  plateau_none:'Kein Plateau erkannt — weiter so!', plateau_need_data:'Noch nicht genug Daten (mind. 10 Gewichtseinträge in 14 Tagen nötig).',
+  plateau_none:'Kein Plateau erkannt — weiter so!', plateau_need_data:'Noch nicht genug Daten (mind. 10 Gewichtseinträge in 14 Tagen nötig).', plateau_rate_info:'(Tatsächlich: {actual} kg/Woche, Ziel: {goal} kg/Woche)', weight_progress_title:'Gewichtsverlauf seit Start',
   weekly_avg:'7-Tage-Durchschnitt', measurements_title:'Körpermaße & Fortschrittsfotos', waist:'Taille (cm)', hips:'Hüfte (cm)', chest:'Brust (cm)', arm:'Arm (cm)', thigh:'Oberschenkel (cm)',
   add_measurement:'Maße erfassen', measurement_saved:'Maße gespeichert', no_measurements:'Noch keine Maße erfasst.', since_first:'seit erster Messung',
   progress_photos:'Fortschrittsfotos', add_photo:'+ Foto hinzufügen', no_photos:'Noch keine Fotos.', photos_privacy_note:'Fotos werden nur lokal auf deinem Gerät gespeichert.',
@@ -1320,7 +1326,7 @@ en:{
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
   plateau_title:'Possible plateau detected', plateau_lose:'Your weight has barely changed in recent weeks despite a calorie deficit. This is normal (e.g. water retention, slower metabolism after weight loss). Consider updating your goals under Profile → "Recalculate goals".',
   plateau_gain:'Your weight has barely changed in recent weeks despite a calorie surplus. Consider updating your goals under Profile → "Recalculate goals".',
-  plateau_none:'No plateau detected — keep going!', plateau_need_data:'Not enough data yet (at least 10 weight entries in 14 days needed).',
+  plateau_none:'No plateau detected — keep going!', plateau_need_data:'Not enough data yet (at least 10 weight entries in 14 days needed).', plateau_rate_info:'(Actual: {actual} kg/week, goal: {goal} kg/week)', weight_progress_title:'Weight trend since start',
   weekly_avg:'7-day average', measurements_title:'Body measurements & progress photos', waist:'Waist (cm)', hips:'Hips (cm)', chest:'Chest (cm)', arm:'Arm (cm)', thigh:'Thigh (cm)',
   add_measurement:'Log measurements', measurement_saved:'Measurements saved', no_measurements:'No measurements yet.', since_first:'since first measurement',
   progress_photos:'Progress photos', add_photo:'+ Add photo', no_photos:'No photos yet.', photos_privacy_note:'Photos are stored locally on your device only.',
@@ -1400,7 +1406,7 @@ hu:{
   low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
   plateau_title:'Lehetséges plató észlelve', plateau_lose:'A testsúlyod az elmúlt hetekben alig változott a kalóriadeficit ellenére. Ez normális (pl. vízvisszatartás, lassabb anyagcsere fogyás után). Fontold meg a céljaid frissítését a Profil → „Célok újraszámítása" menüben.',
   plateau_gain:'A testsúlyod az elmúlt hetekben alig változott a kalóriatöbblet ellenére. Fontold meg a céljaid frissítését a Profil → „Célok újraszámítása" menüben.',
-  plateau_none:'Nem észlelhető plató — csak így tovább!', plateau_need_data:'Még nincs elég adat (14 napon belül legalább 10 testsúlybejegyzés szükséges).',
+  plateau_none:'Nem észlelhető plató — csak így tovább!', plateau_need_data:'Még nincs elég adat (14 napon belül legalább 10 testsúlybejegyzés szükséges).', plateau_rate_info:'(Tényleges ütem: {actual} kg/hét, cél: {goal} kg/hét)', weight_progress_title:'Testsúly alakulása a kezdetektől',
   weekly_avg:'7 napos átlag', measurements_title:'Testméretek & haladási fotók', waist:'Derék (cm)', hips:'Csípő (cm)', chest:'Mellkas (cm)', arm:'Kar (cm)', thigh:'Comb (cm)',
   add_measurement:'Méretek rögzítése', measurement_saved:'Méretek mentve', no_measurements:'Még nincsenek rögzített méretek.', since_first:'az első mérés óta',
   progress_photos:'Haladási fotók', add_photo:'+ Fotó hozzáadása', no_photos:'Még nincsenek fotók.', photos_privacy_note:'A fotók kizárólag a készülékeden, helyben tárolódnak.',
@@ -1737,6 +1743,7 @@ function renderDashboard(){
   else swCard.style.display='none';
 
   renderDaySummaryCard(burned, goalKcal, consumed);
+  renderWeightProgressChart();
   renderActivitySport();
 
   // streak
@@ -1891,6 +1898,50 @@ function renderDaySummaryCard(burned, goalKcal, consumed){
     if(existing) existing.kg = v; else DB.weight.push({date:viewDate, kg:v});
     DB.weight.sort((a,b)=>a.date.localeCompare(b.date));
     saveDB(); renderDashboard(); toast(t('saved'));
+  });
+}
+
+// Kis motivációs grafikon a Tageszusammenfassung alatt: a testsúly alakulása a legelső rögzített
+// méréstől egészen a megtekintett napig (viewDate) — nem a mai valódi dátumig —, hogy a trend
+// mindig ahhoz a naphoz igazodjon, amit épp nézünk. Ugyanazt a Chart.js könyvtárat használja,
+// mint a Statisztika fül "Gewichtsverlauf" grafikonja, csak kicsiben és a cél-vonal nélkül dísz.
+let chartWeightProgress;
+function renderWeightProgressChart(){
+  const card = document.getElementById('weight-progress-card');
+  if(!card) return;
+  const wrap = card.querySelector('.chart-wrap');
+  let emptyMsg = card.querySelector('.wp-empty');
+  const upToView = DB.weight.filter(w=>w.date<=viewDate).sort((a,b)=>a.date.localeCompare(b.date));
+  if(upToView.length<2){
+    wrap.style.display = 'none';
+    if(!emptyMsg){
+      emptyMsg = document.createElement('div');
+      emptyMsg.className = 'help wp-empty';
+      card.appendChild(emptyMsg);
+    }
+    emptyMsg.textContent = t('ds_no_weight');
+    return;
+  }
+  wrap.style.display = '';
+  if(emptyMsg) emptyMsg.remove();
+  const labels = upToView.map(w=>{
+    const dt = new Date(w.date+'T00:00:00');
+    return dt.toLocaleDateString(localeTag(), {day:'2-digit', month:'short'});
+  });
+  const datasets = [
+    {label:'kg', data: upToView.map(w=>w.kg), borderColor:'#2fae7a', backgroundColor:'rgba(47,174,122,.12)', fill:true, tension:.3, pointRadius:2}
+  ];
+  if(DB.profile && DB.profile.goalWeight){
+    datasets.push({label:t('weight_goal'), data: upToView.map(()=>DB.profile.goalWeight), borderColor:'#f25858', borderDash:[5,5], pointRadius:0});
+  }
+  const ctx = document.getElementById('chart-weight-progress').getContext('2d');
+  if(chartWeightProgress) chartWeightProgress.destroy();
+  chartWeightProgress = new Chart(ctx, {
+    type:'line',
+    data:{labels, datasets},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{font:{size:9}}}, x:{ticks:{font:{size:9}, maxTicksLimit:6}}}}
   });
 }
 
@@ -3760,7 +3811,11 @@ function plateauMessage(){
   const weeklyRateActual = slope*7;
   const desiredWeekly = (DB.profile.goal==='lose') ? -Math.abs(DB.profile.rate) : Math.abs(DB.profile.rate);
   const ratio = desiredWeekly!==0 ? (weeklyRateActual/desiredWeekly) : 1;
-  return ratio < 0.3 ? (DB.profile.goal==='lose' ? t('plateau_lose') : t('plateau_gain')) : t('plateau_none');
+  const base = ratio < 0.3 ? (DB.profile.goal==='lose' ? t('plateau_lose') : t('plateau_gain')) : t('plateau_none');
+  // Számszerű kiegészítés, hogy ne csak egy kész mondatot lásson a felhasználó, hanem azt is,
+  // hogy a tényleges heti ütem pontosan mihez képest (cél) lett "plató"-nak vagy "nem platónak" ítélve.
+  const rateInfo = t('plateau_rate_info').replace('{actual}', weeklyRateActual.toFixed(1)).replace('{goal}', desiredWeekly.toFixed(1));
+  return base + ' ' + rateInfo;
 }
 function renderPlateauCard(targetEl){
   if(!targetEl) return;
