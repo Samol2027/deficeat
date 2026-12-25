@@ -755,7 +755,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 <div class="modal-bg" id="modal-product">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h2 id="product-modal-title" data-i18n="new_product_title">Eigenes Produkt</h2>
+    <!-- A felhasználó kérésére (2026-12-25): a recept-szerkesztőéhez hasonlóan egységesen itt is
+         jobb felül X gomb, ami lecserélte a lenti "Abbrechen" gombot. -->
+    <div class="row">
+      <h2 id="product-modal-title" data-i18n="new_product_title">Eigenes Produkt</h2>
+      <span class="icon-btn" id="product-close-x">✕</span>
+    </div>
     <label data-i18n="product_name">Produktname</label><input type="text" id="prd-name">
     <label data-i18n="brand_optional">Marke (optional)</label><input type="text" id="prd-brand">
     <div class="help" data-i18n="per100g_hint">Nährwerte je 100 g / 100 ml:</div>
@@ -779,7 +784,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;margin-left:10px;"><input type="checkbox" value="laktosefrei" class="prd-tag" style="width:auto;">laktosefrei</label>
     </div>
     <button class="btn" id="prd-save" data-i18n="save_btn">Speichern</button>
-    <button class="btn secondary" id="prd-cancel" data-i18n="cancel_btn">Abbrechen</button>
     <!-- A felhasználó kérésére (2026-12-25): a törlés ide, a szerkesztő ablakba került (a listáról
          levett ✕ helyett), megerősítő kérdéssel — csak meglévő termék szerkesztésekor látszik,
          újnál (editingProductId===null) rejtve van. -->
@@ -3870,7 +3874,7 @@ function openProductModal(id){
   openModal('modal-product');
   closeModal('modal-search');
 }
-document.getElementById('prd-cancel').addEventListener('click',()=>{
+document.getElementById('product-close-x').addEventListener('click',()=>{
   closeModal('modal-product');
   if(recipeIngRow){ recipeIngRow=null; openModal('modal-recipe'); }
 });
