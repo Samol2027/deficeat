@@ -693,6 +693,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <input type="date" id="search-date" style="display:none;">
     </div>
     <input type="text" id="search-input" style="margin-bottom:18px;" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
+    <!-- A felhasználó kérésére (2026-12-25): kalória (kcal/100g) szerinti szűrő — KIZÁRÓLAG a
+         Tervezőből nyitott keresőben jelenik meg (planMode alapján, ld. openSearchModal), az
+         Aktivität/fő keresésnél nem. Minden találati listára (Favoriten, Eigene/Rezepte, élő
+         OFF-keresés) egyaránt alkalmazódik. -->
+    <div id="search-kcal-filter-row" class="row" style="display:none;gap:8px;margin-bottom:14px;">
+      <div style="flex:1;"><label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="kcal_min_label">Min kcal/100g</label><input type="number" id="search-kcal-min" placeholder="–"></div>
+      <div style="flex:1;"><label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="kcal_max_label">Max kcal/100g</label><input type="number" id="search-kcal-max" placeholder="–"></div>
+    </div>
     <div class="tabs" id="search-tabs" style="margin-bottom:18px;">
       <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
       <button class="s-tab" data-tab="own" data-i18n="tab_own">Eigene</button>
@@ -1511,6 +1519,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
+  kcal_min_label:'Min kcal/100g', kcal_max_label:'Max kcal/100g',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
@@ -1605,6 +1614,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
+  kcal_min_label:'Min kcal/100g', kcal_max_label:'Max kcal/100g',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
@@ -1699,6 +1709,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
+  kcal_min_label:'Min kcal/100g', kcal_max_label:'Max kcal/100g',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
@@ -2326,7 +2337,7 @@ function renderDashboard(){
     card.innerHTML = html;
     mc.appendChild(card);
   });
-  mc.querySelectorAll('.add-mini').forEach(b=>b.addEventListener('click',()=>openSearchModal(b.dataset.meal)));
+  mc.querySelectorAll('.add-mini').forEach(b=>b.addEventListener('click',()=>{ planMode=false; openSearchModal(b.dataset.meal); }));
   mc.querySelectorAll('.copy-meal-btn').forEach(b=>b.addEventListener('click',()=>openCopyMealModal(b.dataset.meal)));
   mc.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
     deleteDiaryEntry(viewDate, b.dataset.id);
@@ -2608,7 +2619,7 @@ document.getElementById('act-steps-save').addEventListener('click',()=>{
 });
 
 /* ---------------- fab / quick add ---------------- */
-document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id, false); });
+document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; planMode=false; openSearchModal(DB.mealCategories[0]?.id, false); });
 document.getElementById('qb-weight').addEventListener('click',()=>{ document.getElementById('wt-value').value = latestKnownWeight() ?? DB.profile.weight; openModal('modal-weight'); });
 document.getElementById('wt-cancel').addEventListener('click',()=>closeModal('modal-weight'));
 document.getElementById('wt-save').addEventListener('click',()=>{
@@ -3406,10 +3417,31 @@ function openSearchModal(mealId, fixedContext){
   // MEAL_TO_RECIPE_CAT); a FAB-/szabadon választható gombból nyitva (nincs fixedContext, vagy
   // nincs megfelelő leképezés) marad "Alle". A felhasználó a legördülőből bármikor átválthat.
   ownRecipeCatFilter = fixedContext ? (MEAL_TO_RECIPE_CAT[searchTargetMeal] || null) : null;
+  // A felhasználó kérésére (2026-12-25): a kalória-szűrő KIZÁRÓLAG a Tervezőből nyitott
+  // keresőben jelenik meg (planMode — ezt a Tervező "+" gombja állítja true-ra, közvetlenül
+  // ez előtt a hívás előtt); minden megnyitáskor nullázzuk, hogy ne maradjon rajta egy korábbi
+  // szűrés a következő alkalomra.
+  searchKcalMin = null; searchKcalMax = null;
+  document.getElementById('search-kcal-min').value = '';
+  document.getElementById('search-kcal-max').value = '';
+  document.getElementById('search-kcal-filter-row').style.display = planMode ? 'flex' : 'none';
   setSearchTab('all');
   openModal('modal-search');
   document.getElementById('search-input').focus();
 }
+let searchKcalMin = null, searchKcalMax = null;
+function kcalFilterPass(kcal){
+  return (searchKcalMin==null || kcal>=searchKcalMin) && (searchKcalMax==null || kcal<=searchKcalMax);
+}
+function rerunActiveSearchView(){
+  const activeTab = document.querySelector('.s-tab.active');
+  const q = document.getElementById('search-input').value.trim();
+  if(q.length>=2){ doFoodSearch(q); return; }
+  if(activeTab && activeTab.dataset.tab==='favorites') renderFavorites();
+  else if(activeTab && activeTab.dataset.tab==='own') renderOwnList();
+}
+document.getElementById('search-kcal-min').addEventListener('input', e=>{ searchKcalMin = e.target.value===''? null : parseFloat(e.target.value); rerunActiveSearchView(); });
+document.getElementById('search-kcal-max').addEventListener('input', e=>{ searchKcalMax = e.target.value===''? null : parseFloat(e.target.value); rerunActiveSearchView(); });
 document.getElementById('search-meal').addEventListener('change',e=>searchTargetMeal=e.target.value);
 document.querySelectorAll('.s-tab').forEach(b=>b.addEventListener('click',()=>setSearchTab(b.dataset.tab)));
 function setSearchTab(tab){
@@ -3423,9 +3455,10 @@ function setSearchTab(tab){
 }
 function renderFavorites(){
   const el = document.getElementById('search-results');
-  if(DB.favorites.length===0){ el.innerHTML=`<div class="empty">${t('no_entries')}</div>`; return; }
+  const list = DB.favorites.filter(f=>kcalFilterPass(f.per100.kcal));
+  if(list.length===0){ el.innerHTML=`<div class="empty">${t('no_entries')}</div>`; return; }
   el.innerHTML='';
-  DB.favorites.forEach(f=>{
+  list.forEach(f=>{
     const row = document.createElement('div'); row.className='searchresult';
     row.innerHTML = `<div><div class="n">⭐ ${escapeHtml(localizedName(f.name))}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
     row.addEventListener('click',()=>openQtyModal(f));
@@ -3494,9 +3527,13 @@ function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
   populateOwnRecipeCatSelect();
   const coll = nameCollator();
+  // A felhasználó kérésére (2026-12-25): a kalória-szűrő (ha a Tervezőből nyitottuk meg a
+  // keresőt) a kategória-szűrővel EGYÜTT, "ÉS" kapcsolattal szűkít — tehát pl. "Reggeli" +
+  // "max 300 kcal/100g" egyszerre érvényesül, nem csak külön-külön.
   const sortedRecipes = [...DB.recipes]
     .filter(r=>(r.ingredients||[]).length>=2)
     .filter(r=>ownRecipeCatFilter===null || (r.categories||[]).includes(ownRecipeCatFilter))
+    .filter(r=>kcalFilterPass(r.per100.kcal))
     .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
   if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t(ownRecipeCatFilter!==null ? 'no_recipes_in_cat' : 'own_recipes_empty')}</div>`; return; }
   sortedRecipes.forEach(r=>{
@@ -3615,8 +3652,8 @@ async function doFoodSearch(q){
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
   // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
-  const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).filter(f=>kcalFilterPass(f.per100.kcal)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(r.per100.kcal)).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
@@ -3664,6 +3701,9 @@ async function doFoodSearch(q){
       products = (data2.hits||[]).filter(p=>p.product_name && p.nutriments && p.nutriments['energy-kcal_100g']!=null);
     }
     offBox.innerHTML='';
+    // A felhasználó kérésére (2026-12-25): a Tervezőből nyitott keresőben a kalória-szűrő az
+    // Open Food Facts élő találataira is vonatkozik, nem csak a saját termékekre/receptekre.
+    products = products.filter(p=>kcalFilterPass(offToNutrition(p.nutriments).kcal));
     if(products.length===0){
       if(!hasLocal) offBox.innerHTML = `<div class="empty">${t('no_results')}</div>`;
       return;
