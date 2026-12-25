@@ -3522,10 +3522,13 @@ function detectLiquidUnit(name, categoriesTags){
 // A "Gesamtgewicht fertiges Gericht" mező viszont szabadon szerkeszthető: amint a felhasználó
 // ténylegesen beír egy, a nyers összegtől eltérő értéket, onnantól nem íródik felül automatikusan.
 document.getElementById('rcp-finalmass').addEventListener('input', ()=>{
-  const rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
-  const ingSum = [...rows].reduce((s,row)=>s+rowGrams(row),0);
-  const val = document.getElementById('rcp-finalmass').value;
-  finalMassAuto = (val==='') || Math.abs(parseFloat(val)-ingSum) < 0.5;
+  // Hibajavítás (2026-12-25): korábban, ha a felhasználó törölte a mező teljes tartalmát (pl.
+  // backspace-szel balról-jobbra törölve), az üres mezőt a kód "nincs eltérés"-ként értelmezte,
+  // és AZONNAL visszaírta az automatikusan számolt nyers összeget — így soha nem tudott tiszta
+  // (üres) mezőbe új számot beírni, úgy tűnt, mintha "nem lehetne törölni". Mostantól bármilyen
+  // kézi gépelés a mezőbe végleg kikapcsolja az automatikus kiegészítést — nem kapcsol vissza
+  // sem üresen hagyáskor, sem ha véletlenül megegyezik a nyers összeggel.
+  finalMassAuto = false;
   updateRecipeSum();
 });
 document.getElementById('rcp-add-ing').addEventListener('click',()=>addIngredientRow());
