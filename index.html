@@ -148,6 +148,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:11px;margin:2px 4px 2px 0;}
+.kcal-mode-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.kcal-mode-btn{padding:6px 10px;font-size:12.5px;background:var(--bg);color:var(--text);border:none;cursor:pointer;}
+.kcal-mode-btn.active{background:var(--accent);color:#fff;}
 .cat-chip{display:inline-block;padding:4px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:12px;margin:2px 6px 6px 0;cursor:pointer;user-select:none;}
 .cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
 /* A felhasználó kérésére (2026-12-25): a recept "ételfajta" chip-sorát lecseréltük egy valódi,
@@ -697,8 +700,15 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
          Tervezőből nyitott keresőben jelenik meg (planMode alapján, ld. openSearchModal), az
          Aktivität/fő keresésnél nem. Minden találati listára (Favoriten, Eigene/Rezepte, élő
          OFF-keresés) egyaránt alkalmazódik. -->
-    <div id="search-kcal-filter-row" style="display:none;align-items:center;gap:8px;margin-bottom:14px;">
-      <span class="help" style="white-space:nowrap;" data-i18n="kcal_per100_label">kcal/100g</span>
+    <div id="search-kcal-filter-row" style="display:none;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+      <!-- A felhasználó kérésére (2026-12-26): választható, hogy a szűrő a recept TELJES
+           ADAGJÁRA (alapértelmezett) vagy a 100 g-os sűrűségre vonatkozzon-e. Mivel minden
+           receptnél van érték (ha nincs megadva adagméret, 100 g-mal számolunk), mindkét opció
+           mindig választható marad, nincs letiltott állapot. -->
+      <div class="kcal-mode-toggle" id="search-kcal-mode-toggle">
+        <button type="button" class="kcal-mode-btn active" data-mode="serving" data-i18n="kcal_mode_serving">Adag</button>
+        <button type="button" class="kcal-mode-btn" data-mode="per100" data-i18n="kcal_mode_per100">100 g</button>
+      </div>
       <input type="number" id="search-kcal-min" placeholder="min" style="width:70px;">
       <span class="help">–</span>
       <input type="number" id="search-kcal-max" placeholder="max" style="width:70px;">
@@ -1521,7 +1531,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion', kcal_mode_serving:'Portion', kcal_mode_per100:'100 g',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
@@ -1616,7 +1626,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ serving',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ serving', kcal_mode_serving:'Serving', kcal_mode_per100:'100 g',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
@@ -1711,7 +1721,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ adag',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ adag', kcal_mode_serving:'Adag', kcal_mode_per100:'100 g',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
@@ -3424,25 +3434,32 @@ function openSearchModal(mealId, fixedContext){
   // ez előtt a hívás előtt); minden megnyitáskor nullázzuk, hogy ne maradjon rajta egy korábbi
   // szűrés a következő alkalomra.
   searchKcalMin = null; searchKcalMax = null;
+  searchKcalMode = 'serving';
   document.getElementById('search-kcal-min').value = '';
   document.getElementById('search-kcal-max').value = '';
+  document.querySelectorAll('.kcal-mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode==='serving'));
   document.getElementById('search-kcal-filter-row').style.display = planMode ? 'flex' : 'none';
   setSearchTab('all');
   openModal('modal-search');
   document.getElementById('search-input').focus();
 }
 let searchKcalMin = null, searchKcalMax = null;
+// A felhasználó kérésére (2026-12-26): választható, hogy a kcal-szűrő a recept TELJES ADAGJÁRA
+// ('serving', alapértelmezett) vagy a 100 g-os sűrűségre ('per100') vonatkozzon. Termékeknél és
+// az élő OFF-találatoknál nincs "adag" fogalom, ezért azoknál a mód-választótól függetlenül
+// mindig a 100 g-os érték számít (ld. doFoodSearch).
+let searchKcalMode = 'serving';
 function kcalFilterPass(kcal){
   return (searchKcalMin==null || kcal>=searchKcalMin) && (searchKcalMax==null || kcal<=searchKcalMax);
 }
-// A felhasználó kérésére (2026-12-26): a Tervező kalória-szűrője recepteknél NEM a 100 g-ra
-// vetített sűrűséget, hanem a recept TÉNYLEGES, megadott adagjának (servingSize) teljes
-// kalóriatartalmát nézi — hiszen a cél a napi kalóriakeret gyors összeállítása, nem a sűrűség
-// összehasonlítása. Ha a receptnél nincs megadva adagméret, 100 g-os adaggal számolunk (ekkor
-// a kettő megegyezik).
+// Ha nincs megadva adagméret a receptnél, 100 g-os adaggal számolunk — így az "Adag" mód soha
+// nem marad érték nélkül, mindig választható.
 function recipeServingKcal(r){
   const grams = r.servingSize || 100;
   return r.per100.kcal * (grams/100);
+}
+function recipeFilterKcal(r){
+  return searchKcalMode==='per100' ? r.per100.kcal : recipeServingKcal(r);
 }
 function rerunActiveSearchView(){
   const activeTab = document.querySelector('.s-tab.active');
@@ -3453,6 +3470,11 @@ function rerunActiveSearchView(){
 }
 document.getElementById('search-kcal-min').addEventListener('input', e=>{ searchKcalMin = e.target.value===''? null : parseFloat(e.target.value); rerunActiveSearchView(); });
 document.getElementById('search-kcal-max').addEventListener('input', e=>{ searchKcalMax = e.target.value===''? null : parseFloat(e.target.value); rerunActiveSearchView(); });
+document.querySelectorAll('.kcal-mode-btn').forEach(b=>b.addEventListener('click',()=>{
+  searchKcalMode = b.dataset.mode;
+  document.querySelectorAll('.kcal-mode-btn').forEach(x=>x.classList.toggle('active', x===b));
+  rerunActiveSearchView();
+}));
 document.getElementById('search-meal').addEventListener('change',e=>searchTargetMeal=e.target.value);
 document.querySelectorAll('.s-tab').forEach(b=>b.addEventListener('click',()=>setSearchTab(b.dataset.tab)));
 function setSearchTab(tab){
@@ -3544,7 +3566,7 @@ function renderOwnList(){
   const sortedRecipes = [...DB.recipes]
     .filter(r=>(r.ingredients||[]).length>=2)
     .filter(r=>ownRecipeCatFilter===null || (r.categories||[]).includes(ownRecipeCatFilter))
-    .filter(r=>kcalFilterPass(recipeServingKcal(r)))
+    .filter(r=>kcalFilterPass(recipeFilterKcal(r)))
     .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
   if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t(ownRecipeCatFilter!==null ? 'no_recipes_in_cat' : 'own_recipes_empty')}</div>`; return; }
   sortedRecipes.forEach(r=>{
@@ -3552,9 +3574,9 @@ function renderOwnList(){
     const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
     const displayName = localizedName(r.name);
     // A felhasználó kérésére (2026-12-26): a Tervezőből nyitott keresőben (planMode) a kcal
-    // kijelzés is a teljes adag kalóriáját mutatja (a szűrővel összhangban), máshol (pl. ha
-    // az Aktivität/FAB-ból nyitottuk meg ugyanezt a Rezepte-listát) marad a kcal/100g.
-    const kcalLabel = planMode ? `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}` : `${fmtKcal(r.per100.kcal)}/100g`;
+    // kijelzés a kiválasztott módot (Adag / 100 g) követi, máshol (pl. ha az Aktivität/FAB-ból
+    // nyitottuk meg ugyanezt a Rezepte-listát) marad a kcal/100g.
+    const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
     row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(displayName)}</div></div></div>
       <span class="k">${kcalLabel}</span>
       <span style="margin-left:6px;cursor:pointer;" data-dup="${r.id}" title="${t('duplicate_recipe')}">⧉</span>
@@ -3668,7 +3690,7 @@ async function doFoodSearch(q){
   // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
   const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).filter(f=>kcalFilterPass(f.per100.kcal)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(recipeServingKcal(r))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(recipeFilterKcal(r))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
@@ -3690,9 +3712,9 @@ async function doFoodSearch(q){
     localRecipes.forEach(r=>{
       const row = document.createElement('div'); row.className='searchresult';
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
-      // A felhasználó kérésére (2026-12-26): planMode esetén a teljes adag kalóriáját mutatjuk
-      // a kcal/100g helyett, hogy a kijelzés a szűrővel összhangban legyen.
-      const kcalLabel = planMode ? `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}` : `${fmtKcal(r.per100.kcal)}/100g`;
+      // A felhasználó kérésére (2026-12-26): planMode esetén a kijelzés a kiválasztott módot
+      // (Adag / 100 g) követi, hogy összhangban legyen a szűrővel.
+      const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
       row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${kcalLabel}</div>`;
       row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined, pieceGrams:pieceGramsOf(r)}));
       el.appendChild(row);
