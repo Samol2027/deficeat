@@ -313,6 +313,15 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         </div>
       </div>
       <div id="meal-cards"></div>
+      <!-- Sport/mozgás saját kártyája az Aktivität fülön: ugyanúgy hozzá lehet adni itt sportot,
+           mint a tervezőben (ugyanaz a modal-exercise ablak, ugyanaz a DB.exercise[viewDate]
+           adattár) — a tervezőből áthozott/kipipált tételek is itt jelennek meg, mivel azok is
+           ugyanebbe a tárba kerülnek. A tervező csak egy opció, nem feltétel: minden, ami ott
+           megadható, itt is megadható. -->
+      <div class="card meal-card" id="activity-sport-card">
+        <div class="meal-head"><span class="name">🏃 <span data-i18n="exercise_short">Sport</span></span><div style="display:flex;align-items:center;gap:8px;"><span class="kcal" id="act-ex-kcal">0 kcal</span><button class="add-mini" id="act-add-exercise">+</button></div></div>
+        <div id="act-ex-list"></div>
+      </div>
       <div class="row" style="margin:6px 2px 16px;">
         <span class="linklike" id="btn-copy-day" data-i18n="copy_day">📋 Tag kopieren</span>
         <span class="linklike" id="btn-manage-meals" data-i18n="manage_meals">Kategorien verwalten</span>
@@ -1620,6 +1629,7 @@ function renderDashboard(){
   else swCard.style.display='none';
 
   renderDaySummaryCard(burned);
+  renderActivitySport();
 
   // streak
   const streak = computeStreak();
@@ -1728,6 +1738,33 @@ function renderDaySummaryCard(burned){
     + ytHtml + vsLastHtml + overallHtml
     + motivationHtml;
 }
+
+// Sport/mozgás kártya az Aktivität fülön: pontosan ugyanazt a DB.exercise[viewDate] tárat és
+// ugyanazt a modal-exercise ablakot (+ mentő logikát, ld. "ex-save") használja, mint a tervező
+// és a régi, külön Sport képernyő (renderExercise()) — így ami a tervezőben megadható, az itt
+// is megadható, és ami a tervezőben kipipálva átkerül ide (DB.exercise-be), az itt is látszik.
+function renderActivitySport(){
+  const entries = DB.exercise[viewDate]||[];
+  document.getElementById('act-ex-kcal').textContent = fmtKcal(entries.reduce((s,e)=>s+e.kcal,0));
+  const list = document.getElementById('act-ex-list');
+  if(entries.length===0){ list.innerHTML = `<div class="empty">${t('no_entries')}</div>`; return; }
+  list.innerHTML = entries.map(e=>`<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${e.durationMin} min</div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.kcal)}</span><button class="del" data-id="${e.id}">✕</button></div></div>`).join('');
+  list.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
+    DB.exercise[viewDate] = DB.exercise[viewDate].filter(e=>e.id!==b.dataset.id);
+    saveDB(); renderDashboard();
+  }));
+}
+document.getElementById('act-add-exercise').addEventListener('click',()=>{
+  // populateExTypeSelect()-et itt is explicit módon meg kell hívni (nem csak renderExercise()-ban),
+  // mert ha a felhasználó sosem nyitja meg a külön Sport képernyőt, az "Art" legördülő üres maradna
+  // — ugyanaz a hiba, amit korábban a tervező "+" gombjánál is javítottunk.
+  populateExTypeSelect();
+  document.getElementById('ex-duration').disabled=false;
+  document.getElementById('ex-duration').value=30;
+  document.getElementById('ex-manual-kcal').value='';
+  syncExTypeUI();
+  openModal('modal-exercise');
+});
 
 /* ---------------- fab / quick add ---------------- */
 document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id, false); });
