@@ -1192,7 +1192,7 @@ de:{
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
-  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.',
+  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'📈 Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'📋 Geplante Kalorienaufnahme', ds_actual_kcal:'🍽️ Tatsächliche Kalorienaufnahme', ds_deficit:'🔥 Kaloriendefizit', ds_prev_weight:'📏 Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -1272,7 +1272,7 @@ en:{
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
-  ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.',
+  ds_no_weight:'No weight logged yet', ds_overall:'📈 Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'📋 Planned calorie intake', ds_actual_kcal:'🍽️ Actual calorie intake', ds_deficit:'🔥 Calorie deficit', ds_prev_weight:'📏 Last measured weight', ds_add_today_weight:'Today\'s weight (kg)',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -1352,7 +1352,7 @@ hu:{
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
-  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.',
+  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'📈 Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'📋 Tervezett bevitt kalória', ds_actual_kcal:'🍽️ Ténylegesen bevitt kalória', ds_deficit:'🔥 Kalóriadeficit', ds_prev_weight:'📏 Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)',
   search_placeholder:'pl. teljes kiőrlésű kenyér, joghurt, alma...', searching:'Keresés folyamatban...', no_results:'Nincs találat.',
   offline_note:'Offline: az Open Food Facts keresés nem elérhető.', search_failed_note:'A keresés sikertelen (a szerver nem érhető el). Kérjük, próbáld újra később.', camera_not_supported:'A kamerás vonalkódolvasást ez a böngésző nem támogatja. Kérjük, add meg a vonalkódot kézzel.',
   low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
@@ -1646,7 +1646,7 @@ function renderDashboard(){
   if(g.kcal < safeMinKcal()){ swCard.style.display='block'; swCard.innerHTML = `<div class="warn-text">${t('low_cal_warning')}</div>`; }
   else swCard.style.display='none';
 
-  renderDaySummaryCard(burned);
+  renderDaySummaryCard(burned, goalKcal, consumed);
   renderActivitySport();
 
   // streak
@@ -1717,64 +1717,73 @@ function goalColor(diff){
   if(goal==='gain') return diff>0 ? 'var(--cal)' : 'var(--danger)';
   return 'var(--muted)';
 }
-function renderDaySummaryCard(burned){
+// A felhasználó 2026-12-25-i kérésére a Tageszusammenfassung kártya tartalma erre a 6 elemre
+// lett véglegesítve: 1) tervezett bevitt kalória, 2) ténylegesen bevitt kalória, 3) kalória-
+// deficit (a felhasználó saját meghatározása: mennyivel égettünk el TÖBBET, mint amennyit
+// bevittünk, tehát elégetett−bevitt), 4) összesített fogyás eddig, 5) az utolsó mért testsúly,
+// 6) a mai testsúly megadása közvetlenül itt, a kártyán (nem kell külön ablakot nyitni hozzá).
+function renderDaySummaryCard(burned, goalKcal, consumed){
   const el = document.getElementById('day-summary-card');
   if(!el) return;
   const upToToday = DB.weight.filter(w=>w.date<=viewDate).sort((a,b)=>a.date.localeCompare(b.date));
 
-  // Tegnap → Ma: a megtekintett nap és az előtte lévő naptári nap TÉNYLEGES mérése egymás
-  // mellett, nem csak a két legutóbbi (esetleg több napra szét eső) mérés különbsége.
-  const prevDateStr = toLocalISODate(new Date(new Date(viewDate+'T00:00:00').getTime() - 86400000));
-  const todayEntry = DB.weight.find(w=>w.date===viewDate);
-  const yesterdayEntry = DB.weight.find(w=>w.date===prevDateStr);
-  let ytDiffHtml = '';
-  if(todayEntry && yesterdayEntry){
-    const diff = todayEntry.kg - yesterdayEntry.kg;
-    const sign = diff>0?'+':'';
-    ytDiffHtml = ` <b style="color:${goalColor(diff)}">(${sign}${diff.toFixed(1)} kg)</b>`;
-  }
-  const ytHtml = `<div class="ds-row"><span>${t('ds_yesterday_today')}</span><b>${yesterdayEntry?yesterdayEntry.kg+' kg':t('ds_no_measurement')} → ${todayEntry?todayEntry.kg+' kg':t('ds_no_measurement')}</b>${ytDiffHtml}</div>`;
+  // 1) + 2) Tervezett vs. ténylegesen bevitt kalória
+  const kcalHtml = `<div class="ds-row"><span>${t('ds_planned_kcal')}</span><b>${fmtKcal(goalKcal)}</b></div>`
+    + `<div class="ds-row"><span>${t('ds_actual_kcal')}</span><b>${fmtKcal(consumed)}</b></div>`;
 
-  let vsLastHtml;
-  if(upToToday.length>=2){
-    const current = upToToday[upToToday.length-1];
-    const prev = upToToday[upToToday.length-2];
-    const diff = current.kg - prev.kg;
-    const sign = diff>0?'+':'';
-    vsLastHtml = `<div class="ds-row"><span>${t('ds_vs_last')}</span><b style="color:${goalColor(diff)}">${sign}${diff.toFixed(1)} kg</b></div>`;
-  } else {
-    vsLastHtml = `<div class="ds-row"><span>${t('ds_vs_last')}</span><span class="muted">${t('ds_no_weight')}</span></div>`;
-  }
+  // 3) Kalóriadeficit = elégetett (sport) − bevitt (étel), ahogy a felhasználó megfogalmazta.
+  const deficit = Math.round(burned - consumed);
+  const deficitSign = deficit>0 ? '+' : '';
+  const deficitColor = deficit>=0 ? 'var(--accent3)' : 'var(--danger)';
+  const deficitHtml = `<div class="ds-row" style="background:var(--bg);border-radius:10px;padding:8px 10px;margin:4px 0 8px;">
+    <span style="font-size:14px;">${t('ds_deficit')}</span><b style="font-size:17px;color:${deficitColor};">${deficitSign}${fmtKcal(deficit)}</b>
+  </div>`;
 
-  let overallHtml = '';
+  // 4) Összesített fogyás eddig (az első és a legutóbbi mérés különbsége)
+  let overallHtml;
   if(upToToday.length>=2){
     const first = upToToday[0];
     const latest = upToToday[upToToday.length-1];
     const diff = latest.kg - first.kg;
     const sign = diff>0?'+':'';
     overallHtml = `<div class="ds-row"><span>${t('ds_overall')}</span><b style="color:${goalColor(diff)}">${sign}${diff.toFixed(1)} kg</b></div>`;
+  } else {
+    overallHtml = `<div class="ds-row"><span>${t('ds_overall')}</span><span class="muted">${t('ds_no_weight')}</span></div>`;
   }
 
-  // A sport/mozgás nagyobb hangsúlyt kapjon ezen a kártyán (a felhasználó kérésére): saját,
-  // kiemelt doboz, nagyobb betűvel, és egy rövid magyarázó sor, hogy ez hogyan számít bele a
-  // napi kalória-keretbe — eddig ez egy sima sor volt a többi közt, emiatt tűnt eltéveszthetőnek.
-  const burnedHtml = `<div class="ds-row" style="background:var(--bg);border-radius:10px;padding:8px 10px;margin:4px 0 8px;">
-    <span style="font-size:14px;">${t('ds_burned')}</span><b style="font-size:17px;color:var(--accent3);">${fmtKcal(burned)}</b>
-  </div>
-  <div class="help" style="margin:-4px 0 8px;font-size:11px;">${t('ds_burned_note')}</div>`;
+  // 5) Az utolsó mért testsúly (a legfrissebb DB.weight bejegyzés, nem a viewDate-hez kötve)
+  const lastW = DB.weight.length ? DB.weight[DB.weight.length-1] : null;
+  const prevWeightHtml = `<div class="ds-row"><span>${t('ds_prev_weight')}</span><b>${lastW ? lastW.kg+' kg' : t('ds_no_measurement')}</b></div>`;
+
+  // 6) A mai testsúly megadása közvetlenül itt — ugyanaz a logika, mint a "Gewicht"
+  // gyorsgomb/modal-weight ablaknál (ha már van mérés a megtekintett napra, azt módosítja).
+  const currentVal = DB.weight.find(w=>w.date===viewDate);
+  const weightInputHtml = `<div class="ds-row" style="align-items:center;">
+    <span>${t('ds_add_today_weight')}</span>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="number" id="ds-wt-input" step="0.1" value="${currentVal?currentVal.kg:''}" style="width:72px;padding:6px 8px;">
+      <button class="btn" id="ds-wt-save" style="padding:6px 12px;font-size:12px;">${t('save_btn')}</button>
+    </div>
+  </div>`;
 
   // Plató-figyelmeztetés (ld. plateauMessage() — ugyanaz a logika, mint a Profil oldalon),
-  // a motivációs idézettel összevonva, ahogy a felhasználó kérte.
+  // a motivációs idézettel összevonva, ahogy korábban kérted.
   const plateau = plateauMessage();
   const quote = dailyQuote(viewDate);
   const motivationHtml = `<div class="ds-quote">💬 ${escapeHtml(quote)}</div>`
     + (plateau ? `<div class="ds-quote" style="margin-top:4px;">📉 ${escapeHtml(plateau)}</div>` : '');
 
-  // A "Tageszusammenfassung" cím mostantól a külső szekció-fejlécben (.main-section-title)
-  // jelenik meg, ezért itt a kártya belsejében nem ismételjük meg.
-  el.innerHTML = burnedHtml
-    + ytHtml + vsLastHtml + overallHtml
-    + motivationHtml;
+  // A "Tageszusammenfassung" cím a külső szekció-fejlécben (.main-section-title) jelenik meg.
+  el.innerHTML = kcalHtml + deficitHtml + overallHtml + prevWeightHtml + weightInputHtml + motivationHtml;
+
+  document.getElementById('ds-wt-save').addEventListener('click',()=>{
+    const v = parseFloat(document.getElementById('ds-wt-input').value);
+    if(!v) return;
+    const existing = DB.weight.find(w=>w.date===viewDate);
+    if(existing) existing.kg = v; else DB.weight.push({date:viewDate, kg:v});
+    DB.weight.sort((a,b)=>a.date.localeCompare(b.date));
+    saveDB(); renderDashboard(); toast(t('saved'));
+  });
 }
 
 // Sport/mozgás kártya az Aktivität fülön: pontosan ugyanazt a DB.exercise[viewDate] tárat és
