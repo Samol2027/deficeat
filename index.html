@@ -519,6 +519,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <header class="topbar"><h1 data-i18n="recipes_title">Rezepte</h1><div class="icon-btn" id="btn-add-recipe">+</div></header>
     <div style="padding:0 16px;">
       <input type="text" id="recipe-search" placeholder="🔍" style="margin-bottom:8px;">
+      <!-- A felhasználó kérésére (2026-12-25): legördülő menü, amivel kiválasztható, hogy a keresés
+           mire vonatkozzon (név / címke / hozzávaló), az "Alle" pedig mindhármat egyszerre nézi. -->
+      <select id="recipe-search-field" style="margin-bottom:8px;">
+        <option value="all" data-i18n="search_field_all">Alle</option>
+        <option value="name" data-i18n="search_field_name">Name</option>
+        <option value="tags" data-i18n="search_field_tags">Tags</option>
+        <option value="ingredients" data-i18n="search_field_ingredients">Zutaten</option>
+      </select>
       <div id="recipe-cat-filter" style="margin-bottom:4px;"></div>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
@@ -1232,7 +1240,7 @@ de:{
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_recipes_empty:'Noch keine Rezepte mit mindestens 2 Zutaten.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
-  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
+  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
@@ -1312,7 +1320,7 @@ en:{
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_recipes_empty:'No recipes with at least 2 ingredients yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
-  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
+  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
@@ -1392,7 +1400,7 @@ hu:{
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_recipes_empty:'Még nincs legalább 2 hozzávalós recepted.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
-  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
+  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
@@ -2834,6 +2842,8 @@ document.getElementById('own-goto-recipes').addEventListener('click',()=>{ close
 document.getElementById('btn-new-custom-from-profile').addEventListener('click',()=>openProductModal());
 document.getElementById('btn-add-recipe').addEventListener('click',()=>openRecipeModal());
 document.getElementById('recipe-search').addEventListener('input', e=>{ recipeSearchQuery = e.target.value.trim(); renderRecipesScreen(); });
+let recipeSearchField = 'all';
+document.getElementById('recipe-search-field').addEventListener('change', e=>{ recipeSearchField = e.target.value; renderRecipesScreen(); });
 // null = "Mind" (minden recept); egyébként egy DB.recipeCategories elem id-je.
 let recipeCategoryFilter = null;
 function renderRecipeCatFilter(){
@@ -2858,7 +2868,15 @@ function renderRecipesScreen(){
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(recipeSearchQuery){
     const q = recipeSearchQuery.toLowerCase();
-    list = list.filter(r=> allNameVariants(r.name).some(n=>n.toLowerCase().includes(q)) || (r.tags||[]).some(tag=>tagName(tag).toLowerCase().includes(q) || tag.toLowerCase().includes(q)) );
+    list = list.filter(r=>{
+      const matchesName = allNameVariants(r.name).some(n=>n.toLowerCase().includes(q));
+      const matchesTags = (r.tags||[]).some(tag=>tagName(tag).toLowerCase().includes(q) || tag.toLowerCase().includes(q));
+      const matchesIngredients = (r.ingredients||[]).some(ing=>allNameVariants(ing.name).some(n=>n.toLowerCase().includes(q)));
+      if(recipeSearchField==='name') return matchesName;
+      if(recipeSearchField==='tags') return matchesTags;
+      if(recipeSearchField==='ingredients') return matchesIngredients;
+      return matchesName || matchesTags || matchesIngredients; // "all"
+    });
   }
   const recColl = nameCollator();
   list = [...list].sort((a,b)=>recColl.compare(localizedName(a.name), localizedName(b.name)));
