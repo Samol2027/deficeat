@@ -290,9 +290,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="screen" style="display:block;padding:0 0 0;">
       <div class="datebar" style="padding:0 16px;">
         <button id="date-prev">‹</button>
-        <!-- Rákattintva egy natív naptár-választó nyílik (date-jump, lentebb), hogy ne kelljen
-             sokszor a ‹/› nyílra kattintani évekkel korábbi/későbbi dátum eléréséhez. -->
-        <div class="daylabel" id="date-label" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" title="📅">Heute</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+          <!-- Rákattintva egy natív naptár-választó nyílik (date-jump, lentebb), hogy ne kelljen
+               sokszor a ‹/› nyílra kattintani évekkel korábbi/későbbi dátum eléréséhez. -->
+          <div class="daylabel" id="date-label" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" title="📅">Heute</div>
+          <!-- Csak akkor látszik, ha nem a mai napot nézzük — egy kattintással vissza a mai napra. -->
+          <span class="linklike" id="date-today-btn" style="display:none;font-size:11px;">📍 Heute</span>
+        </div>
         <button id="date-next">›</button>
       </div>
       <input type="date" id="date-jump" style="position:absolute;opacity:0;width:0;height:0;border:none;pointer-events:none;">
@@ -1573,6 +1577,8 @@ document.getElementById('date-label').addEventListener('click',()=>{
 document.getElementById('date-jump').addEventListener('change', e=>{
   if(e.target.value){ viewDate = e.target.value; renderDashboard(); }
 });
+// Egy kattintással vissza a mai napra (a gomb csak akkor látszik, ha épp nem a mai napot nézzük).
+document.getElementById('date-today-btn').addEventListener('click',()=>{ viewDate = todayStr(); renderDashboard(); });
 function shiftDate(delta){
   const dt = new Date(viewDate+'T00:00:00'); dt.setDate(dt.getDate()+delta);
   viewDate = toLocalISODate(dt);
@@ -1627,6 +1633,9 @@ function calorieBankAdjustment(date){
 function renderDashboard(){
   if(!DB.profile) return;
   document.getElementById('date-label').textContent = fmtDateLabel(viewDate);
+  const todayBtn = document.getElementById('date-today-btn');
+  todayBtn.style.display = (viewDate!==todayStr()) ? 'inline' : 'none';
+  todayBtn.textContent = '📍 ' + t('today');
   document.getElementById('search-date').value = viewDate;
   renderGreeting();
   renderDailyMotivation();
