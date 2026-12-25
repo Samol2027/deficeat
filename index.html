@@ -1072,12 +1072,12 @@ function defaultData(){
       {id:'breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
       {id:'lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
       {id:'dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
-      {id:'snack', name:{de:'Snack',en:'Snack',hu:'Snack'}}
+      {id:'snack', name:{de:'Snack',en:'Snack',hu:'10 órai'}}
     ],
     customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[]}
     recipeCategories: [
       {id:'rcat_breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
-      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'10 órai / Uzsonna'}},
+      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'10 órai'}},
       {id:'rcat_lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
       {id:'rcat_dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
       {id:'rcat_sauce_dip', name:{de:'Soße / Dips / Dressing',en:'Sauce / Dips / Dressing',hu:'Szósz / Dips / Öntet'}},
@@ -1130,12 +1130,29 @@ function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
 // Accounts created before Hungarian was added only have {de,en} names for the 4 default
 // meal categories (stored as-is in localStorage, not deep-merged with defaultData()).
 // Patch in the missing Hungarian names so switching to Magyar translates them too.
-const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora', snack:'Snack'};
+const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora', snack:'10 órai'};
 (function patchDefaultCategoryNames(){
   let changed = false;
   DB.mealCategories.forEach(c=>{
     if(DEFAULT_CATEGORY_HU[c.id] && !c.name.hu){ c.name.hu = DEFAULT_CATEGORY_HU[c.id]; changed = true; }
   });
+  if(changed) saveDB();
+})();
+// A felhasználó kérésére (2026-12-25): a "10 órai" elnevezés javítása — korábban a magyar
+// felületen az étkezés-kategória "Snack" (angol szó) volt, a recept-kategória pedig
+// "10 órai / Uzsonna" (kettőzött, "béna" megfogalmazás). Mindkettőt egyszerűen "10 órai"-ra
+// javítjuk. A fenti patchDefaultCategoryNames csak a HIÁNYZÓ hu nevet pótolja, a recept-
+// kategória migrációja (migrateRecipeCategoriesV2) pedig már lefutott egyszer a régi szöveggel
+// — ezért ez egy külön, egyszeri, FELTÉTEL NÉLKÜLI javítás (saját flag), ami a már beállított,
+// elavult értékeket is felülírja, akár hányszor futott le korábban bármelyik másik migráció.
+(function fixSnackNameV1(){
+  if(DB.snackNameFixedV1) return;
+  DB.snackNameFixedV1 = true;
+  let changed = false;
+  const mealSnack = DB.mealCategories.find(c=>c.id==='snack');
+  if(mealSnack && mealSnack.name.hu==='Snack'){ mealSnack.name.hu = '10 órai'; changed = true; }
+  const rcatSnack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
+  if(rcatSnack && rcatSnack.name.hu && rcatSnack.name.hu!=='10 órai'){ rcatSnack.name.hu = '10 órai'; changed = true; }
   if(changed) saveDB();
 })();
 // A csillagozásnak korábban KÉT, egymástól független változata volt: a saját termékeknél/OFF-
@@ -1312,9 +1329,10 @@ function mergeBulkImportData(data){
     {id:'rcat_veg', name:{de:'Vegetarisch', en:'Vegetarian', hu:'Vegetáriánus'}}
   ];
   toAdd.forEach(c=>{ if(!DB.recipeCategories.find(x=>x.id===c.id)) DB.recipeCategories.push(c); });
-  // 3) A "Tízórai / Uzsonna" kategória magyar felirata pontosítva.
+  // 3) A "10 órai" kategória magyar felirata pontosítva (a felhasználó kérésére, 2026-12-25:
+  // a korábbi "10 órai / Uzsonna" kettőzés helyett egyszerűen csak "10 órai").
   const snack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
-  if(snack) snack.name.hu = '10 órai / Uzsonna';
+  if(snack) snack.name.hu = '10 órai';
   // 4) Sorrend a felhasználó által megadott sorrendnek megfelelően (ismeretlen/egyéni kategóriák a végére kerülnek).
   const order = ['rcat_breakfast','rcat_snack','rcat_lunch','rcat_dinner',mergedId,'rcat_bakery','rcat_side','rcat_soup','rcat_onepot','rcat_meat','rcat_veg'];
   const orderOf = id => { const i = order.indexOf(id); return i===-1 ? 999 : i; };
