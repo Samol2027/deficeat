@@ -580,12 +580,22 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
            mint a DB.recipeCategories), hogy a szöveges kereséssel (név + hozzávaló) együtt, "ÉS"
            kapcsolattal lehessen szűkíteni (pl. "Apfel" + "Zwischenmahlzeit"). Az "Alle" az összes
            kategóriát jelenti. Ez váltja ki a korábbi chip-alapú kategória-szűrőt.-->
+      <!-- A felhasználó kérésére (2026-12-25): mindkét legördülő fölött egy kis felirat jelzi,
+           mit szűr (hogy ne csak rákattintva/megnyitva derüljön ki) — a meal_category és
+           recipe_preptime_label i18n kulcsokat újrahasznosítva, amiket a recept-szerkesztő is
+           ugyanerre használ. -->
       <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <select id="recipe-cat-select" style="flex:1;"></select>
+        <div style="flex:1;">
+          <label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="meal_category">Kategorie</label>
+          <select id="recipe-cat-select" style="width:100%;"></select>
+        </div>
         <!-- A felhasználó kérésére (2026-12-25): második, FÜGGETLEN szűrő az elkészítési idő
              szerint (r.prepTime, ld. a recept-szerkesztő harmadik dropdownja) — a kategória-
              szűrővel és a szöveges kereséssel együtt, "ÉS" kapcsolattal szűkít. -->
-        <select id="recipe-preptime-select" style="flex:1;"></select>
+        <div style="flex:1;">
+          <label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="recipe_preptime_label">Zubereitungsdauer</label>
+          <select id="recipe-preptime-select" style="width:100%;"></select>
+        </div>
       </div>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
