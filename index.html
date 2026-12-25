@@ -3300,7 +3300,7 @@ function openRecipeModal(id){
     document.getElementById('rcp-name').value = localizedName(r.name);
     document.getElementById('rcp-totalmass').value = r.totalMass;
     document.getElementById('rcp-servingsize').value = r.servingSize||'';
-    const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0),0);
+    const ingSum = r.ingredients.reduce((s,i)=>s+(i.amount||0)*unitFactor(i.unit||'g'),0);
     recipeMassAuto = Math.abs((r.totalMass||0) - ingSum) < 0.5; // unchanged from the auto-sum -> keep auto-syncing
     r.ingredients.forEach(ing=>addIngredientRow(ing));
     editingRecipeImage = r.image || null;
@@ -3362,9 +3362,33 @@ document.getElementById('rcp-img-remove').addEventListener('click',()=>{
   document.getElementById('rcp-img-input').value='';
   showRecipeImagePreview(null);
 });
+// Mértékegység-váltó a hozzávaló-mennyiséghez: a felhasználó kérésére (2026-12-25) a sima,
+// mértékegység nélküli szám helyett most választható, hogy g/kg (száraz) vagy ml/dl/l (folyékony)
+// legyen a megadott mennyiség. A tápérték-számítás mindig grammra vált át (1 ml ≈ 1 g közelítéssel,
+// mint a legtöbb konyhai folyadéknál — ez persze közelítés, olajnál/méznél kicsit eltér a valóságtól,
+// de kézi recepteknél ez a szokásos egyszerűsítés).
+const UNIT_TO_GRAMS = {g:1, kg:1000, ml:1, dl:100, l:1000};
+function unitFactor(u){ return UNIT_TO_GRAMS[u]!=null ? UNIT_TO_GRAMS[u] : 1; }
+function rowGrams(row){
+  const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
+  const unit = row.querySelector('.ing-unit') ? row.querySelector('.ing-unit').value : 'g';
+  return amt*unitFactor(unit);
+}
+// Egyszerű kulcsszavas heurisztika: ha a hozzávaló neve (vagy az OFF-találat kategória-címkéi)
+// folyékony élelmiszerre utalnak, alapértelmezésben dl-t ajánlunk fel g helyett — de a felhasználó
+// a legördülőben bármikor átállíthatja, ha nem talált jól.
+const LIQUID_KEYWORDS = ['milch','milk','tej','saft','juice','gyümölcslé','wasser','water','víz',
+  'öl','oil','olaj','wein','wine','bor','bier','beer','sör','sahne','cream','tejszín','brühe','broth',
+  'alapl','sauce','soße','öntet','essig','vinegar','ecet','sirup','syrup','szirup','buttermilch','joghurt-drink'];
+function detectLiquidUnit(name, categoriesTags){
+  const n = (name||'').toLowerCase();
+  if(LIQUID_KEYWORDS.some(kw=>n.includes(kw))) return 'dl';
+  if(categoriesTags && categoriesTags.some(c=>/beverages|milks|oils|liquids|juices|wines|beers/.test(c))) return 'dl';
+  return 'g';
+}
 document.getElementById('rcp-totalmass').addEventListener('input', ()=>{
   const rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
-  const ingSum = [...rows].reduce((s,row)=>s+(parseFloat(row.querySelector('.ing-amount').value)||0),0);
+  const ingSum = [...rows].reduce((s,row)=>s+rowGrams(row),0);
   const val = document.getElementById('rcp-totalmass').value;
   recipeMassAuto = (val==='') || Math.abs(parseFloat(val)-ingSum) < 0.5;
   updateRecipeSum();
@@ -3378,20 +3402,24 @@ function addIngredientRow(ing){
   row.innerHTML = `
     <input type="text" class="ing-name" placeholder="Zutat suchen..." value="${ing?escapeHtml(localizedName(ing.name)):''}">
     <div class="ing-row2">
-      <input type="number" class="ing-amount mini" placeholder="g" value="${ing?ing.amount:''}">
-      <span class="ing-addnew">${t('add_new_ingredient')}</span>
-      <button class="ic-del">✕</button>
+      <input type="number" class="ing-amount mini" placeholder="0" value="${ing?ing.amount:''}">
+      <select class="ing-unit mini" style="width:auto;flex:0 0 64px;">
+        <option value="g">g</option>
+        <option value="kg">kg</option>
+        <option value="ml">ml</option>
+        <option value="dl">dl</option>
+        <option value="l">l</option>
+      </select>
+      <button class="ic-del" style="margin-left:auto;">✕</button>
     </div>
     <div class="ing-stats macro-badges"></div>`;
   row.dataset.per100 = ing ? JSON.stringify(ing.per100) : '';
+  row.querySelector('.ing-unit').value = ing && ing.unit ? ing.unit : 'g';
   const nameInput = row.querySelector('.ing-name');
-  row.querySelector('.ing-addnew').addEventListener('click', ()=>{
-    recipeIngRow = row;
-    const typed = nameInput.value.trim();
-    closeModal('modal-recipe');
-    openProductModal();
-    document.getElementById('prd-name').value = typed;
-  });
+  // A felhasználó kérésére (2026-12-25) a korábbi, minden sornál megjelenő zöld "+ Neues Produkt"
+  // link megszűnt — ehelyett, ha a kereséshez nincs találat, a globális "+ Zutat hinzufügen" /
+  // "Eigenes Produkt" űrlapot kell használni. A sor mentése csak akkor sikerül, ha a hozzávalóra
+  // kattintva ki lett választva egy valódi találat (ld. lentebb a "missingPick" ellenőrzést).
   const results = document.createElement('div'); results.className='ing-results'; results.style.cssText='max-height:120px;overflow-y:auto;margin:2px 0 6px;';
   row.appendChild(results);
   let dbnc;
@@ -3425,13 +3453,17 @@ function addIngredientRow(ing){
           .filter(p=>!looksLikePreparedDish(p))
           .slice(0,8).forEach(p=>{
             const per100 = offToNutrition(p.nutriments);
-            html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(per100)}' data-name="${escapeHtml(p.product_name)}"><div class="n">${escapeHtml(p.product_name)}</div><div class="k">${Math.round(per100.kcal)}/100g</div></div>`;
+            html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(per100)}' data-name="${escapeHtml(p.product_name)}" data-cats='${JSON.stringify(p.categories_tags||[])}'><div class="n">${escapeHtml(p.product_name)}</div><div class="k">${Math.round(per100.kcal)}/100g</div></div>`;
           });
       }catch(e){ console.error('OFF ingredient search failed:', e); }
       results.innerHTML = html || `<div class="empty">${t('no_results')}</div>`;
       results.querySelectorAll('.ing-pick').forEach(el=>el.addEventListener('click',()=>{
         nameInput.value = el.dataset.name;
         row.dataset.per100 = el.dataset.per100;
+        // A mennyiség mértékegységét automatikusan felajánljuk (g vagy dl) a név/kategória alapján —
+        // a felhasználó kérésére (2026-12-25) —, de a legördülőben bármikor módosítható.
+        const cats = el.dataset.cats ? JSON.parse(el.dataset.cats) : [];
+        row.querySelector('.ing-unit').value = detectLiquidUnit(el.dataset.name, cats);
         results.innerHTML='';
         updateRecipeSum();
       }));
@@ -3439,13 +3471,14 @@ function addIngredientRow(ing){
   });
   row.querySelector('.ic-del').addEventListener('click',()=>{ row.remove(); updateRecipeSum(); });
   row.querySelector('.ing-amount').addEventListener('input', updateRecipeSum);
+  row.querySelector('.ing-unit').addEventListener('change', updateRecipeSum);
   wrap.appendChild(row);
 }
 function updateRecipeSum(){
   let totalKcal=0, totalProt=0, totalFat=0, totalCarb=0, massSum=0, rows = document.querySelectorAll('#rcp-ingredients .ingredient-row');
   rows.forEach(row=>{
     const per100 = row.dataset.per100 ? JSON.parse(row.dataset.per100) : null;
-    const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
+    const amt = rowGrams(row); // a kiválasztott mértékegység (g/kg/ml/dl/l) grammra átváltva
     massSum += amt;
     const statsEl = row.querySelector('.ing-stats');
     if(per100 && amt>0){
@@ -3503,18 +3536,20 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   let missingPick = false;
   rows.forEach(row=>{
     const per100 = row.dataset.per100 ? JSON.parse(row.dataset.per100) : null;
-    const amt = parseFloat(row.querySelector('.ing-amount').value)||0;
+    const amt = parseFloat(row.querySelector('.ing-amount').value)||0; // eredeti, megadott mennyiség (a saját mértékegységében)
+    const unit = row.querySelector('.ing-unit').value||'g';
+    const amtG = rowGrams(row); // grammra átváltva, csak a tápérték-számításhoz
     const nm = row.querySelector('.ing-name').value.trim();
     if(!nm && !amt) return; // teljesen üres sor, nyugodtan kihagyható
     if(!per100){ missingPick = true; return; }
     if(!amt) return;
-    ingredients.push({name:nm, per100, amount:amt});
-    const f = amt/100;
+    ingredients.push({name:nm, per100, amount:amt, unit});
+    const f = amtG/100;
     for(const k in sum) sum[k]+= (per100[k]||0)*f;
   });
   if(missingPick){ toast(t('ingredient_pick_required')); return; }
   if(ingredients.length===0){ toast(t('recipe_ingredients_missing')); return; }
-  const mass = totalMass || ingredients.reduce((s,i)=>s+i.amount,0);
+  const mass = totalMass || [...rows].reduce((s,row)=>s+rowGrams(row),0);
   const per100final = {}; for(const k in sum) per100final[k] = sum[k]/mass*100;
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
   const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, categories: Array.from(editingRecipeCategories), tags: editingRecipeTags};
