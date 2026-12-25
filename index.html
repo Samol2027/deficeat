@@ -1511,6 +1511,15 @@ function allNameVariants(val){
   if(val && typeof val === 'object') return [val.hu, val.de, val.en].filter(Boolean);
   return [];
 }
+// A felhasználó kérésére (2026-12-25): ékezet-érzéketlen keresés — enélkül pl. "amarant"
+// beírására nem jött fel az "Amaránt korong" nevű recept, mert az "á" karakter szó szerint
+// nem egyezett az "a"-val. Ez a függvény kisbetűsre alakít, és leveszi az ékezeteket
+// (pl. "Amaránt" -> "amarant"), hogy a keresés a beírt szöveg ékezet nélküli változatával is
+// megtalálja az ékezetes neveket — mindenhol ezt kell használni egyszerű .toLowerCase() helyett,
+// ahol a felhasználó szabad szöveget ír be egy név/hozzávaló kereséséhez.
+function normText(s){
+  return (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
 // Duplikátum-szűréshez egységes, nyelvfüggetlen kulcs egy névből (string vagy {de,en,hu}).
 function nameKeyFor(val){
   if(typeof val === 'string') return val.trim().toLowerCase();
@@ -2803,7 +2812,7 @@ function renderFavorites(){
   el.innerHTML='';
   DB.favorites.forEach(f=>{
     const row = document.createElement('div'); row.className='searchresult';
-    row.innerHTML = `<div><div class="n">⭐ ${escapeHtml(f.name)}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
+    row.innerHTML = `<div><div class="n">⭐ ${escapeHtml(localizedName(f.name))}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
     row.addEventListener('click',()=>openQtyModal(f));
     el.appendChild(row);
   });
@@ -2811,7 +2820,10 @@ function renderFavorites(){
 function toggleFavoriteFood(id){
   const f = DB.customFoods.find(x=>x.id===id);
   if(!f) return;
-  toggleFav(f.name, f.per100, 'g');
+  // A kedvencek (DB.favorites) név szerint tárolnak, ezért itt mindig a lokalizált (string)
+  // nevet kell elmenteni — egy {de,en,hu} objektumnévvel (pl. a beépített "Víz" termékkel)
+  // a kedvenc-egyezés később szó szerinti objektum-összehasonlítással törne el.
+  toggleFav(localizedName(f.name), f.per100, 'g');
 }
 // Matches an Open Food Facts search result to a product already saved under "Saját termékek" —
 // used so the star in the Alle tab can tell whether an OFF result is already one of your own
@@ -2904,10 +2916,10 @@ function renderRecipesScreen(){
   if(recipeSearchQuery){
     // A felhasználó kérésére: a szöveges keresés csak a névre és a hozzávalókra vonatkozik,
     // a címkék (tags) nem — az étkezés/kategória szerinti szűkítést a legördülő végzi.
-    const q = recipeSearchQuery.toLowerCase();
+    const q = normText(recipeSearchQuery);
     list = list.filter(r=>{
-      const matchesName = allNameVariants(r.name).some(n=>n.toLowerCase().includes(q));
-      const matchesIngredients = (r.ingredients||[]).some(ing=>allNameVariants(ing.name).some(n=>n.toLowerCase().includes(q)));
+      const matchesName = allNameVariants(r.name).some(n=>normText(n).includes(q));
+      const matchesIngredients = (r.ingredients||[]).some(ing=>allNameVariants(ing.name).some(n=>normText(n).includes(q)));
       return matchesName || matchesIngredients;
     });
   }
@@ -2955,23 +2967,24 @@ document.getElementById('search-input').addEventListener('input', e=>{
 async function doFoodSearch(q){
   const el = document.getElementById('search-results');
   el.innerHTML = '';
-  const ql = q.toLowerCase();
+  const ql = normText(q); // ékezet-érzéketlen, hogy "amarant" is megtalálja az "Amaránt"-ot
 
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
   // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
-  const localProducts = DB.customFoods.filter(f=>f.name.toLowerCase().includes(ql)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(a.name, b.name));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>n.toLowerCase().includes(ql))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
     localProducts.forEach(f=>{
       const row = document.createElement('div'); row.className='searchresult';
-      const fav = isFav(f.name);
-      row.innerHTML = `<div><div class="n">📦 ${escapeHtml(f.name)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
+      const displayName = localizedName(f.name);
+      const fav = isFav(displayName);
+      row.innerHTML = `<div><div class="n">📦 ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
         <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${fav?'#f2a33d':'#bbb'};" title="${fav?t('fav_remove'):t('fav_add')}">${fav?'★':'☆'}</span>
         <div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
-      row.addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
+      row.addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
       row.querySelector('.fav-star').addEventListener('click',(ev)=>{
         ev.stopPropagation();
         toggleFavoriteFood(f.id);
@@ -3124,6 +3137,10 @@ const HOUSEHOLD = {
 let qtyCtx = null;
 let qtySelectedHunger = null;
 function openQtyModal(ctx){
+  // Védelem: ctx.name néha {de,en,hu} objektum lehet (pl. beépített, többnyelvű saját termék,
+  // mint a "Víz") — itt mindig egyszerű, a jelenlegi nyelvnek megfelelő szöveggé alakítjuk,
+  // hogy a napló, a kedvencek és a mennyiség-megadó ablak biztosan szöveget kapjon, ne objektumot.
+  ctx.name = localizedName(ctx.name);
   qtyCtx = ctx;
   qtySelectedHunger = null;
   document.querySelectorAll('.hunger-btn').forEach(b=>b.classList.remove('active'));
@@ -3225,7 +3242,7 @@ function openProductModal(id){
   document.querySelectorAll('.prd-tag').forEach(c=>c.checked=false);
   if(id){
     const f = DB.customFoods.find(x=>x.id===id);
-    document.getElementById('prd-name').value=f.name;
+    document.getElementById('prd-name').value=localizedName(f.name);
     document.getElementById('prd-brand').value=f.brand||'';
     document.getElementById('prd-kcal').value=f.per100.kcal;
     document.getElementById('prd-prot').value=f.per100.prot;
@@ -3499,12 +3516,14 @@ function addIngredientRow(ing){
     dbnc = setTimeout(async ()=>{
       results.innerHTML = `<div class="empty">${t('searching')}</div>`;
       // search local custom foods + OFF — favorites (the unified DB.favorites list) are sorted first
-      const localMatches = DB.customFoods.filter(f=>f.name.toLowerCase().includes(q.toLowerCase()))
-        .sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0)).slice(0,5);
+      const qNorm = normText(q);
+      const localMatches = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(qNorm)))
+        .sort((a,b)=>(isFav(localizedName(b.name))?1:0)-(isFav(localizedName(a.name))?1:0)).slice(0,5);
       let html='';
       localMatches.forEach(f=>{
-        const star = isFav(f.name) ? '<span style="color:#f2a33d;">★</span> ' : '';
-        html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(f.name)}"><div class="n">${star}${escapeHtml(f.name)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`;
+        const displayName = localizedName(f.name);
+        const star = isFav(displayName) ? '<span style="color:#f2a33d;">★</span> ' : '';
+        html += `<div class="searchresult ing-pick" data-per100='${JSON.stringify(f.per100)}' data-name="${escapeHtml(displayName)}"><div class="n">${star}${escapeHtml(displayName)}</div><div class="k">${Math.round(f.per100.kcal)}/100g</div></div>`;
       });
       try{
         // Try to keep this list to raw/minimally processed ingredients, not composite dishes or ready
