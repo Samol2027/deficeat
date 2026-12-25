@@ -435,6 +435,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="card"><div class="section-title" data-i18n="calorie_trend">Kalorienverlauf</div><div class="chart-wrap"><canvas id="chart-cal"></canvas></div></div>
       <div class="card"><div class="section-title" data-i18n="macro_ratio">Makronährstoff-Verteilung</div><div class="chart-wrap" style="height:180px;"><canvas id="chart-macro"></canvas></div></div>
       <div class="card"><div class="row"><div class="section-title" style="margin:0;" data-i18n="weight_trend">Gewichtsverlauf</div><span id="goal-eta" style="font-size:11.5px;color:var(--muted);"></span></div><div class="chart-wrap"><canvas id="chart-weight"></canvas></div></div>
+      <!-- Lépésszám-trend diagram (a felhasználó kérésére, 2026-12-25) — csak akkor látszik, ha a
+           kiválasztott időszakban van legalább egy rögzített lépésszám-adat (DB.steps), hasonlóan
+           a testméretek-kártya rejtés/mutatás logikájához. -->
+      <div class="card" id="steps-chart-card" style="display:none;"><div class="section-title" data-i18n="steps_trend">Schritteverlauf</div><div class="chart-wrap"><canvas id="chart-steps"></canvas></div></div>
       <div class="card" id="plateau-card" style="display:none;"></div>
       <div class="card" id="measurements-chart-card" style="display:none;"><div class="section-title" data-i18n="measurements_title">Körpermaße &amp; Fortschrittsfotos</div><div class="chart-wrap"><canvas id="chart-measurements"></canvas></div></div>
     </div>
@@ -1457,7 +1461,7 @@ de:{
   kcal_left:'kcal übrig', weight_short:'Gewicht', water_short:'Wasser', exercise_short:'Sport',
   copy_day:'📋 Tag kopieren', manage_meals:'Kategorien verwalten',
   stats_title:'Statistiken','7days':'7 Tage','30days':'30 Tage','90days':'90 Tage',
-  calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf',
+  calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
@@ -1545,7 +1549,7 @@ en:{
   kcal_left:'kcal left', weight_short:'Weight', water_short:'Water', exercise_short:'Exercise',
   copy_day:'📋 Copy day', manage_meals:'Manage categories',
   stats_title:'Statistics','7days':'7 days','30days':'30 days','90days':'90 days',
-  calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend',
+  calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
@@ -1633,7 +1637,7 @@ hu:{
   kcal_left:'kcal maradt', weight_short:'Testsúly', water_short:'Víz', exercise_short:'Sport',
   copy_day:'📋 Nap másolása', manage_meals:'Kategóriák kezelése',
   stats_title:'Statisztikák','7days':'7 nap','30days':'30 nap','90days':'90 nap',
-  calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend',
+  calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
@@ -4417,7 +4421,29 @@ document.getElementById('ex-save').addEventListener('click',()=>{
    STATS
    ========================================================================= */
 let currentStatRange = 7;
-let chartCal, chartMacro, chartWeight, chartMeasurements;
+let chartCal, chartMacro, chartWeight, chartMeasurements, chartSteps;
+// Lépésszám-trend diagram (a felhasználó kérésére, 2026-12-25): a kiválasztott időszak napi
+// lépésszámait (DB.steps) mutatja oszlopdiagramon, a beállított lépéscéllal (DB.stepsGoal, ha
+// van) szaggatott vonalként — ugyanaz a mintázat, mint a kalóriaverlauf (chart-cal) kártyánál.
+// Ha a teljes időszakban egyetlen nap sincs rögzítve, a kártya elrejtődik, akár a testméretek-
+// kártya rejtés/mutatás logikájánál.
+function renderStepsChart(dates, labels){
+  const card = document.getElementById('steps-chart-card');
+  const stepsData = dates.map(d=> (DB.steps && DB.steps[d] && DB.steps[d].count!=null) ? DB.steps[d].count : null);
+  if(!stepsData.some(v=>v!=null)){ card.style.display='none'; return; }
+  card.style.display='block';
+  const ctx = document.getElementById('chart-steps').getContext('2d');
+  if(chartSteps) chartSteps.destroy();
+  const datasets = [{label:t('steps_count_label'), data:stepsData, backgroundColor:'#4f8ff0'}];
+  if(DB.stepsGoal!=null){
+    datasets.push({label:t('steps_goal_label'), data: dates.map(()=>DB.stepsGoal), type:'line', borderColor:'#f2a33d', borderDash:[5,5], pointRadius:0, fill:false});
+  }
+  chartSteps = new Chart(ctx, {
+    type:'bar',
+    data:{labels, datasets},
+    options:{responsive:true,maintainAspectRatio:false, plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}}, scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9}}}}}
+  });
+}
 function renderMeasurementsChart(dates, labels){
   const card = document.getElementById('measurements-chart-card');
   const relevant = DB.measurements.filter(m=>dates.includes(m.date));
@@ -4494,6 +4520,7 @@ function renderStats(n){
 
   renderPlateauCard(document.getElementById('plateau-card'));
   renderMeasurementsChart(dates, labels);
+  renderStepsChart(dates, labels);
 
   // ETA estimate (linear regression on last up-to-30 days of weight log)
   const recentW = DB.weight.slice(-14);
