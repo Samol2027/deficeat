@@ -1267,7 +1267,7 @@ de:{
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
   total_mass:'Rohgewicht der Zutaten (g)', total_mass_final:'Gesamtgewicht fertiges Gericht (g)', soup_hint:'Bei Suppen gut umrühren, bevor du portionierst, damit Brühe und Einlage in jeder Portion gleichmäßig verteilt sind — so stimmt der Kaloriengehalt für jede Portion.', add_exercise:'Sport hinzufügen', exercise_type:'Art',
-  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)',
+  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)', pieces_unit:'Stück',
   custom_name:'Eigene Bezeichnung', met_value:'MET-Wert', duration_min:'Dauer (Minuten)',
   auto_calc_calories:'Automatisch berechnete Kalorien', manual_override:'Oder manuell Kalorien eingeben', ex_manual_type:'Sonstiges (nur manuelle Kalorien)',
   log_weight:'Gewicht erfassen', log_water:'Wasser erfassen', custom_amount:'Eigene Menge (ml)', close_btn:'Schließen',
@@ -1347,7 +1347,7 @@ en:{
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
   total_mass:'Raw ingredient weight (g)', total_mass_final:'Total weight of finished dish (g)', soup_hint:'For soups, stir well before portioning so the broth and the solid ingredients are evenly distributed in every portion — that way each portion\'s calories come out right.', add_exercise:'Add exercise', exercise_type:'Type',
-  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)',
+  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)', pieces_unit:'piece(s)',
   custom_name:'Custom name', met_value:'MET value', duration_min:'Duration (minutes)',
   auto_calc_calories:'Auto-calculated calories', manual_override:'Or enter calories manually', ex_manual_type:'Other (manual calories only)',
   log_weight:'Log weight', log_water:'Log water', custom_amount:'Custom amount (ml)', close_btn:'Close',
@@ -1427,7 +1427,7 @@ hu:{
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
   total_mass:'Nyers étel súlya (g)', total_mass_final:'Kész étel össztömege (g)', soup_hint:'Levesnél jól keverd el, mielőtt adagolod, hogy a lé és a levesbetét egyenlő arányban legyen minden porcióban — így minden adag kalóriatartalma helyesen jön ki.', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
-  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)',
+  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)', pieces_unit:'darab',
   custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
   auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát', ex_manual_type:'Egyéb (csak kézi kalória)',
   log_weight:'Testsúly rögzítése', log_water:'Víz rögzítése', custom_amount:'Egyéni mennyiség (ml)', close_btn:'Bezárás',
@@ -2859,6 +2859,13 @@ function favoriteOffProduct(p, per100){
 // (amiknek egyáltalán nincs hozzávaló-listájuk) itt szándékosan nem jelennek meg, mert azok
 // a fő keresőmezőbe gépelve amúgy is előkerülnek (lásd doFoodSearch). Ez a lista a felhasználó
 // kérésére lett bevezetve, hogy a böngészhető lista tényleg csak az összetett ételeket mutassa.
+// A felhasználó kérésére (2026-12-25): ha egy receptnél meg van adva, hány darabra készült
+// (rcp-totalpieces) és hány adagra oszlik (rcp-portions), ebből kiszámolható, hány gramm egy
+// darab — így a naplózásnál (Aktivität/Planner) darabszám szerint is meg lehet adni a mennyiséget,
+// nem csak grammban (pl. "ettem 3 amarántkorongot" a 70 g helyett).
+function pieceGramsOf(r){
+  return (r.totalPieces>0 && r.totalMass>0) ? r.totalMass/r.totalPieces : undefined;
+}
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
   const coll = nameCollator();
@@ -2875,7 +2882,7 @@ function renderOwnList(){
       <span style="margin-left:6px;cursor:pointer;" data-dup="${r.id}" title="${t('duplicate_recipe')}">⧉</span>
       <span style="margin-left:6px;cursor:pointer;" data-edit="${r.id}">✎</span>
       <span class="del" style="margin-left:4px;" data-del2="${r.id}">✕</span>`;
-    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
+    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined, pieceGrams:pieceGramsOf(r)}));
     el.appendChild(row);
   });
   el.querySelectorAll('[data-dup]').forEach(b=>b.addEventListener('click',(ev)=>{
@@ -2996,7 +3003,7 @@ async function doFoodSearch(q){
       const row = document.createElement('div'); row.className='searchresult';
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
       row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${fmtKcal(r.per100.kcal)}/100g</div>`;
-      row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
+      row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined, pieceGrams:pieceGramsOf(r)}));
       el.appendChild(row);
     });
   }
@@ -3147,8 +3154,15 @@ function openQtyModal(ctx){
   document.getElementById('qty-foodname').textContent = ctx.name;
   const unitSel = document.getElementById('qty-unit'); unitSel.innerHTML='';
   ['g','ml','dl','l',...Object.keys(HOUSEHOLD)].forEach(u=>{ const o=document.createElement('option'); o.value=u; o.textContent=u; unitSel.appendChild(o); });
-  unitSel.value = ctx.unitHint||'g';
-  document.getElementById('qty-amount').value = ctx.lastAmount || 100;
+  // A felhasználó kérésére (2026-12-25): ha a recepthez meg van adva darabonkénti súly (ld.
+  // pieceGramsOf), egy "darab" mértékegység is választható lesz, és ez lesz az alapértelmezett —
+  // így pl. egy amarántkorongos recepthez darabszámmal (pl. 3 db) lehet naplózni grammok helyett.
+  if(ctx.pieceGrams){
+    const o = document.createElement('option'); o.value='piece'; o.textContent = t('pieces_unit');
+    unitSel.insertBefore(o, unitSel.firstChild);
+  }
+  unitSel.value = ctx.pieceGrams ? 'piece' : (ctx.unitHint||'g');
+  document.getElementById('qty-amount').value = ctx.pieceGrams ? 1 : (ctx.lastAmount || 100);
   const sel = document.getElementById('qty-meal'); sel.innerHTML='';
   DB.mealCategories.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=mealName(c); sel.appendChild(o); });
   sel.value = searchTargetMeal;
@@ -3173,6 +3187,9 @@ document.getElementById('qty-unit').addEventListener('change', updateQtyPreview)
 function amountInGrams(){
   const amt = parseFloat(document.getElementById('qty-amount').value)||0;
   const unit = document.getElementById('qty-unit').value;
+  // A recepthez tartozó darabonkénti súly (pieceGrams) alapján, ha "darab" mértékegységet
+  // választottak (ld. openQtyModal) — pl. 3 db × 17,5 g/db amarántkorong.
+  if(unit==='piece' && qtyCtx && qtyCtx.pieceGrams) return amt*qtyCtx.pieceGrams;
   if(unit==='g'||unit==='ml') return amt;
   // Folyékony termékeknél a legtöbb boltban/receptben dl-ben vagy literben mérünk, nem grammban.
   // 1 dl folyadék ≈ 100 ml, 1 l ≈ 1000 ml, és mivel a legtöbb folyadék sűrűsége kb. 1 g/ml,
