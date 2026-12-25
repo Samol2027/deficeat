@@ -378,6 +378,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
              kalóriát kézzel be lehessen írni. Üresen hagyható, nem kötelező mező. -->
         <div class="card meal-card" id="activity-steps-card">
           <div class="meal-head"><span class="name" data-i18n="steps_section_title">Schritte (optional)</span></div>
+          <!-- A felhasználó kérésére (2026-12-25): a lépéscél (Soll-Schritt) EGY állandó érték
+               (DB.stepsGoal), ami minden napra ugyanaz marad, amíg a felhasználó meg nem
+               változtatja — nem napi bejegyzés, mint a lentebbi tényleges lépésszám. -->
+          <div class="ds-row" style="align-items:center;">
+            <span data-i18n="steps_goal_label">Schritteziel (bleibt bis zur Änderung)</span>
+            <input type="number" id="act-steps-goal" style="width:90px;padding:6px 8px;">
+          </div>
           <div class="ds-row" style="align-items:center;">
             <span data-i18n="steps_count_label">Schritte heute</span>
             <input type="number" id="act-steps-count" style="width:90px;padding:6px 8px;">
@@ -389,6 +396,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
               <button class="btn" id="act-steps-save" style="padding:6px 12px;font-size:12px;" data-i18n="save_btn">Speichern</button>
             </div>
           </div>
+          <div class="help" id="act-steps-feedback" style="margin-top:4px;font-size:12px;display:none;"></div>
         </div>
       </div>
 
@@ -1079,6 +1087,8 @@ function defaultData(){
     diary: {},         // date -> [ {id, mealId, name, amountG, unitLabel, nutrition:{kcal,prot,fat,carb,fiber,sugar,salt}, source, favorite} ]
     exercise: {},       // date -> [ {id,name,met,durationMin,kcal} ]
     steps: {},          // date -> {count, kcal} — napi lépésszám, opcionális kézi bevitel (nem "sport")
+    stepsGoal: null,    // napi lépéscél (Soll-Schritt) — EGY állandó érték, nem naponkénti; amíg a
+                         // felhasználó meg nem változtatja, minden napra ugyanaz érvényes
     weight: [],         // [{date, kg}]
     water: {},          // date -> ml
     favorites: [],       // saved food refs {name,per100,unitHint}
@@ -1411,6 +1421,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
+  steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
   settings:'Einstellungen', language:'Sprache', units:'Einheit', dark_mode:'Dunkelmodus', calorie_bank:'Kalorien-Bank (Woche)', reminder:'Tägliche Erinnerung',
@@ -1493,6 +1504,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
+  steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
   settings:'Settings', language:'Language', units:'Unit', dark_mode:'Dark mode', calorie_bank:'Weekly calorie bank', reminder:'Daily reminder',
@@ -1575,6 +1587,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
+  steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
   settings:'Beállítások', language:'Nyelv', units:'Mértékegység', dark_mode:'Sötét mód', calorie_bank:'Kalória-bank (heti)', reminder:'Napi emlékeztető',
@@ -1687,6 +1700,22 @@ const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres'];
 // "3. Összefoglaló.md", 5. pont). A választott érték a recept saját, önálló mezőjében
 // (r.prepTime) tárolódik, NEM az r.tags listában, mert ebből mindig csak egy lehet érvényes.
 const PREP_TIME_TAGS = ['Gyors (≤15 perc)','Közepes (15–30 perc)','Hosszú (30–60 perc)','Nagyon hosszú (60+ perc)'];
+// A felhasználó kérésére (2026-12-25): a kajas.xlsx-importból sok receptnél maradt olyan szabad
+// szöveges címke (r.tags elem), ami NEM szerepel a RECIPE_TYPE_TAGS ("Art des Gerichts") fix
+// listájában, és NEM is kezelhető sehol a felületen — mégis pill-ként megjelent a recept-
+// kártyákon (pl. "Második", "Minden", "Komplett étkezés", vagy olyan is, amit időközben már
+// külön recept-kategóriává alakítottunk, mint "Leves"/"Köret"/"Hús-féle" — azok duplikáltan,
+// kategóriaként ÉS régi címkeként is megvoltak). Egyszeri, automatikus takarítás: minden
+// recept r.tags mezejéből kivesszük mindazt, ami nincs benne a RECIPE_TYPE_TAGS listában —
+// vagyis csak az marad, amit a szerkesztő "Art des Gerichts" dropdownja ténylegesen kezel.
+(function purgeNonManagedRecipeTags(){
+  if(DB.recipeTagsPurgedV1) return;
+  DB.recipeTagsPurgedV1 = true;
+  DB.recipes.forEach(r=>{
+    if(r.tags && r.tags.length) r.tags = r.tags.filter(tag=>RECIPE_TYPE_TAGS.includes(tag));
+  });
+  saveDB();
+})();
 function localizedName(val){
   if(typeof val === 'string') return val;
   if(val && typeof val === 'object') return val[DB.settings.lang] || val.hu || val.de || val.en || '';
@@ -2273,19 +2302,37 @@ document.getElementById('act-add-exercise').addEventListener('click',()=>{
 // tételként a listában, csak egy kézzel megadható {count,kcal} pár naponta (DB.steps[viewDate]).
 // Ha a felhasználó üresen hagyja, az nem probléma: a dayTotals()/renderDashboard() 0-ként kezeli,
 // és semmi máshoz nincs kötve (pl. okosóra-szinkron nincs, csak kézi bevitel).
+// A lépéscél (DB.stepsGoal) viszont EGY állandó, dátumtól független érték — amíg a felhasználó
+// meg nem változtatja, minden nap ugyanazt mutatja, nem kell naponta újra beírni.
+// Ha a mai tényleges lépésszám is meg van adva, egy rövid, a cél eléréséhez igazodó pozitív/
+// biztató visszajelzés jelenik meg: nem érte el / elérte / jóval (30%-nál is) többet lépett.
+function stepsFeedbackKey(goal, actual){
+  if(!goal || actual==null) return null;
+  if(actual < goal) return 'steps_fb_less';
+  if(actual >= goal*1.3) return 'steps_fb_much_more';
+  return 'steps_fb_reached';
+}
 function renderActivitySteps(){
   const rec = (DB.steps && DB.steps[viewDate]) || {};
+  document.getElementById('act-steps-goal').value = (DB.stepsGoal!=null) ? DB.stepsGoal : '';
   document.getElementById('act-steps-count').value = (rec.count!=null) ? rec.count : '';
   document.getElementById('act-steps-kcal').value = (rec.kcal!=null) ? rec.kcal : '';
+  const fbEl = document.getElementById('act-steps-feedback');
+  const fbKey = stepsFeedbackKey(DB.stepsGoal, rec.count!=null ? rec.count : null);
+  if(fbKey){ fbEl.style.display='block'; fbEl.textContent = t(fbKey); }
+  else { fbEl.style.display='none'; fbEl.textContent=''; }
 }
 document.getElementById('act-steps-save').addEventListener('click',()=>{
+  const goalVal = document.getElementById('act-steps-goal').value;
   const countVal = document.getElementById('act-steps-count').value;
   const kcalVal = document.getElementById('act-steps-kcal').value;
+  const goal = goalVal===''? null : parseFloat(goalVal);
   const count = countVal===''? null : parseFloat(countVal);
   const kcal = kcalVal===''? null : parseFloat(kcalVal);
+  DB.stepsGoal = goal; // állandó érték, minden napra érvényes, amíg felül nem írják
   if(!DB.steps) DB.steps = {};
   if(count==null && kcal==null){
-    delete DB.steps[viewDate]; // mindkét mező üres -> nincs rögzített adat erre a napra, ez teljesen rendben van
+    delete DB.steps[viewDate]; // mindkét napi mező üres -> nincs rögzített adat erre a napra, ez teljesen rendben van
   } else {
     DB.steps[viewDate] = {count: count||0, kcal: kcal||0};
   }
