@@ -150,6 +150,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:11px;margin:2px 4px 2px 0;}
 .cat-chip{display:inline-block;padding:4px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:12px;margin:2px 6px 6px 0;cursor:pointer;user-select:none;}
 .cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+/* A felhasználó kérésére (2026-12-25): a recept "ételfajta" chip-sorát lecseréltük egy valódi,
+   lenyíló (dropdown) pipálható listára — a gomb mutatja a kiválasztottakat, kattintásra nyílik
+   le alá a checkbox-lista. */
+.tagdd{position:relative;}
+.tagdd-btn{width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.tagdd-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tagdd-panel{display:none;border:1px solid var(--border);border-radius:10px;background:var(--card);margin-top:4px;padding:4px;max-height:230px;overflow-y:auto;box-shadow:var(--shadow);}
+.tagdd-panel.show{display:block;}
+.tagdd-item{display:flex;align-items:center;gap:8px;padding:8px;font-size:13.5px;cursor:pointer;border-radius:8px;}
+.tagdd-item:active{background:var(--bg);}
+.tagdd-item input{width:auto;margin:0;}
 .rc-cats{margin:2px 0 0;}
 .rc-cats .mb{background:var(--border);color:var(--muted);}
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);}
@@ -723,7 +734,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
          fajta étel" (sós/édes/fűszeres/főzni-sütni kell/köret/hús stb.), a meglévő kategória-
          választó (Reggeli/Ebéd/Vacsora stb.) mellett, de attól elkülönítve. -->
     <label data-i18n="recipe_type_label">Art des Gerichts</label>
-    <div id="rcp-type-select" style="margin-bottom:4px;"></div>
+    <div class="tagdd" style="margin-bottom:4px;">
+      <div class="tagdd-btn" id="rcp-type-btn"><span id="rcp-type-summary">Auswählen…</span><span>▾</span></div>
+      <div class="tagdd-panel" id="rcp-type-panel"></div>
+    </div>
     <div class="section-title" data-i18n="ingredients">Zutaten</div>
     <div id="rcp-ingredients"></div>
     <div class="row" style="margin:6px 0;">
@@ -1318,7 +1332,7 @@ de:{
   eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_recipes_empty:'Noch keine Rezepte mit mindestens 2 Zutaten.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
-  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten', recipe_type_label:'Art des Gerichts',
+  recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten', recipe_type_label:'Art des Gerichts', select_placeholder:'Auswählen…',
   nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
@@ -1399,7 +1413,7 @@ en:{
   eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_recipes_empty:'No recipes with at least 2 ingredients yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
-  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients', recipe_type_label:'Type of dish',
+  recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients', recipe_type_label:'Type of dish', select_placeholder:'Select…',
   nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
@@ -1480,7 +1494,7 @@ hu:{
   eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_recipes_empty:'Még nincs legalább 2 hozzávalós recepted.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
-  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók', recipe_type_label:'Milyen fajta étel?',
+  recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók', recipe_type_label:'Milyen fajta étel?', select_placeholder:'Válassz…',
   nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
@@ -3395,20 +3409,40 @@ function renderRecipeCatSelect(){
     el.appendChild(chip);
   });
 }
+// A felhasználó kérésére (2026-12-25): a korábbi chip-sor helyett valódi lenyíló (dropdown)
+// pipálható lista — a gomb a kiválasztott cimkéket mutatja (vagy egy helykitöltő szöveget,
+// ha még semmi nincs kiválasztva), kattintásra nyílik ki alá a checkbox-lista. A kiválasztott
+// cimkék a recept mentése után a recept-felsorolásban (pill-ekben) is megjelennek — ez már
+// eddig is működött, mert onnan az r.tags mezőt olvassa ki a kód.
 function renderRecipeTypeSelect(){
-  const el = document.getElementById('rcp-type-select'); el.innerHTML='';
+  const panel = document.getElementById('rcp-type-panel'); panel.innerHTML='';
   RECIPE_TYPE_TAGS.forEach(tag=>{
-    const chip = document.createElement('span');
-    chip.className = 'cat-chip' + (editingRecipeTypeTags.has(tag) ? ' active' : '');
-    chip.textContent = tagName(tag);
-    chip.addEventListener('click',()=>{
-      if(editingRecipeTypeTags.has(tag)) editingRecipeTypeTags.delete(tag);
-      else editingRecipeTypeTags.add(tag);
-      renderRecipeTypeSelect();
+    const item = document.createElement('label'); item.className='tagdd-item';
+    const checked = editingRecipeTypeTags.has(tag);
+    item.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span>${escapeHtml(tagName(tag))}</span>`;
+    item.querySelector('input').addEventListener('change', (e)=>{
+      if(e.target.checked) editingRecipeTypeTags.add(tag);
+      else editingRecipeTypeTags.delete(tag);
+      updateRecipeTypeSummary();
     });
-    el.appendChild(chip);
+    panel.appendChild(item);
   });
+  updateRecipeTypeSummary();
 }
+function updateRecipeTypeSummary(){
+  const summary = document.getElementById('rcp-type-summary');
+  const selected = RECIPE_TYPE_TAGS.filter(tag=>editingRecipeTypeTags.has(tag));
+  summary.textContent = selected.length ? selected.map(tagName).join(', ') : t('select_placeholder');
+}
+document.getElementById('rcp-type-btn').addEventListener('click',(ev)=>{
+  ev.stopPropagation();
+  document.getElementById('rcp-type-panel').classList.toggle('show');
+});
+// Kattintás a dropdownon kívül bárhol bezárja — a felugró listák megszokott viselkedése.
+document.addEventListener('click',(ev)=>{
+  const panel = document.getElementById('rcp-type-panel');
+  if(panel && panel.classList.contains('show') && !ev.target.closest('.tagdd')) panel.classList.remove('show');
+});
 // Lemásolja a megadott receptet egy új, önálló recept-tételbe (új id, a névhez fűzött
 // "(Kopie)"/"(Copy)"/"(Másolat)" toldalékkal), majd azonnal megnyitja szerkesztésre — így pl.
 // egy nagy adag receptet könnyen fel lehet osztani több kisebb, egymástól független változatra.
