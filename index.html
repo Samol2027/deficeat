@@ -1680,9 +1680,28 @@ function renderDashboard(){
   mc.querySelectorAll('.add-mini').forEach(b=>b.addEventListener('click',()=>openSearchModal(b.dataset.meal)));
   mc.querySelectorAll('.copy-meal-btn').forEach(b=>b.addEventListener('click',()=>openCopyMealModal(b.dataset.meal)));
   mc.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
-    DB.diary[viewDate] = (DB.diary[viewDate]||[]).filter(e=>e.id!==b.dataset.id);
-    saveDB(); renderDashboard(); toast(t('deleted'));
+    deleteDiaryEntry(viewDate, b.dataset.id);
+    renderDashboard(); toast(t('deleted'));
   }));
+}
+// Egy naplóbejegyzés (étel) törlése — akárhonnan is történik (Aktivität meal-kártya, régi Sport
+// képernyő stb.), ha ez a bejegyzés eredetileg a tervezőben lett kipipálva, a hozzá tartozó
+// terv-elemet is vissza kell állítani (eaten=false, diaryEntryId törölve), különben a tervező
+// továbbra is kipipáltnak mutatná egy már nem létező bejegyzésre hivatkozva. Így a törlés mindkét
+// helyről (Aktivität ⇄ Tervező) oda-vissza eltünteti az infót.
+function deleteDiaryEntry(date, entryId){
+  if(DB.diary[date]) DB.diary[date] = DB.diary[date].filter(e=>e.id!==entryId);
+  const planIt = (DB.mealPlan[date]||[]).find(x=>x.diaryEntryId===entryId);
+  if(planIt){ planIt.eaten = false; delete planIt.diaryEntryId; }
+  saveDB();
+}
+// Ugyanez a sport-bejegyzésekre: ha az eredetileg a tervezőben lett kipipálva, a terv-elem is
+// visszaáll (done=false, exerciseEntryId törölve).
+function deleteExerciseEntry(date, entryId){
+  if(DB.exercise[date]) DB.exercise[date] = DB.exercise[date].filter(e=>e.id!==entryId);
+  const planIt = (DB.exercisePlan[date]||[]).find(x=>x.exerciseEntryId===entryId);
+  if(planIt){ planIt.done = false; delete planIt.exerciseEntryId; }
+  saveDB();
 }
 function fmtKcal(k){
   if(DB.settings.unit==='kj') return Math.round(k*4.184)+' kJ';
@@ -1769,8 +1788,8 @@ function renderActivitySport(){
   if(entries.length===0){ list.innerHTML = `<div class="empty">${t('no_entries')}</div>`; return; }
   list.innerHTML = entries.map(e=>`<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${e.durationMin} min</div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.kcal)}</span><button class="del" data-id="${e.id}">✕</button></div></div>`).join('');
   list.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
-    DB.exercise[viewDate] = DB.exercise[viewDate].filter(e=>e.id!==b.dataset.id);
-    saveDB(); renderDashboard();
+    deleteExerciseEntry(viewDate, b.dataset.id);
+    renderDashboard();
   }));
 }
 document.getElementById('act-add-exercise').addEventListener('click',()=>{
@@ -3280,8 +3299,8 @@ function renderExercise(){
     list.appendChild(row);
   });
   list.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
-    DB.exercise[viewDate] = DB.exercise[viewDate].filter(e=>e.id!==b.dataset.id);
-    saveDB(); renderExercise(); renderDashboard();
+    deleteExerciseEntry(viewDate, b.dataset.id);
+    renderExercise(); renderDashboard();
   }));
 }
 document.getElementById('btn-add-exercise').addEventListener('click',()=>{
