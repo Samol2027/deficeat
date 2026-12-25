@@ -2038,6 +2038,15 @@ function calorieBankAdjustment(date){
   for(let i=1;i<=dow;i++){
     const d2 = new Date(dt); d2.setDate(d2.getDate()-i);
     const ds = toLocalISODate(d2);
+    // Hibajavítás (2026-12-25): korábban egy olyan nap, amelyre EGYÁLTALÁN nem volt rögzítve
+    // étkezés (pl. mert a felhasználó még nem is használta akkor az appot, vagy egy jövőbeli
+    // teszt-nap), úgy számított, mintha "0 kalóriát evett volna aznap" — tehát egy TELJES napi
+    // célnyi "megtakarítást" írt a bankba minden egyes üres nap után. Egy új felhasználónál,
+    // akinek a hét korábbi napjaira még nincs adata, ez néhány nap alatt több ezer kcal-ra
+    // felduzzasztotta a "megengedett" mennyiséget. A javítás: csak azok a napok számítanak be
+    // a bankba, amelyekre TÉNYLEGESEN van rögzített étkezés — adat hiányában a nap kimarad a
+    // számításból, nem pedig "teljes deficit"-ként értékelődik.
+    if(!DB.diary[ds] || !DB.diary[ds].length) continue;
     const tt = dayTotals(ds);
     const net = tt.food.kcal - tt.exercise - (tt.steps||0);
     bank += (goal - net);
