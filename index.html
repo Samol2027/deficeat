@@ -505,22 +505,20 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div><label data-i18n="meal_category">Kategorie</label><select id="search-meal"></select></div>
       <div><label data-i18n="date">Datum</label><input type="date" id="search-date"></div>
     </div>
-    <div class="tabs" id="search-tabs">
-      <button class="s-tab active" data-tab="all" data-i18n="tab_all">Alle</button>
-      <button class="s-tab" data-tab="frequent" data-i18n="tab_frequent">Häufig</button>
-      <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
-      <button class="s-tab" data-tab="own" data-i18n="tab_own">Eigene</button>
-      <button class="s-tab" data-tab="barcode" data-i18n="tab_barcode">Barcode</button>
-    </div>
     <div id="pane-all">
       <input type="text" id="search-input" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
       <div id="search-results" style="min-height:40px;"></div>
     </div>
+    <div class="row" style="margin:8px 0;">
+      <span class="linklike" id="own-new-product" data-i18n="new_product">+ Eigenes Produkt</span>
+      <span class="linklike" id="own-goto-recipes" data-i18n="manage_recipes_link">🍲 Rezepte verwalten</span>
+    </div>
+    <div class="tabs" id="search-tabs">
+      <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
+      <button class="s-tab" data-tab="own" data-i18n="tab_own">Eigene</button>
+      <button class="s-tab" data-tab="barcode" data-i18n="tab_barcode">Barcode</button>
+    </div>
     <div id="pane-own" style="display:none;">
-      <div class="row" style="margin-bottom:8px;">
-        <span class="linklike" id="own-new-product" data-i18n="new_product">+ Eigenes Produkt</span>
-        <span class="linklike" id="own-goto-recipes" data-i18n="manage_recipes_link">🍲 Rezepte verwalten</span>
-      </div>
       <div id="own-list"></div>
     </div>
     <div id="pane-barcode" style="display:none;">
@@ -1086,7 +1084,7 @@ de:{
   bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum',
-  tab_all:'Alle', tab_frequent:'Häufig', tab_favorites:'Favoriten', tab_own:'Eigene', tab_barcode:'Barcode',
+  tab_all:'Alle', tab_frequent:'Häufig', tab_favorites:'Favoriten', tab_own:'Rezepte', tab_barcode:'Barcode',
   tab_photo:'📷 KI-Foto',
   photo_intro:'Fotografiere dein Gericht. Die KI schätzt Lebensmittel, Portionsgröße und Nährwerte — das ist eine grobe Schätzung (üblich ±20-40%), keine präzise Messung. Bitte danach Menge/Nährwerte bei Bedarf anpassen.',
   photo_analyze_btn:'🔎 KI-Schätzung starten', photo_analyzing:'KI analysiert das Foto...', photo_pick_first:'Bitte zuerst ein Foto auswählen.',
@@ -1114,7 +1112,7 @@ de:{
   no_entries:'Noch keine Einträge', delete_confirm:'Wirklich löschen?', delete_all_confirm:'Wirklich ALLE Daten unwiderruflich löschen? Exportiere vorher ein Backup!',
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
-  eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_section_label:'Deine eigenen Produkte & Rezepte',
+  eta_text:'Ziel ca.', no_data:'Keine Daten', rename:'Umbenennen', edit:'Bearbeiten', own_empty:'Noch keine eigenen Produkte/Rezepte.', own_recipes_empty:'Noch keine Rezepte mit mindestens 2 Zutaten.', own_section_label:'Deine eigenen Produkte & Rezepte',
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
@@ -1166,7 +1164,7 @@ en:{
   bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
   add_food:'Add food', meal_category:'Category', date:'Date',
-  tab_all:'All', tab_frequent:'Frequent', tab_favorites:'Favorites', tab_own:'Own', tab_barcode:'Barcode',
+  tab_all:'All', tab_frequent:'Frequent', tab_favorites:'Favorites', tab_own:'Recipes', tab_barcode:'Barcode',
   tab_photo:'📷 AI photo',
   photo_intro:'Take a photo of your meal. The AI estimates the food, portion size and nutrition — this is a rough estimate (typically ±20-40%), not a precise measurement. Please adjust the amount/nutrition afterwards if needed.',
   photo_analyze_btn:'🔎 Start AI estimate', photo_analyzing:'AI is analyzing the photo...', photo_pick_first:'Please pick a photo first.',
@@ -1194,7 +1192,7 @@ en:{
   no_entries:'No entries yet', delete_confirm:'Really delete?', delete_all_confirm:'Really delete ALL data permanently? Export a backup first!',
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
-  eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_section_label:'Your own products & recipes',
+  eta_text:'Goal approx.', no_data:'No data', rename:'Rename', edit:'Edit', own_empty:'No custom foods/recipes yet.', own_recipes_empty:'No recipes with at least 2 ingredients yet.', own_section_label:'Your own products & recipes',
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
@@ -1246,7 +1244,7 @@ hu:{
   bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
   add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
-  tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Saját', tab_barcode:'Vonalkód',
+  tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Receptek', tab_barcode:'Vonalkód',
   tab_photo:'📷 AI-fotó',
   photo_intro:'Fotózd le az ételed. Az AI megbecsüli az ételt, az adagméretet és a tápértékeket — ez egy durva becslés (jellemzően ±20-40%), nem pontos mérés. Kérjük, utána szükség esetén igazítsd ki a mennyiséget/tápértékeket.',
   photo_analyze_btn:'🔎 AI-becslés indítása', photo_analyzing:'Az AI elemzi a fotót...', photo_pick_first:'Kérjük, először válassz egy fotót.',
@@ -1274,7 +1272,7 @@ hu:{
   no_entries:'Még nincs bejegyzés', delete_confirm:'Biztosan törlöd?', delete_all_confirm:'Biztosan véglegesen törlöd AZ ÖSSZES adatot? Előtte exportálj egy biztonsági mentést!',
   saved:'Mentve', deleted:'Törölve', added:'Hozzáadva', exported:'Export letöltve', imported:'Sikeres importálás',
   streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
-  eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_section_label:'Saját termékeid & receptjeid',
+  eta_text:'Cél kb.', no_data:'Nincs adat', rename:'Átnevezés', edit:'Szerkesztés', own_empty:'Még nincsenek saját termékek/receptek.', own_recipes_empty:'Még nincs legalább 2 hozzávalós recepted.', own_section_label:'Saját termékeid & receptjeid',
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
@@ -2300,33 +2298,12 @@ document.getElementById('search-meal').addEventListener('change',e=>searchTarget
 document.querySelectorAll('.s-tab').forEach(b=>b.addEventListener('click',()=>setSearchTab(b.dataset.tab)));
 function setSearchTab(tab){
   document.querySelectorAll('.s-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  document.getElementById('pane-all').style.display = (tab==='all'||tab==='frequent'||tab==='favorites') ? 'block':'none';
+  document.getElementById('pane-all').style.display = (tab==='all'||tab==='favorites') ? 'block':'none';
   document.getElementById('pane-own').style.display = tab==='own' ? 'block':'none';
   document.getElementById('pane-barcode').style.display = tab==='barcode' ? 'block':'none';
-  if(tab==='frequent') renderFrequent();
-  else if(tab==='favorites') renderFavorites();
+  if(tab==='favorites') renderFavorites();
   else if(tab==='own') renderOwnList();
   else { document.getElementById('search-results').innerHTML=''; }
-}
-function renderFrequent(){
-  const counts = {};
-  Object.values(DB.diary).flat().forEach(e=>{ counts[e.name]=(counts[e.name]||0)+1; });
-  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,20);
-  const el = document.getElementById('search-results');
-  if(top.length===0){ el.innerHTML=`<div class="empty">${t('no_entries')}</div>`; return; }
-  el.innerHTML='';
-  top.forEach(([name,count])=>{
-    const lastEntry = Object.values(DB.diary).flat().reverse().find(e=>e.name===name);
-    const row = document.createElement('div'); row.className='searchresult';
-    row.innerHTML = `<div><div class="n">${escapeHtml(name)}</div><div class="b">${count}×</div></div><div class="k">${fmtKcal(lastEntry.nutrition.kcal/lastEntry.amountG*100)}/100g</div>`;
-    row.addEventListener('click',()=>openQtyModal({name, per100: scaleTo100(lastEntry), unitHint:'g', source:'frequent'}));
-    el.appendChild(row);
-  });
-}
-function scaleTo100(entry){
-  const f = 100/entry.amountG;
-  const n = entry.nutrition;
-  return {kcal:n.kcal*f, prot:n.prot*f, fat:n.fat*f, carb:n.carb*f, fiber:(n.fiber||0)*f, sugar:(n.sugar||0)*f, salt:(n.salt||0)*f};
 }
 function renderFavorites(){
   const el = document.getElementById('search-results');
@@ -2374,51 +2351,42 @@ function favoriteOffProduct(p, per100){
   saveDB();
   renderOwnList(); renderProfileCustomList();
 }
+// A keresőablak "Eigene" (ma már "Rezepte" feliratú) füle: csak az olyan recepteket mutatja,
+// amiknek legalább 2 hozzávalójuk van — az 1-hozzávalós "receptek" és a sima saját termékek
+// (amiknek egyáltalán nincs hozzávaló-listájuk) itt szándékosan nem jelennek meg, mert azok
+// a fő keresőmezőbe gépelve amúgy is előkerülnek (lásd doFoodSearch). Ez a lista a felhasználó
+// kérésére lett bevezetve, hogy a böngészhető lista tényleg csak az összetett ételeket mutassa.
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
   const coll = nameCollator();
-  const sortedProducts = [...DB.customFoods].sort((a,b)=>(b.favorite?1:0)-(a.favorite?1:0) || coll.compare(a.name, b.name));
-  const sortedRecipes = [...DB.recipes].sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
-  const all = [...sortedProducts.map(f=>({type:'product',data:f})), ...sortedRecipes.map(r=>({type:'recipe',data:r}))];
-  if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
-  all.forEach(item=>{
-    const f = item.data;
+  const sortedRecipes = [...DB.recipes]
+    .filter(r=>(r.ingredients||[]).length>=2)
+    .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
+  if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t('own_recipes_empty')}</div>`; return; }
+  sortedRecipes.forEach(r=>{
     const row = document.createElement('div'); row.className='searchresult';
-    const icon = item.type==='recipe' ? '🍲' : '📦';
-    const thumb = (item.type==='recipe' && f.image) ? `<img class="sr-thumb" src="${f.image}">` : '';
-    const favStar = item.type==='product'
-      ? `<span class="fav-star" data-fav="${f.id}" style="margin-left:6px;cursor:pointer;color:${f.favorite?'#f2a33d':'#bbb'};" title="${f.favorite?t('fav_remove'):t('fav_add')}">${f.favorite?'★':'☆'}</span>`
-      : '';
-    const displayName = item.type==='recipe' ? localizedName(f.name) : f.name;
-    const dupBtn = item.type==='recipe'
-      ? `<span style="margin-left:6px;cursor:pointer;" data-dup="${f.id}" title="${t('duplicate_recipe')}">⧉</span>`
-      : '';
-    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">${icon} ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div></div>
-      <span class="k">${fmtKcal(f.per100.kcal)}/100g</span>
-      ${favStar}
-      ${dupBtn}
-      <span style="margin-left:6px;cursor:pointer;" data-edit="${f.id}" data-type="${item.type}">✎</span>
-      <span class="del" style="margin-left:4px;" data-del2="${f.id}" data-type2="${item.type}">✕</span>`;
-    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:item.type, refId:f.id, lastAmount:(item.type==='recipe'&&f.servingSize)?f.servingSize:undefined}));
+    const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
+    const displayName = localizedName(r.name);
+    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(displayName)}</div></div></div>
+      <span class="k">${fmtKcal(r.per100.kcal)}/100g</span>
+      <span style="margin-left:6px;cursor:pointer;" data-dup="${r.id}" title="${t('duplicate_recipe')}">⧉</span>
+      <span style="margin-left:6px;cursor:pointer;" data-edit="${r.id}">✎</span>
+      <span class="del" style="margin-left:4px;" data-del2="${r.id}">✕</span>`;
+    row.querySelector('div').addEventListener('click',()=>openQtyModal({name:displayName, per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined}));
     el.appendChild(row);
   });
-  el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',(ev)=>{
-    ev.stopPropagation();
-    toggleFavoriteFood(b.dataset.fav);
-  }));
   el.querySelectorAll('[data-dup]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
     duplicateRecipe(b.dataset.dup);
   }));
   el.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
-    if(b.dataset.type==='product') openProductModal(b.dataset.edit); else openRecipeModal(b.dataset.edit);
+    openRecipeModal(b.dataset.edit);
   }));
   el.querySelectorAll('[data-del2]').forEach(b=>b.addEventListener('click',(ev)=>{
     ev.stopPropagation();
     if(!confirm(t('delete_confirm'))) return;
-    if(b.dataset.type2==='product') DB.customFoods = DB.customFoods.filter(x=>x.id!==b.dataset.del2);
-    else DB.recipes = DB.recipes.filter(x=>x.id!==b.dataset.del2);
+    DB.recipes = DB.recipes.filter(x=>x.id!==b.dataset.del2);
     saveDB(); renderOwnList(); renderProfileCustomList();
   }));
 }
