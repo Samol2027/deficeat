@@ -1192,7 +1192,7 @@ de:{
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.',
-  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}',
+  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   copy_plan_day:'Tag kopieren', copy_plan_title:'Tagesplan kopieren', copy_plan_from:'Von', copy_plan_to_days:'Auf welche Tage?', task_more_options:'+ Kategorie, Wiederholung...',
@@ -1272,7 +1272,7 @@ en:{
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.',
-  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}',
+  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   copy_plan_day:'Copy day', copy_plan_title:'Copy day plan', copy_plan_from:'From', copy_plan_to_days:'To which days?', task_more_options:'+ Category, repeat...',
@@ -1352,7 +1352,7 @@ hu:{
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.',
-  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét',
+  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   copy_plan_day:'Nap másolása', copy_plan_title:'Napi terv másolása', copy_plan_from:'Honnan', copy_plan_to_days:'Mely napokra?', task_more_options:'+ Kategória, ismétlődés...',
@@ -2389,10 +2389,21 @@ function renderPlannerScreen(){
   const card = document.createElement('div'); card.className='card';
   let html = `<div style="font-weight:700;margin-bottom:6px;">${WEEKDAY_NAMES[lang][(selDate.getDay()+6)%7]} · ${fmt(selDate)}</div>`;
   let dayTotal = 0;
+  // Ha egy étel/sport NEM a tervezőn keresztül, hanem közvetlenül az Aktivität fülön lett
+  // felvéve (pl. a meal-kártyák saját "+" gombjával, vagy a Sport-kártya "+" gombjával), annak
+  // eddig nem volt terv-eleme — ezért a tervezőben egyáltalán nem jelent meg, hiába van meg a
+  // tényleges naplóban/sportban. A felhasználó jelezte, hogy ez zavaró: amit az Aktivität fülön
+  // rögzít, az a tervezőben is látszódjon. Megoldás: minden olyan diary/exercise bejegyzést, ami
+  // nincs egyetlen terv-elemhez sem hozzákötve (ld. diaryEntryId/exerciseEntryId), a tervező is
+  // kilistáz, már eleve kipipáltként (hiszen ez egy tényleges, megtörtént bejegyzés) — törlése a
+  // tényleges bejegyzést törli (deleteDiaryEntry/deleteExerciseEntry), nem csak egy terv-elemet.
+  const linkedDiaryIds = new Set((DB.mealPlan[dateStr]||[]).filter(it=>it.diaryEntryId).map(it=>it.diaryEntryId));
+  const linkedExIds = new Set((DB.exercisePlan[dateStr]||[]).filter(it=>it.exerciseEntryId).map(it=>it.exerciseEntryId));
   DB.mealCategories.forEach(cat=>{
     const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id);
+    const directItems = (DB.diary[dateStr]||[]).filter(e=>e.mealId===cat.id && !linkedDiaryIds.has(e.id));
     html += `<div class="plan-row"><div class="plan-row-head"><span>${mealName(cat)}</span><button class="add-mini" data-add-meal="${dateStr}|${cat.id}">+</button></div>`;
-    if(items.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+    if(items.length===0 && directItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
     items.forEach(it=>{
       dayTotal += it.nutrition.kcal;
       html += `<div class="plan-item" style="align-items:flex-start;">
@@ -2405,17 +2416,38 @@ function renderPlannerScreen(){
         <span class="plan-del" data-del-meal="${dateStr}|${it.id}">✕</span>
       </div>`;
     });
+    directItems.forEach(e=>{
+      dayTotal += e.nutrition.kcal;
+      html += `<div class="plan-item" style="align-items:flex-start;">
+        <div style="flex:1;min-width:0;">
+          <div class="plan-item-name">${escapeHtml(e.name)}</div>
+          <div class="macro-badges" style="margin-top:2px;"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div>
+        </div>
+        <span class="plan-item-kcal">${fmtKcal(e.nutrition.kcal)}</span>
+        <span class="plan-check done" title="${t('added_in_activity')}">✓</span>
+        <span class="plan-del" data-del-meal-direct="${dateStr}|${e.id}">✕</span>
+      </div>`;
+    });
     html += `</div>`;
   });
   const exItems = DB.exercisePlan[dateStr]||[];
+  const directExItems = (DB.exercise[dateStr]||[]).filter(e=>!linkedExIds.has(e.id));
   html += `<div class="plan-row"><div class="plan-row-head"><span>${t('exercise_short')}</span><button class="add-mini" data-add-ex="${dateStr}">+</button></div>`;
-  if(exItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
+  if(exItems.length===0 && directExItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
   exItems.forEach(it=>{
     html += `<div class="plan-item">
       <span class="plan-item-name">${escapeHtml(it.name)}</span>
       <span class="plan-item-kcal">${fmtKcal(it.kcal)}</span>
       <span class="plan-check${it.done?' done':''}" data-ex-done="${dateStr}|${it.id}">✓</span>
       <span class="plan-del" data-del-ex="${dateStr}|${it.id}">✕</span>
+    </div>`;
+  });
+  directExItems.forEach(e=>{
+    html += `<div class="plan-item">
+      <span class="plan-item-name">${escapeHtml(e.name)}</span>
+      <span class="plan-item-kcal">${fmtKcal(e.kcal)}</span>
+      <span class="plan-check done" title="${t('added_in_activity')}">✓</span>
+      <span class="plan-del" data-del-ex-direct="${dateStr}|${e.id}">✕</span>
     </div>`;
   });
   html += `</div>`;
@@ -2473,6 +2505,18 @@ function renderPlannerScreen(){
     const [date, id] = b.dataset.delEx.split('|');
     DB.exercisePlan[date] = (DB.exercisePlan[date]||[]).filter(x=>x.id!==id);
     saveDB(); renderPlannerScreen();
+  }));
+  // Az Aktivität fülön közvetlenül (terv-elem nélkül) felvett étel/sport törlése a tervezőből:
+  // ez magát a tényleges naplóbejegyzést törli, ugyanazzal a helperrel, mint az Aktivität fülön.
+  el.querySelectorAll('[data-del-meal-direct]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.delMealDirect.split('|');
+    deleteDiaryEntry(date, id);
+    renderPlannerScreen(); renderDashboard();
+  }));
+  el.querySelectorAll('[data-del-ex-direct]').forEach(b=>b.addEventListener('click',()=>{
+    const [date, id] = b.dataset.delExDirect.split('|');
+    deleteExerciseEntry(date, id);
+    renderPlannerScreen(); renderDashboard();
   }));
   el.querySelectorAll('[data-del-task]').forEach(b=>b.addEventListener('click',()=>{
     const [date, kind, id] = b.dataset.delTask.split('|');
