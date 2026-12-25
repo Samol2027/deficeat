@@ -371,6 +371,25 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <div class="meal-head"><span class="name" data-i18n="exercise_short">Sport</span><div style="display:flex;align-items:center;gap:8px;"><span class="kcal" id="act-ex-kcal">0 kcal</span><button class="add-mini" id="act-add-exercise">+</button></div></div>
           <div id="act-ex-list"></div>
         </div>
+        <!-- A felhasználó kérésére (2026-12-25): a napi lépésszám NEM "sport"-tételként kerül be
+             (nem jelenik meg az act-ex-list listában, nem a DB.exercise tárban van), hanem egy
+             önálló, teljesen opcionális kis kártyaként a Sport & Bewegung szekción belül — csak
+             azért, hogy az okosóra/karkötő által mért lépésszámot és az ahhoz tartozó elégetett
+             kalóriát kézzel be lehessen írni. Üresen hagyható, nem kötelező mező. -->
+        <div class="card meal-card" id="activity-steps-card">
+          <div class="meal-head"><span class="name" data-i18n="steps_section_title">Schritte (optional)</span></div>
+          <div class="ds-row" style="align-items:center;">
+            <span data-i18n="steps_count_label">Schritte heute</span>
+            <input type="number" id="act-steps-count" style="width:90px;padding:6px 8px;">
+          </div>
+          <div class="ds-row" style="align-items:center;">
+            <span data-i18n="steps_kcal_label">Verbrannte kcal</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" id="act-steps-kcal" style="width:72px;padding:6px 8px;">
+              <button class="btn" id="act-steps-save" style="padding:6px 12px;font-size:12px;" data-i18n="save_btn">Speichern</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 3. szekció: Tageszusammenfassung -->
@@ -741,6 +760,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div class="tagdd-btn" id="rcp-type-btn"><span id="rcp-type-summary">Auswählen…</span><span>▾</span></div>
       <div class="tagdd-panel" id="rcp-type-panel"></div>
     </div>
+    <!-- A felhasználó kérésére (2026-12-25): harmadik, a kategória/ételfajta választókkal azonos
+         UI-mintájú (tagdd) dropdown az elkészítési időhöz — ebből viszont csak EGY választható
+         ki egyszerre (egy receptnek egy elkészítési ideje van), a többi kettővel ellentétben. -->
+    <label data-i18n="recipe_preptime_label">Zubereitungsdauer</label>
+    <div class="tagdd" style="margin-bottom:4px;">
+      <div class="tagdd-btn" id="rcp-preptime-btn"><span id="rcp-preptime-summary">Auswählen…</span><span>▾</span></div>
+      <div class="tagdd-panel" id="rcp-preptime-panel"></div>
+    </div>
     <div class="section-title" data-i18n="ingredients">Zutaten</div>
     <div id="rcp-ingredients"></div>
     <div class="row" style="margin:6px 0;">
@@ -1051,6 +1078,7 @@ function defaultData(){
                        // jelenleg csak az Excel-importból érkeznek, a recept szerkesztőben még nem állíthatók.
     diary: {},         // date -> [ {id, mealId, name, amountG, unitLabel, nutrition:{kcal,prot,fat,carb,fiber,sugar,salt}, source, favorite} ]
     exercise: {},       // date -> [ {id,name,met,durationMin,kcal} ]
+    steps: {},          // date -> {count, kcal} — napi lépésszám, opcionális kézi bevitel (nem "sport")
     weight: [],         // [{date, kg}]
     water: {},          // date -> ml
     favorites: [],       // saved food refs {name,per100,unitHint}
@@ -1198,6 +1226,35 @@ function mergeBulkImportData(data){
       name:{de:'Wasser', en:'Water', hu:'Víz'},
       brand:'',
       per100:{kcal:0, prot:0, fat:0, carb:0, fiber:0, sugar:0, salt:0},
+      barcode:'',
+      tags:[]
+    });
+  }
+  saveDB();
+})();
+// A felhasználó kérésére (2026-12-25): két beépített saját termék a "Sült kacsa" tápértékeivel
+// (bőrrel és bőr nélkül, mert a kettő kalóriatartalma nagyon eltér), hogy ne kelljen az Open
+// Food Facts adatbázisban keresgetni egy pontos márka/változat nélkül megbízhatatlan találatot.
+// Csak egyszer fut le (DB.roastDuckAdded flag), utána a felhasználó szabadon törölheti/
+// szerkesztheti, nem kerül vissza.
+(function addBuiltInRoastDuckProducts(){
+  if(DB.roastDuckAdded) return;
+  DB.roastDuckAdded = true;
+  const already = DB.customFoods.some(f=>['sült kacsa (bőrrel)','ente gebraten (mit haut)','duck roasted (with skin)'].includes(nameKeyFor(f.name)));
+  if(!already){
+    DB.customFoods.push({
+      id:uid(),
+      name:{de:'Ente gebraten (mit Haut)', en:'Duck roasted (with skin)', hu:'Sült kacsa (bőrrel)'},
+      brand:'',
+      per100:{kcal:380, prot:21, fat:32, carb:0, fiber:0, sugar:0, salt:0.1},
+      barcode:'',
+      tags:[]
+    });
+    DB.customFoods.push({
+      id:uid(),
+      name:{de:'Ente gebraten (ohne Haut)', en:'Duck roasted (without skin)', hu:'Sült kacsa (bőr nélkül)'},
+      brand:'',
+      per100:{kcal:195, prot:24, fat:11, carb:0, fiber:0, sugar:0, salt:0.1},
       barcode:'',
       tags:[]
     });
@@ -1353,6 +1410,7 @@ de:{
   stats_title:'Statistiken','7days':'7 Tage','30days':'30 Tage','90days':'90 Tage',
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
+  steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
   settings:'Einstellungen', language:'Sprache', units:'Einheit', dark_mode:'Dunkelmodus', calorie_bank:'Kalorien-Bank (Woche)', reminder:'Tägliche Erinnerung',
@@ -1434,6 +1492,7 @@ en:{
   stats_title:'Statistics','7days':'7 days','30days':'30 days','90days':'90 days',
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
+  steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
   settings:'Settings', language:'Language', units:'Unit', dark_mode:'Dark mode', calorie_bank:'Weekly calorie bank', reminder:'Daily reminder',
@@ -1515,6 +1574,7 @@ hu:{
   stats_title:'Statisztikák','7days':'7 nap','30days':'30 nap','90days':'90 nap',
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
+  steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
   settings:'Beállítások', language:'Nyelv', units:'Mértékegység', dark_mode:'Sötét mód', calorie_bank:'Kalória-bank (heti)', reminder:'Napi emlékeztető',
@@ -1609,7 +1669,11 @@ const TAG_I18N = {
   'Tízórai és Uzsonna':{de:'Zwischenmahlzeit',en:'Snack'}, 'Ebéd és Vacsora':{de:'Mittag- und Abendessen',en:'Lunch and dinner'},
   'Reggeli vagy Tízórai és Uzsonna':{de:'Frühstück oder Zwischenmahlzeit',en:'Breakfast or snack'},
   'Reggeli vagy Vacsora':{de:'Frühstück oder Abendessen',en:'Breakfast or dinner'},
-  'Minden':{de:'Alle',en:'All'}, 'Második':{de:'Zweite',en:'Second'}
+  'Minden':{de:'Alle',en:'All'}, 'Második':{de:'Zweite',en:'Second'},
+  'Gyors (≤15 perc)':{de:'Schnell (≤15 Min.)',en:'Quick (≤15 min)'},
+  'Közepes (15–30 perc)':{de:'Mittel (15–30 Min.)',en:'Medium (15–30 min)'},
+  'Hosszú (30–60 perc)':{de:'Lang (30–60 Min.)',en:'Long (30–60 min)'},
+  'Nagyon hosszú (60+ perc)':{de:'Sehr lang (60+ Min.)',en:'Very long (60+ min)'}
 };
 function tagName(tag){ const l=DB.settings.lang||'de'; if(l==='hu') return tag; return (TAG_I18N[tag]&&TAG_I18N[tag][l]) || tag; }
 // A felhasználó kérésére (2026-12-25): az "ételfajta" (Art des Gerichts) választó végleges,
@@ -1618,6 +1682,11 @@ function tagName(tag){ const l=DB.settings.lang||'de'; if(l==='hu') return tag; 
 // Leves, Kenyér) vagy teljesen törölve lett a rendszerből (Főzni/Sütni kell), vagy átköltözött
 // önálló recept-kategóriává (Köret, Leves, Egytálétel, Hús, Vegetáriánus — ld. migrateRecipeCategoriesV2).
 const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres'];
+// A felhasználó kérésére (2026-12-25): harmadik, az elkészítési időt jelölő, EGYSZERES
+// választású dropdown a recept szerkesztőben (korábban ezt "majd később" szánta — ld.
+// "3. Összefoglaló.md", 5. pont). A választott érték a recept saját, önálló mezőjében
+// (r.prepTime) tárolódik, NEM az r.tags listában, mert ebből mindig csak egy lehet érvényes.
+const PREP_TIME_TAGS = ['Gyors (≤15 perc)','Közepes (15–30 perc)','Hosszú (30–60 perc)','Nagyon hosszú (60+ perc)'];
 function localizedName(val){
   if(typeof val === 'string') return val;
   if(val && typeof val === 'object') return val[DB.settings.lang] || val.hu || val.de || val.en || '';
@@ -1877,7 +1946,10 @@ function dayTotals(date){
   const ex = (DB.exercise[date]||[]).reduce((s,e)=>s+e.kcal,0);
   const alc = ((DB.alcohol&&DB.alcohol[date])||[]).reduce((s,e)=>s+e.kcal,0);
   t0.kcal += alc; // alcohol calories count toward consumed total, but not toward macro bars
-  return {food:t0, exercise:ex, alcohol:alc};
+  // Napi lépésszámhoz tartozó kalória — opcionális, kézzel megadott érték (DB.steps), nem
+  // "sport"-tétel, de a ténylegesen elégetett kalóriába (defícit-számításba) beleszámít.
+  const stepsKcal = ((DB.steps && DB.steps[date]) || {}).kcal || 0;
+  return {food:t0, exercise:ex, alcohol:alc, steps:stepsKcal};
 }
 function safeMinKcal(){ return (DB.profile && DB.profile.gender==='m') ? 1500 : 1200; }
 function calorieBankAdjustment(date){
@@ -1891,7 +1963,7 @@ function calorieBankAdjustment(date){
     const d2 = new Date(dt); d2.setDate(d2.getDate()-i);
     const ds = toLocalISODate(d2);
     const tt = dayTotals(ds);
-    const net = tt.food.kcal - tt.exercise;
+    const net = tt.food.kcal - tt.exercise - (tt.steps||0);
     bank += (goal - net);
   }
   return Math.round(bank*0.5); // dampen to half to avoid extreme swings
@@ -1907,7 +1979,12 @@ function renderDashboard(){
   const goalKcal = g.kcal + bank;
   const totals = dayTotals(viewDate);
   const consumed = totals.food.kcal;
-  const burned = totals.exercise;
+  // "burned" a defícit-számításhoz a sport ÉS az opcionális lépésszám-kalória együtt — de a
+  // "Sport" gyorsgomb (qb-exercise-val, lásd lejjebb) a felhasználó kérésére csak a tényleges
+  // sporttevékenységet mutatja, a lépésszám külön kártyán jelenik meg, nem keveredik vele.
+  const exerciseBurned = totals.exercise;
+  const stepsBurned = totals.steps||0;
+  const burned = exerciseBurned + stepsBurned;
   const remaining = Math.round(goalKcal - consumed + burned);
   document.getElementById('ring-remaining').textContent = fmtKcal(Math.max(remaining,0));
   const pct = Math.min(1, Math.max(0, consumed/(goalKcal+burned||1)));
@@ -1933,7 +2010,7 @@ function renderDashboard(){
   const lastW = DB.weight.length? DB.weight[DB.weight.length-1].kg : DB.profile.weight;
   document.getElementById('qb-weight-val').textContent = lastW+' kg';
   document.getElementById('qb-water-val').textContent = (DB.water[viewDate]||0)+' ml';
-  document.getElementById('qb-exercise-val').textContent = fmtKcal(burned);
+  document.getElementById('qb-exercise-val').textContent = fmtKcal(exerciseBurned);
   document.getElementById('qb-alcohol-val').textContent = fmtKcal(totals.alcohol||0);
 
   const swCard = document.getElementById('safety-warning-card');
@@ -1943,6 +2020,7 @@ function renderDashboard(){
   renderDaySummaryCard(burned, goalKcal, consumed);
   renderWeightProgressChart();
   renderActivitySport();
+  renderActivitySteps();
 
   // streak
   const streak = computeStreak();
@@ -2188,6 +2266,32 @@ document.getElementById('act-add-exercise').addEventListener('click',()=>{
   document.getElementById('ex-manual-kcal').value='';
   syncExTypeUI();
   openModal('modal-exercise');
+});
+
+// A felhasználó kérésére (2026-12-25): önálló, teljesen opcionális "napi lépésszám" kártya a
+// Sport & Bewegung szekción belül — NEM a DB.exercise tárban van, nem jelenik meg "sport"-
+// tételként a listában, csak egy kézzel megadható {count,kcal} pár naponta (DB.steps[viewDate]).
+// Ha a felhasználó üresen hagyja, az nem probléma: a dayTotals()/renderDashboard() 0-ként kezeli,
+// és semmi máshoz nincs kötve (pl. okosóra-szinkron nincs, csak kézi bevitel).
+function renderActivitySteps(){
+  const rec = (DB.steps && DB.steps[viewDate]) || {};
+  document.getElementById('act-steps-count').value = (rec.count!=null) ? rec.count : '';
+  document.getElementById('act-steps-kcal').value = (rec.kcal!=null) ? rec.kcal : '';
+}
+document.getElementById('act-steps-save').addEventListener('click',()=>{
+  const countVal = document.getElementById('act-steps-count').value;
+  const kcalVal = document.getElementById('act-steps-kcal').value;
+  const count = countVal===''? null : parseFloat(countVal);
+  const kcal = kcalVal===''? null : parseFloat(kcalVal);
+  if(!DB.steps) DB.steps = {};
+  if(count==null && kcal==null){
+    delete DB.steps[viewDate]; // mindkét mező üres -> nincs rögzített adat erre a napra, ez teljesen rendben van
+  } else {
+    DB.steps[viewDate] = {count: count||0, kcal: kcal||0};
+  }
+  saveDB();
+  renderDashboard();
+  toast(t('saved'));
 });
 
 /* ---------------- fab / quick add ---------------- */
@@ -3060,7 +3164,8 @@ function renderRecipesScreen(){
     const servingInfo = r.servingSize ? ` · 1× ${Math.round(r.servingSize)} g (${fmtKcal(r.per100.kcal*r.servingSize/100)})` : '';
     const catNames = (r.categories||[]).map(cid=>DB.recipeCategories.find(c=>c.id===cid)).filter(Boolean).map(mealName);
     const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
-    const tagsInfo = (r.tags&&r.tags.length) ? `<div class="rc-cats">${r.tags.map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}</div>` : '';
+    const prepTimePill = r.prepTime ? `<span class="pill">⏱ ${escapeHtml(tagName(r.prepTime))}</span>` : '';
+    const tagsInfo = (r.tags&&r.tags.length) || prepTimePill ? `<div class="rc-cats">${(r.tags||[]).map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}${prepTimePill}</div>` : '';
     card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(localizedName(r.name))}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
       <div class="rc-actions"><span data-dup="${r.id}" style="cursor:pointer;" title="${t('duplicate_recipe')}">⧉</span><span data-edit="${r.id}" style="cursor:pointer;">✎</span><span class="del" data-del="${r.id}">✕</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
@@ -3446,6 +3551,7 @@ let editingRecipeCategories = new Set(); // kiválasztott DB.recipeCategories id
 // "Második") továbbra is csak megőrződik mentéskor, a modal nem jeleníti meg és nem szerkeszti őket.
 let editingRecipeTypeTags = new Set();
 let editingRecipeOtherTags = [];
+let editingRecipePrepTime = null; // az elkészítési idő EGY kiválasztott értéke (vagy null), ld. PREP_TIME_TAGS
 let recipeIngRow = null; // the ingredient row waiting for a new custom product (created via the recipe modal) to land in it
 // A felhasználó kérésére (2026-12-25) a felső "nyers össztömeg" mező (rcp-totalmass) mostantól
 // MINDIG a hozzávalók összegével szinkronban van, kézi felülírás nincs — ezt a változót ezért
@@ -3504,6 +3610,27 @@ function updateRecipeTypeSummary(){
   const selected = RECIPE_TYPE_TAGS.filter(tag=>editingRecipeTypeTags.has(tag));
   summary.textContent = selected.length ? selected.map(tagName).join(', ') : t('select_placeholder');
 }
+// Az elkészítési idő dropdownja a kategória/ételfajta választókkal azonos .tagdd/.tagdd-item
+// UI-mintát használja, de EGYSZERES választású: egy új elem bepipálása leveszi a pipát a
+// korábban kiválasztottról (ezért a teljes panelt újrarajzoljuk minden váltáskor).
+function renderRecipePrepTimeSelect(){
+  const panel = document.getElementById('rcp-preptime-panel'); panel.innerHTML='';
+  PREP_TIME_TAGS.forEach(tag=>{
+    const item = document.createElement('label'); item.className='tagdd-item';
+    const checked = editingRecipePrepTime===tag;
+    item.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span>${escapeHtml(tagName(tag))}</span>`;
+    item.querySelector('input').addEventListener('change', (e)=>{
+      editingRecipePrepTime = e.target.checked ? tag : null;
+      renderRecipePrepTimeSelect();
+    });
+    panel.appendChild(item);
+  });
+  updateRecipePrepTimeSummary();
+}
+function updateRecipePrepTimeSummary(){
+  const summary = document.getElementById('rcp-preptime-summary');
+  summary.textContent = editingRecipePrepTime ? tagName(editingRecipePrepTime) : t('select_placeholder');
+}
 // Általános (bármelyik .tagdd dropdownra érvényes) nyitás/zárás logika — a kategória- és az
 // ételfajta-választó is ugyanezt a mintát használja, és bármely később hozzáadott .tagdd is
 // automatikusan működni fog vele.
@@ -3540,7 +3667,8 @@ function duplicateRecipe(id){
     image: r.image || null,
     servingSize: r.servingSize || null,
     categories: [...(r.categories||[])],
-    tags: [...(r.tags||[])]
+    tags: [...(r.tags||[])],
+    prepTime: r.prepTime || null
   };
   DB.recipes.push(copy);
   saveDB();
@@ -3568,6 +3696,7 @@ function openRecipeModal(id){
     // címke változatlanul megőrződik, csak nem jelenik meg a felületen.
     editingRecipeTypeTags = new Set((r.tags||[]).filter(tag=>RECIPE_TYPE_TAGS.includes(tag)));
     editingRecipeOtherTags = (r.tags||[]).filter(tag=>!RECIPE_TYPE_TAGS.includes(tag));
+    editingRecipePrepTime = r.prepTime || null;
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-finalmass').value='';
@@ -3580,9 +3709,11 @@ function openRecipeModal(id){
     editingRecipeCategories = new Set();
     editingRecipeTypeTags = new Set();
     editingRecipeOtherTags = [];
+    editingRecipePrepTime = null;
   }
   renderRecipeCatSelect();
   renderRecipeTypeSelect();
+  renderRecipePrepTimeSelect();
   showRecipeImagePreview(editingRecipeImage);
   updateRecipeSum();
   updateSoupHint();
@@ -3880,7 +4011,7 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
   const portions = parseFloat(document.getElementById('rcp-portions').value)||null;
   const totalPieces = parseFloat(document.getElementById('rcp-totalpieces').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: [...editingRecipeOtherTags, ...Array.from(editingRecipeTypeTags)]};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: [...editingRecipeOtherTags, ...Array.from(editingRecipeTypeTags)], prepTime: editingRecipePrepTime||null};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
