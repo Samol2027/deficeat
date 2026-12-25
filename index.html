@@ -729,7 +729,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     </div>
     <label data-i18n="recipe_name">Rezeptname</label><input type="text" id="rcp-name">
     <label data-i18n="recipe_category_label">Kategorien</label>
-    <div id="rcp-cat-select" style="margin-bottom:4px;"></div>
+    <div class="tagdd" style="margin-bottom:4px;">
+      <div class="tagdd-btn" id="rcp-cat-btn"><span id="rcp-cat-summary">Auswählen…</span><span>▾</span></div>
+      <div class="tagdd-panel" id="rcp-cat-panel"></div>
+    </div>
     <!-- A felhasználó kérésére (2026-12-25): második, szabadon pipálható chip-lista — "milyen
          fajta étel" (sós/édes/fűszeres/főzni-sütni kell/köret/hús stb.), a meglévő kategória-
          választó (Reggeli/Ebéd/Vacsora stb.) mellett, de attól elkülönítve. -->
@@ -3395,19 +3398,27 @@ let recipeMassAuto = true;
 // automatikusan előtölti, hogy kényelmes kiindulópont legyen — de amint a felhasználó
 // ténylegesen beír egy saját (lemért) értéket, ez a mező onnantól csak kézzel változik.
 let finalMassAuto = true;
+// A felhasználó kérésére (2026-12-25): a kategória-választó is a chip-sorból lenyíló
+// (dropdown) pipálható listává alakult, ugyanúgy, mint az "ételfajta" választó.
 function renderRecipeCatSelect(){
-  const el = document.getElementById('rcp-cat-select'); el.innerHTML='';
+  const panel = document.getElementById('rcp-cat-panel'); panel.innerHTML='';
   DB.recipeCategories.forEach(cat=>{
-    const chip = document.createElement('span');
-    chip.className = 'cat-chip' + (editingRecipeCategories.has(cat.id) ? ' active' : '');
-    chip.textContent = mealName(cat);
-    chip.addEventListener('click',()=>{
-      if(editingRecipeCategories.has(cat.id)) editingRecipeCategories.delete(cat.id);
-      else editingRecipeCategories.add(cat.id);
-      renderRecipeCatSelect();
+    const item = document.createElement('label'); item.className='tagdd-item';
+    const checked = editingRecipeCategories.has(cat.id);
+    item.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span>${escapeHtml(mealName(cat))}</span>`;
+    item.querySelector('input').addEventListener('change', (e)=>{
+      if(e.target.checked) editingRecipeCategories.add(cat.id);
+      else editingRecipeCategories.delete(cat.id);
+      updateRecipeCatSummary();
     });
-    el.appendChild(chip);
+    panel.appendChild(item);
   });
+  updateRecipeCatSummary();
+}
+function updateRecipeCatSummary(){
+  const summary = document.getElementById('rcp-cat-summary');
+  const selected = DB.recipeCategories.filter(cat=>editingRecipeCategories.has(cat.id)).map(mealName);
+  summary.textContent = selected.length ? selected.join(', ') : t('select_placeholder');
 }
 // A felhasználó kérésére (2026-12-25): a korábbi chip-sor helyett valódi lenyíló (dropdown)
 // pipálható lista — a gomb a kiválasztott cimkéket mutatja (vagy egy helykitöltő szöveget,
@@ -3434,14 +3445,22 @@ function updateRecipeTypeSummary(){
   const selected = RECIPE_TYPE_TAGS.filter(tag=>editingRecipeTypeTags.has(tag));
   summary.textContent = selected.length ? selected.map(tagName).join(', ') : t('select_placeholder');
 }
-document.getElementById('rcp-type-btn').addEventListener('click',(ev)=>{
-  ev.stopPropagation();
-  document.getElementById('rcp-type-panel').classList.toggle('show');
+// Általános (bármelyik .tagdd dropdownra érvényes) nyitás/zárás logika — a kategória- és az
+// ételfajta-választó is ugyanezt a mintát használja, és bármely később hozzáadott .tagdd is
+// automatikusan működni fog vele.
+document.querySelectorAll('.tagdd-btn').forEach(btn=>{
+  btn.addEventListener('click',(ev)=>{
+    ev.stopPropagation();
+    const panel = btn.nextElementSibling;
+    const wasOpen = panel.classList.contains('show');
+    document.querySelectorAll('.tagdd-panel.show').forEach(p=>p.classList.remove('show'));
+    if(!wasOpen) panel.classList.add('show');
+  });
 });
 // Kattintás a dropdownon kívül bárhol bezárja — a felugró listák megszokott viselkedése.
 document.addEventListener('click',(ev)=>{
-  const panel = document.getElementById('rcp-type-panel');
-  if(panel && panel.classList.contains('show') && !ev.target.closest('.tagdd')) panel.classList.remove('show');
+  if(ev.target.closest('.tagdd')) return;
+  document.querySelectorAll('.tagdd-panel.show').forEach(p=>p.classList.remove('show'));
 });
 // Lemásolja a megadott receptet egy új, önálló recept-tételbe (új id, a névhez fűzött
 // "(Kopie)"/"(Copy)"/"(Másolat)" toldalékkal), majd azonnal megnyitja szerkesztésre — így pl.
