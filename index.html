@@ -658,6 +658,12 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div id="search-results" style="min-height:40px;"></div>
     </div>
     <div id="pane-own" style="display:none;">
+      <!-- A felhasználó kérésére (2026-12-25): amikor egy konkrét étkezés (pl. Reggeli) "+"
+           gombjából nyitjuk meg a keresőt, ez a legördülő alapból az ahhoz a kategóriához
+           tartozó recept-kategóriára szűr (ld. MEAL_TO_RECIPE_CAT), de bármikor átválthatunk
+           "Alle"-re vagy másik kategóriára — teljesen önálló attól a legördülőtől, ami a
+           Rezepte fő képernyőn van (nem befolyásolják egymást). -->
+      <select id="own-recipe-cat-select" style="margin-bottom:8px;"></select>
       <div id="own-list"></div>
     </div>
     <div id="pane-barcode" style="display:none;">
@@ -1701,6 +1707,12 @@ const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres'];
 // "3. Összefoglaló.md", 5. pont). A választott érték a recept saját, önálló mezőjében
 // (r.prepTime) tárolódik, NEM az r.tags listában, mert ebből mindig csak egy lehet érvényes.
 const PREP_TIME_TAGS = ['Gyors (≤15 perc)','Közepes (15–30 perc)','Hosszú (30–60 perc)','Nagyon hosszú (60+ perc)'];
+// A felhasználó kérésére (2026-12-25): a keresőablak "Rezepte" fülén, ha egy konkrét étkezés
+// (pl. Reggeli) "+" gombjából nyitjuk meg, alapból az ennek megfelelő recept-kategóriára
+// szűrünk — ez a leképezés a DB.mealCategories alapértelmezett 4 id-jét köti a megfelelő,
+// szintén alapértelmezett DB.recipeCategories id-khez. Egy a felhasználó által újonnan
+// létrehozott, egyedi étkezés-kategóriához nincs megfelelés, ott a szűrő "Alle" marad.
+const MEAL_TO_RECIPE_CAT = {breakfast:'rcat_breakfast', lunch:'rcat_lunch', dinner:'rcat_dinner', snack:'rcat_snack'};
 // A felhasználó kérésére (2026-12-25): a kajas.xlsx-importból sok receptnél maradt olyan szabad
 // szöveges címke (r.tags elem), ami NEM szerepel a RECIPE_TYPE_TAGS ("Art des Gerichts") fix
 // listájában, és NEM is kezelhető sehol a felületen — mégis pill-ként megjelent a recept-
@@ -3157,6 +3169,11 @@ function openSearchModal(mealId, fixedContext){
     row.style.display = '';
     ctx.style.display = 'none';
   }
+  // A felhasználó kérésére (2026-12-25): ha egy konkrét étkezés "+" gombjából nyitottuk meg
+  // (fixedContext), a "Rezepte" fül alapból az annak megfelelő recept-kategóriára szűr (ld.
+  // MEAL_TO_RECIPE_CAT); a FAB-/szabadon választható gombból nyitva (nincs fixedContext, vagy
+  // nincs megfelelő leképezés) marad "Alle". A felhasználó a legördülőből bármikor átválthat.
+  ownRecipeCatFilter = fixedContext ? (MEAL_TO_RECIPE_CAT[searchTargetMeal] || null) : null;
   setSearchTab('all');
   openModal('modal-search');
   document.getElementById('search-input').focus();
@@ -3232,13 +3249,24 @@ function favoriteOffProduct(p, per100){
 function pieceGramsOf(r){
   return (r.totalPieces>0 && r.totalMass>0) ? r.totalMass/r.totalPieces : undefined;
 }
+// A felhasználó kérésére (2026-12-25): a keresőablak "Rezepte" fülének saját, a fő Rezepte
+// képernyőtől (recipeCategoryFilter) teljesen független kategória-szűrője. null = "Alle".
+let ownRecipeCatFilter = null;
+function populateOwnRecipeCatSelect(){
+  const sel = document.getElementById('own-recipe-cat-select');
+  sel.innerHTML = `<option value="">${t('tab_all')}</option>` + DB.recipeCategories.map(cat=>`<option value="${cat.id}">${escapeHtml(mealName(cat))}</option>`).join('');
+  sel.value = ownRecipeCatFilter || '';
+}
+document.getElementById('own-recipe-cat-select').addEventListener('change', e=>{ ownRecipeCatFilter = e.target.value || null; renderOwnList(); });
 function renderOwnList(){
   const el = document.getElementById('own-list'); el.innerHTML='';
+  populateOwnRecipeCatSelect();
   const coll = nameCollator();
   const sortedRecipes = [...DB.recipes]
     .filter(r=>(r.ingredients||[]).length>=2)
+    .filter(r=>ownRecipeCatFilter===null || (r.categories||[]).includes(ownRecipeCatFilter))
     .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
-  if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t('own_recipes_empty')}</div>`; return; }
+  if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t(ownRecipeCatFilter!==null ? 'no_recipes_in_cat' : 'own_recipes_empty')}</div>`; return; }
   sortedRecipes.forEach(r=>{
     const row = document.createElement('div'); row.className='searchresult';
     const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
