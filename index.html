@@ -173,6 +173,15 @@ input:checked+.slider:before{transform:translateX(18px);}
 .ingredient-row .ing-stats .mb{font-size:11px;}
 .ic-del{background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;flex:none;}
 .linklike{color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;}
+/* Saját hónap-nézetű dátum-választó naptár (modal-datepicker) — a natív <input type="date">
+   helyett, mert ebbe be tudunk építeni egy "Ma" gyorsgombot is. */
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.dp-weekday{font-size:11px;color:var(--muted);text-align:center;padding:4px 0;}
+.dp-day{text-align:center;padding:9px 0;border-radius:8px;cursor:pointer;font-size:13.5px;-webkit-tap-highlight-color:transparent;}
+.dp-day:active{background:var(--bg);}
+.dp-day.today{border:1px solid var(--accent);font-weight:700;}
+.dp-day.selected{background:var(--accent);color:#fff;font-weight:700;}
+.dp-day.other-month{color:var(--muted);opacity:.35;}
 .linklike-btn{background:none;border:none;padding:0;color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;font-family:inherit;}
 #app-splash{position:fixed;inset:0;z-index:9999;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;}
 #app-splash img{width:140px;height:140px;border-radius:32px;box-shadow:0 10px 28px rgba(0,0,0,.25);}
@@ -290,16 +299,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="screen" style="display:block;padding:0 0 0;">
       <div class="datebar" style="padding:0 16px;">
         <button id="date-prev">‹</button>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-          <!-- Rákattintva egy natív naptár-választó nyílik (date-jump, lentebb), hogy ne kelljen
-               sokszor a ‹/› nyílra kattintani évekkel korábbi/későbbi dátum eléréséhez. -->
-          <div class="daylabel" id="date-label" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" title="📅">Heute</div>
-          <!-- Csak akkor látszik, ha nem a mai napot nézzük — egy kattintással vissza a mai napra. -->
-          <span class="linklike" id="date-today-btn" style="display:none;font-size:11px;">📍 Heute</span>
-        </div>
+        <!-- Rákattintva egy saját, beépített naptár-választó (modal-datepicker) nyílik meg,
+             amiben a "Ma" gomb is benne van — ld. lentebb. -->
+        <div class="daylabel" id="date-label" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;" title="📅">Heute</div>
         <button id="date-next">›</button>
       </div>
-      <input type="date" id="date-jump" style="position:absolute;opacity:0;width:0;height:0;border:none;pointer-events:none;">
     </div>
     <div style="padding:0 16px;">
       <!-- Napi Motiváció: a felhasználó kérésére (2026-12-25) a korábban a Tageszusammenfassung
@@ -539,6 +543,30 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
+</div>
+
+<!-- ============ SAJÁT DÁTUM-VÁLASZTÓ NAPTÁR ============ -->
+<!-- A natív <input type="date"> helyett saját, kis hónap-nézetű naptár, mert abba be lehet
+     építeni egy "Ma" gyorsgombot is (a natív böngésző-naptárba nem lehetne beletenni). -->
+<div class="modal-bg" id="modal-datepicker">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="row">
+      <h2 data-i18n="pick_date">Datum wählen</h2>
+      <span class="icon-btn" id="dp-close">✕</span>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span class="linklike" id="dp-prev-year" style="font-size:13px;">«</span>
+      <button class="icon-btn" id="dp-prev-month">‹</button>
+      <span id="dp-month-label" style="font-weight:700;font-size:14px;"></span>
+      <button class="icon-btn" id="dp-next-month">›</button>
+      <span class="linklike" id="dp-next-year" style="font-size:13px;">»</span>
+    </div>
+    <div class="row" style="justify-content:center;margin-bottom:10px;">
+      <span class="linklike" id="dp-today-btn">📍 <span data-i18n="today">Heute</span></span>
+    </div>
+    <div id="dp-grid" class="dp-grid"></div>
+  </div>
 </div>
 
 <!-- ============ SEARCH / ADD FOOD MODAL ============ -->
@@ -1191,7 +1219,7 @@ de:{
   privacy_title:'Datenschutzerklärung',
   privacy_text:'DEFICEAT speichert alle Nutzer-, Ernährungs- und Gesundheitsdaten (Gewicht, Kalorien, Mahlzeiten) ausschließlich lokal im Speicher deines Browsers (localStorage). Es findet keine Übertragung an eigene Server statt und es ist kein Konto erforderlich. Bei der Lebensmittelsuche werden Suchanfragen an die Open-Food-Facts-API (gemeinnütziges EU-Projekt) gesendet, um Produktdaten abzurufen. Du hast jederzeit das Recht auf Auskunft, Berichtigung, Löschung (Funktion „Alle Daten löschen") und Datenübertragbarkeit (Funktion „Daten exportieren", JSON-Format gemäß Art. 20 DSGVO). Da keine Konten existieren, liegt die Datensicherung in deiner Verantwortung – nutze regelmäßig die Export-Funktion.',
   good_morning:'Guten Morgen!', good_day:'Hallo!', good_evening:'Guten Abend!',
-  today:'Heute', yesterday:'Gestern', kcal_remaining:'kcal übrig', kcal_over:'kcal über Ziel',
+  today:'Heute', yesterday:'Gestern', kcal_remaining:'kcal übrig', kcal_over:'kcal über Ziel', pick_date:'Datum wählen',
   no_entries:'Noch keine Einträge', delete_confirm:'Wirklich löschen?', delete_all_confirm:'Wirklich ALLE Daten unwiderruflich löschen? Exportiere vorher ein Backup!',
   saved:'Gespeichert', deleted:'Gelöscht', added:'Hinzugefügt', exported:'Export heruntergeladen', imported:'Import erfolgreich',
   streak:'Tage-Serie', days:'Tage', normal:'Normal', underweight:'Untergewicht', overweight:'Übergewicht', obese:'Adipositas',
@@ -1271,7 +1299,7 @@ en:{
   privacy_title:'Privacy policy',
   privacy_text:'DEFICEAT stores all user, nutrition and health data (weight, calories, meals) locally in your browser storage only. No data is sent to any own server and no account is required. Food search sends queries to the Open Food Facts API (non-profit EU project) to fetch product data. You can access, correct, delete ("Delete all data") and export your data ("Export data", JSON per GDPR Art. 20) at any time. Since there are no accounts, backing up your data is your responsibility — use the export function regularly.',
   good_morning:'Good morning!', good_day:'Hello!', good_evening:'Good evening!',
-  today:'Today', yesterday:'Yesterday', kcal_remaining:'kcal left', kcal_over:'kcal over goal',
+  today:'Today', yesterday:'Yesterday', kcal_remaining:'kcal left', kcal_over:'kcal over goal', pick_date:'Pick a date',
   no_entries:'No entries yet', delete_confirm:'Really delete?', delete_all_confirm:'Really delete ALL data permanently? Export a backup first!',
   saved:'Saved', deleted:'Deleted', added:'Added', exported:'Export downloaded', imported:'Import successful',
   streak:'Day streak', days:'days', normal:'Normal', underweight:'Underweight', overweight:'Overweight', obese:'Obese',
@@ -1351,7 +1379,7 @@ hu:{
   privacy_title:'Adatvédelmi tájékoztató',
   privacy_text:'A DEFICEAT minden felhasználói, étrendi és egészségügyi adatot (testsúly, kalória, étkezések) kizárólag a böngésződ helyi tárhelyén (localStorage) tárol. Nem történik adattovábbítás saját szerverek felé, és fiók sem szükséges. Az élelmiszerkeresés során a keresési kérések az Open Food Facts API-hoz (nonprofit uniós projekt) kerülnek elküldésre a termékadatok lekéréséhez. Bármikor jogod van a betekintéshez, helyesbítéshez, törléshez ("Összes adat törlése" funkció) és adathordozhatósághoz ("Adatok exportálása" funkció, JSON formátum a GDPR 20. cikke szerint). Mivel nincs fiók, az adatmentés a te felelősséged – használd rendszeresen az exportálás funkciót.',
   good_morning:'Jó reggelt!', good_day:'Szia!', good_evening:'Jó estét!',
-  today:'Ma', yesterday:'Tegnap', kcal_remaining:'kcal maradt', kcal_over:'kcal a cél felett',
+  today:'Ma', yesterday:'Tegnap', kcal_remaining:'kcal maradt', kcal_over:'kcal a cél felett', pick_date:'Dátum kiválasztása',
   no_entries:'Még nincs bejegyzés', delete_confirm:'Biztosan törlöd?', delete_all_confirm:'Biztosan véglegesen törlöd AZ ÖSSZES adatot? Előtte exportálj egy biztonsági mentést!',
   saved:'Mentve', deleted:'Törölve', added:'Hozzáadva', exported:'Export letöltve', imported:'Sikeres importálás',
   streak:'Napok sorozata', days:'nap', normal:'Normál', underweight:'Alultápláltság', overweight:'Túlsúly', obese:'Elhízás',
@@ -1566,19 +1594,53 @@ function fmtDateLabel(d){
 }
 document.getElementById('date-prev').addEventListener('click',()=>{ shiftDate(-1); });
 document.getElementById('date-next').addEventListener('click',()=>{ shiftDate(1); });
-// A "Heute"/dátum felirat rákattintva egy natív naptár-választót nyit meg (date-jump input),
-// amivel akár évekkel korábbi vagy későbbi dátumra is egy lépésben ugorhatunk — nem kell
-// sokszor a ‹/› nyílra kattintani. Nincs min/max korlát, bármeddig vissza vagy előre mehet.
+// A "Heute"/dátum felirat rákattintva a saját, beépített dátum-választó naptárat (modal-datepicker)
+// nyitja meg — ebbe (a natív böngésző-naptárral ellentétben) bele tudtunk építeni egy "Ma"
+// gyorsgombot is, a felhasználó kérésére. Nincs korlát, bármeddig vissza vagy előre lehet lapozni.
+let dpMonth = null; // az aktuálisan megjelenített hónap első napja (Date objektum)
 document.getElementById('date-label').addEventListener('click',()=>{
-  const inp = document.getElementById('date-jump');
-  inp.value = viewDate;
-  if(inp.showPicker){ inp.showPicker(); } else { inp.style.pointerEvents='auto'; inp.click(); }
+  dpMonth = new Date(viewDate+'T00:00:00'); dpMonth.setDate(1);
+  renderDatePicker();
+  openModal('modal-datepicker');
 });
-document.getElementById('date-jump').addEventListener('change', e=>{
-  if(e.target.value){ viewDate = e.target.value; renderDashboard(); }
+document.getElementById('dp-close').addEventListener('click',()=>closeModal('modal-datepicker'));
+document.getElementById('dp-prev-month').addEventListener('click',()=>{ dpMonth.setMonth(dpMonth.getMonth()-1); renderDatePicker(); });
+document.getElementById('dp-next-month').addEventListener('click',()=>{ dpMonth.setMonth(dpMonth.getMonth()+1); renderDatePicker(); });
+document.getElementById('dp-prev-year').addEventListener('click',()=>{ dpMonth.setFullYear(dpMonth.getFullYear()-1); renderDatePicker(); });
+document.getElementById('dp-next-year').addEventListener('click',()=>{ dpMonth.setFullYear(dpMonth.getFullYear()+1); renderDatePicker(); });
+document.getElementById('dp-today-btn').addEventListener('click',()=>{
+  viewDate = todayStr();
+  closeModal('modal-datepicker');
+  renderDashboard();
 });
-// Egy kattintással vissza a mai napra (a gomb csak akkor látszik, ha épp nem a mai napot nézzük).
-document.getElementById('date-today-btn').addEventListener('click',()=>{ viewDate = todayStr(); renderDashboard(); });
+function renderDatePicker(){
+  const lang = DB.settings.lang||'de';
+  document.getElementById('dp-month-label').textContent = dpMonth.toLocaleDateString(localeTag(), {month:'long', year:'numeric'});
+  const grid = document.getElementById('dp-grid'); grid.innerHTML='';
+  WEEKDAY_SHORT[lang].forEach(w=>{
+    const d = document.createElement('div'); d.className='dp-weekday'; d.textContent=w;
+    grid.appendChild(d);
+  });
+  const startOffset = (dpMonth.getDay()+6)%7; // hétfő=0 ... vasárnap=6
+  const gridStart = new Date(dpMonth); gridStart.setDate(gridStart.getDate()-startOffset);
+  const today = todayStr();
+  for(let i=0;i<42;i++){
+    const d = new Date(gridStart); d.setDate(gridStart.getDate()+i);
+    const ds = toLocalISODate(d);
+    const cell = document.createElement('div');
+    cell.className = 'dp-day'
+      + (d.getMonth()!==dpMonth.getMonth() ? ' other-month' : '')
+      + (ds===today ? ' today' : '')
+      + (ds===viewDate ? ' selected' : '');
+    cell.textContent = d.getDate();
+    cell.addEventListener('click',()=>{
+      viewDate = ds;
+      closeModal('modal-datepicker');
+      renderDashboard();
+    });
+    grid.appendChild(cell);
+  }
+}
 function shiftDate(delta){
   const dt = new Date(viewDate+'T00:00:00'); dt.setDate(dt.getDate()+delta);
   viewDate = toLocalISODate(dt);
@@ -1633,9 +1695,6 @@ function calorieBankAdjustment(date){
 function renderDashboard(){
   if(!DB.profile) return;
   document.getElementById('date-label').textContent = fmtDateLabel(viewDate);
-  const todayBtn = document.getElementById('date-today-btn');
-  todayBtn.style.display = (viewDate!==todayStr()) ? 'inline' : 'none';
-  todayBtn.textContent = '📍 ' + t('today');
   document.getElementById('search-date').value = viewDate;
   renderGreeting();
   renderDailyMotivation();
