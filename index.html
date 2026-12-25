@@ -440,7 +440,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
            a testméretek-kártya rejtés/mutatás logikájához. -->
       <div class="card" id="steps-chart-card" style="display:none;"><div class="section-title" data-i18n="steps_trend">Schritteverlauf</div><div class="chart-wrap"><canvas id="chart-steps"></canvas></div></div>
       <div class="card" id="plateau-card" style="display:none;"></div>
-      <div class="card" id="measurements-chart-card" style="display:none;"><div class="section-title" data-i18n="measurements_title">Körpermaße &amp; Fortschrittsfotos</div><div class="chart-wrap"><canvas id="chart-measurements"></canvas></div></div>
+      <!-- A felhasználó kérésére (2026-12-25): korábban ez a kártya TELJESEN eltűnt, ha a
+           kiválasztott időszakban 2-nél kevesebb testméret-bejegyzés volt — ez megtévesztő volt
+           (a felhasználó nem találta a diagramot, pedig már felvitt egy mérést). Mostantól legalább
+           1 (összesen, bármikor rögzített) mérés esetén látszik a kártya: ha még nincs elég adat a
+           trendhez, egy segítő üzenetet mutat ("Még N mérés kell..."), a diagram csak 2+ méréstől
+           jelenik meg ugyanabban az időszakban. -->
+      <div class="card" id="measurements-chart-card" style="display:none;"><div class="section-title" data-i18n="measurements_title">Körpermaße &amp; Fortschrittsfotos</div><div id="measurements-chart-msg" class="help" style="display:none;"></div><div class="chart-wrap" id="measurements-chart-wrap"><canvas id="chart-measurements"></canvas></div></div>
     </div>
   </div>
 
@@ -1573,7 +1579,7 @@ de:{
   plateau_gain:'Dein Gewicht hat sich in den letzten Wochen trotz Kalorienüberschuss kaum verändert. Erwäge, deine Ziele in Profil → „Ziele neu berechnen" zu aktualisieren.',
   plateau_none:'Kein Plateau erkannt — weiter so!', plateau_need_data:'Noch nicht genug Daten (mind. 10 Gewichtseinträge in 14 Tagen nötig).', plateau_rate_info:'(Tatsächlich: {actual} kg/Woche, Ziel: {goal} kg/Woche)', weight_progress_title:'Gewichtsverlauf seit Start', target_pace:'Soll-Tempo', milestone_reached:'🎉 Meilenstein erreicht: {kg} kg Fortschritt in Richtung deines Ziels!', steps_milestone_reached:'🔥 {n} Tage in Folge dein Schrittziel erreicht!',
   weekly_avg:'7-Tage-Durchschnitt', measurements_title:'Körpermaße & Fortschrittsfotos', waist:'Taille (cm)', hips:'Hüfte (cm)', chest:'Brust (cm)', arm:'Arm (cm)', thigh:'Oberschenkel (cm)',
-  add_measurement:'Maße erfassen', measurement_saved:'Maße gespeichert', no_measurements:'Noch keine Maße erfasst.', since_first:'seit erster Messung',
+  add_measurement:'Maße erfassen', measurement_saved:'Maße gespeichert', no_measurements:'Noch keine Maße erfasst.', since_first:'seit erster Messung', measurements_need_more:'Noch {n} Messung(en) im gewählten Zeitraum nötig, um einen Verlauf anzuzeigen.',
   progress_photos:'Fortschrittsfotos', add_photo:'+ Foto hinzufügen', no_photos:'Noch keine Fotos.', photos_privacy_note:'Fotos werden nur lokal auf deinem Gerät gespeichert.',
   alcohol_title:'Alkohol erfassen', alcohol_short:'Alkohol', beer:'Bier (0,5l)', wine:'Wein (0,2l)', spirit:'Spirituose (4cl)', custom_drink:'Eigenes Getränk',
   hunger_label:'Hungergefühl vor dem Essen (optional)', hunger_1:'Sehr hungrig', hunger_2:'Hungrig', hunger_3:'Neutral', hunger_4:'Satt', hunger_5:'Sehr satt/voll',
@@ -1666,7 +1672,7 @@ en:{
   plateau_gain:'Your weight has barely changed in recent weeks despite a calorie surplus. Consider updating your goals under Profile → "Recalculate goals".',
   plateau_none:'No plateau detected — keep going!', plateau_need_data:'Not enough data yet (at least 10 weight entries in 14 days needed).', plateau_rate_info:'(Actual: {actual} kg/week, goal: {goal} kg/week)', weight_progress_title:'Weight trend since start', target_pace:'Target pace', milestone_reached:'🎉 Milestone reached: {kg} kg progress toward your goal!', steps_milestone_reached:'🔥 {n} days in a row hitting your step goal!',
   weekly_avg:'7-day average', measurements_title:'Body measurements & progress photos', waist:'Waist (cm)', hips:'Hips (cm)', chest:'Chest (cm)', arm:'Arm (cm)', thigh:'Thigh (cm)',
-  add_measurement:'Log measurements', measurement_saved:'Measurements saved', no_measurements:'No measurements yet.', since_first:'since first measurement',
+  add_measurement:'Log measurements', measurement_saved:'Measurements saved', no_measurements:'No measurements yet.', since_first:'since first measurement', measurements_need_more:'{n} more measurement(s) needed in this time range to show a trend.',
   progress_photos:'Progress photos', add_photo:'+ Add photo', no_photos:'No photos yet.', photos_privacy_note:'Photos are stored locally on your device only.',
   alcohol_title:'Log alcohol', alcohol_short:'Alcohol', beer:'Beer (0.5l)', wine:'Wine (0.2l)', spirit:'Spirit (4cl)', custom_drink:'Custom drink',
   hunger_label:'Hunger level before eating (optional)', hunger_1:'Very hungry', hunger_2:'Hungry', hunger_3:'Neutral', hunger_4:'Full', hunger_5:'Very full',
@@ -1759,7 +1765,7 @@ hu:{
   plateau_gain:'A testsúlyod az elmúlt hetekben alig változott a kalóriatöbblet ellenére. Fontold meg a céljaid frissítését a Profil → „Célok újraszámítása" menüben.',
   plateau_none:'Nem észlelhető plató — csak így tovább!', plateau_need_data:'Még nincs elég adat (14 napon belül legalább 10 testsúlybejegyzés szükséges).', plateau_rate_info:'(Tényleges ütem: {actual} kg/hét, cél: {goal} kg/hét)', weight_progress_title:'Testsúly alakulása a kezdetektől', target_pace:'Cél-ütem', milestone_reached:'🎉 Mérföldkő elérve: {kg} kg haladás a célod felé!', steps_milestone_reached:'🔥 {n} napja egymás után eléred a lépéscélodat!',
   weekly_avg:'7 napos átlag', measurements_title:'Testméretek & haladási fotók', waist:'Derék (cm)', hips:'Csípő (cm)', chest:'Mellkas (cm)', arm:'Kar (cm)', thigh:'Comb (cm)',
-  add_measurement:'Méretek rögzítése', measurement_saved:'Méretek mentve', no_measurements:'Még nincsenek rögzített méretek.', since_first:'az első mérés óta',
+  add_measurement:'Méretek rögzítése', measurement_saved:'Méretek mentve', no_measurements:'Még nincsenek rögzített méretek.', since_first:'az első mérés óta', measurements_need_more:'Még {n} mérés szükséges a kiválasztott időszakban a trend megjelenítéséhez.',
   progress_photos:'Haladási fotók', add_photo:'+ Fotó hozzáadása', no_photos:'Még nincsenek fotók.', photos_privacy_note:'A fotók kizárólag a készülékeden, helyben tárolódnak.',
   alcohol_title:'Alkohol rögzítése', alcohol_short:'Alkohol', beer:'Sör (0,5l)', wine:'Bor (0,2l)', spirit:'Tömény ital (4cl)', custom_drink:'Saját ital',
   hunger_label:'Éhségérzet evés előtt (opcionális)', hunger_1:'Nagyon éhes', hunger_2:'Éhes', hunger_3:'Semleges', hunger_4:'Jóllakott', hunger_5:'Nagyon jóllakott/tele',
@@ -4561,9 +4567,21 @@ function renderStepsChart(dates, labels){
 }
 function renderMeasurementsChart(dates, labels){
   const card = document.getElementById('measurements-chart-card');
+  const msgEl = document.getElementById('measurements-chart-msg');
+  const wrapEl = document.getElementById('measurements-chart-wrap');
   const relevant = DB.measurements.filter(m=>dates.includes(m.date));
-  if(relevant.length<2){ card.style.display='none'; return; }
+  if(DB.measurements.length===0){ card.style.display='none'; return; } // még egyáltalán nincs rögzített mérés
   card.style.display='block';
+  if(relevant.length<2){
+    // Legalább 1 mérés már van (összesen), de a kiválasztott időszakban még nincs elég a trendhez —
+    // ne tűnjön el a kártya nyomtalanul, inkább jelezzük, mennyi hiányzik még.
+    msgEl.style.display='block';
+    msgEl.textContent = t('measurements_need_more').replace('{n}', 2-relevant.length);
+    wrapEl.style.display='none';
+    return;
+  }
+  msgEl.style.display='none';
+  wrapEl.style.display='';
   const ctx = document.getElementById('chart-measurements').getContext('2d');
   if(chartMeasurements) chartMeasurements.destroy();
   const series = ['waist','hips','chest','arm','thigh'];
