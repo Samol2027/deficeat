@@ -1110,6 +1110,27 @@ function mergeBulkImportData(data){
   DB.kajasNamesLocalized2 = true;
   saveDB();
 })();
+// A felhasználó kérésére (2026-12-25): egy beépített, 0 tápértékű "Víz" saját termék, hogy
+// recepteknél (pl. levesek felöntéséhez) ne kelljen az Open Food Facts adatbázisban keresgetni
+// egy "víz" terméket (ami gyakran ásványvíz-márkaként jön fel, felesleges adatokkal). Csak
+// egyszer fut le (DB.waterProductAdded flag), utána a felhasználó szabadon törölheti/szerkesztheti,
+// nem kerül vissza. Ha már létezik egy "víz"/"wasser"/"water" nevű saját termék, nem duplikáljuk.
+(function addBuiltInWaterProduct(){
+  if(DB.waterProductAdded) return;
+  DB.waterProductAdded = true;
+  const already = DB.customFoods.some(f=>['víz','wasser','water'].includes(nameKeyFor(f.name)));
+  if(!already){
+    DB.customFoods.push({
+      id:uid(),
+      name:{de:'Wasser', en:'Water', hu:'Víz'},
+      brand:'',
+      per100:{kcal:0, prot:0, fat:0, carb:0, fiber:0, sugar:0, salt:0},
+      barcode:'',
+      tags:[]
+    });
+  }
+  saveDB();
+})();
 
 /* ---------------- daily motivational quotes ---------------- */
 const MOTIVATION_QUOTES = {
