@@ -635,17 +635,18 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="modal-handle"></div>
     <h2 data-i18n="add_exercise">Sport hinzufügen</h2>
     <label data-i18n="exercise_type">Art</label>
-    <div class="grid2">
-      <select id="ex-type"></select>
-      <div style="display:flex;align-items:center;font-size:12.5px;">
-        <span data-i18n="auto_calc_calories">Automatisch berechnete Kalorien</span>:&nbsp;<b id="ex-auto-kcal">0</b>&nbsp;kcal
-      </div>
-    </div>
+    <select id="ex-type"></select>
     <div id="ex-custom-met-wrap" style="display:none;">
       <label data-i18n="custom_name">Eigene Bezeichnung</label><input type="text" id="ex-custom-name">
       <label data-i18n="met_value">MET-Wert</label><input type="number" id="ex-custom-met" step="0.1">
     </div>
-    <label data-i18n="duration_min">Dauer (Minuten)</label><input type="number" id="ex-duration" value="30">
+    <label data-i18n="duration_min">Dauer (Minuten)</label>
+    <div class="grid2">
+      <input type="number" id="ex-duration" value="30">
+      <div style="display:flex;align-items:center;font-size:12.5px;">
+        <span data-i18n="auto_calc_calories">Automatisch berechnete Kalorien</span>:&nbsp;<b id="ex-auto-kcal">0</b>&nbsp;kcal
+      </div>
+    </div>
     <label data-i18n="manual_override">Oder manuell Kalorien eingeben</label>
     <div class="grid2">
       <input type="number" id="ex-manual-kcal" placeholder="optional">
