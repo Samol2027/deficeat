@@ -3435,6 +3435,15 @@ let searchKcalMin = null, searchKcalMax = null;
 function kcalFilterPass(kcal){
   return (searchKcalMin==null || kcal>=searchKcalMin) && (searchKcalMax==null || kcal<=searchKcalMax);
 }
+// A felhasználó kérésére (2026-12-26): a Tervező kalória-szűrője recepteknél NEM a 100 g-ra
+// vetített sűrűséget, hanem a recept TÉNYLEGES, megadott adagjának (servingSize) teljes
+// kalóriatartalmát nézi — hiszen a cél a napi kalóriakeret gyors összeállítása, nem a sűrűség
+// összehasonlítása. Ha a receptnél nincs megadva adagméret, 100 g-os adaggal számolunk (ekkor
+// a kettő megegyezik).
+function recipeServingKcal(r){
+  const grams = r.servingSize || 100;
+  return r.per100.kcal * (grams/100);
+}
 function rerunActiveSearchView(){
   const activeTab = document.querySelector('.s-tab.active');
   const q = document.getElementById('search-input').value.trim();
@@ -3535,7 +3544,7 @@ function renderOwnList(){
   const sortedRecipes = [...DB.recipes]
     .filter(r=>(r.ingredients||[]).length>=2)
     .filter(r=>ownRecipeCatFilter===null || (r.categories||[]).includes(ownRecipeCatFilter))
-    .filter(r=>kcalFilterPass(r.per100.kcal))
+    .filter(r=>kcalFilterPass(recipeServingKcal(r)))
     .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
   if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t(ownRecipeCatFilter!==null ? 'no_recipes_in_cat' : 'own_recipes_empty')}</div>`; return; }
   sortedRecipes.forEach(r=>{
@@ -3655,7 +3664,7 @@ async function doFoodSearch(q){
   // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
   const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).filter(f=>kcalFilterPass(f.per100.kcal)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(r.per100.kcal)).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(recipeServingKcal(r))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
