@@ -113,7 +113,7 @@ nav.bottom button.active{color:var(--accent);font-weight:700;}
    (reggeli/ebéd/vacsora/egyéb) és bármelyik napra hozzá lehet adni valamit egy lépésben. A
    konkrét étkezés-kártyák saját "+" gombjai (meal-card fejlécén) és a Tervező "+" gombjai
    viszont fixen, nem választhatóan mutatják a kategóriát/dátumot (ld. openSearchModal). */
-.fab{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:26px;box-shadow:0 6px 16px rgba(47,174,122,.4);z-index:45;cursor:pointer;}
+.fab{position:fixed;bottom:76px;right:16px;background:var(--accent);color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:26px;box-shadow:0 6px 16px rgba(47,174,122,.4);z-index:45;cursor:pointer;}
 .modal-bg{position:fixed;inset:0;background:rgba(10,15,12,.5);display:none;z-index:100;align-items:flex-end;justify-content:center;}
 .modal-bg.show{display:flex;}
 .modal{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;max-height:92vh;overflow-y:auto;padding:16px 16px 28px;}
@@ -509,9 +509,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <span class="icon-btn" id="search-close">✕</span>
     </div>
     <div id="search-context-label" style="display:none;font-size:13px;color:var(--muted);margin-bottom:10px;"></div>
-    <div class="grid2" id="search-meal-date-row" style="margin-bottom:10px;">
+    <!-- A dátum mezőt kivettük: az ide hozzáadott étel mindig egyértelműen az aznap megtekintett
+         (viewDate) napra vonatkozik, ezt a mentő logika amúgy sem a search-date mezőből olvasta
+         ki soha, csak a viewDate globális változóból. A rejtett input csak kompatibilitás miatt
+         maradt meg (semmi nem olvassa ki), hogy más kód ne törjön el rá hivatkozva. -->
+    <div id="search-meal-date-row" style="margin-bottom:10px;">
       <div><label data-i18n="meal_category">Kategorie</label><select id="search-meal"></select></div>
-      <div><label data-i18n="date">Datum</label><input type="date" id="search-date"></div>
+      <input type="date" id="search-date" style="display:none;">
     </div>
     <input type="text" id="search-input" style="margin-bottom:18px;" placeholder="z. B. Vollkornbrot, Joghurt, Apfel...">
     <div class="tabs" id="search-tabs" style="margin-bottom:18px;">
