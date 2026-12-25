@@ -1035,12 +1035,16 @@ function defaultData(){
     customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[]}
     recipeCategories: [
       {id:'rcat_breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
-      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'Tízórai / Uzsonna'}},
+      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'10 órai / Uzsonna'}},
       {id:'rcat_lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
       {id:'rcat_dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
-      {id:'rcat_dip', name:{de:'Dip',en:'Dip',hu:'Dip'}},
-      {id:'rcat_sauce', name:{de:'Soße / Dressing',en:'Sauce / Dressing',hu:'Öntet'}},
-      {id:'rcat_bakery', name:{de:'Backwaren',en:'Baked goods',hu:'Pékáru'}}
+      {id:'rcat_sauce_dip', name:{de:'Soße / Dips / Dressing',en:'Sauce / Dips / Dressing',hu:'Szósz / Dips / Öntet'}},
+      {id:'rcat_bakery', name:{de:'Backwaren',en:'Baked goods',hu:'Pékáru'}},
+      {id:'rcat_side', name:{de:'Beilage',en:'Side dish',hu:'Köret'}},
+      {id:'rcat_soup', name:{de:'Suppe',en:'Soup',hu:'Leves'}},
+      {id:'rcat_onepot', name:{de:'Eintopfgericht',en:'One-pot meal',hu:'Egytálétel'}},
+      {id:'rcat_meat', name:{de:'Fleisch',en:'Meat',hu:'Hús'}},
+      {id:'rcat_veg', name:{de:'Vegetarisch',en:'Vegetarian',hu:'Vegetáriánus'}}
     ],
     recipes: [],       // {id,name,ingredients:[{foodRef,name,per100,amount}],totalMass,per100(derived),categories:[recipeCategoryId],tags:[string]}
                        // tags: szabad szöveges címkék (pl. "Sós","Édes","Sütni kell","Gyorsan elkészíthető") —
@@ -1198,6 +1202,62 @@ function mergeBulkImportData(data){
       tags:[]
     });
   }
+  saveDB();
+})();
+// A felhasználó kérésére (2026-12-25): a recept-kategóriák végleges listája. A Dip és a Soße/
+// Dressing kategória összevonva "Szósz / Dips / Öntet" néven; új kategóriák: Köret, Leves,
+// Egytálétel, Hús, Vegetáriánus (ezek korábban csak szabad "ételfajta" címkeként léteztek).
+// Emellett a "Főzni kell"/"Sütni kell" címkéket teljesen kivesszük a rendszerből (a felhasználó
+// kérésére), minden recept tags listájából töröljük őket. Csak egyszer fut le (flag), utána a
+// felhasználó szabadon szerkesztheti/törölheti a kategóriákat a "Receptkategóriák kezelése" alól.
+(function migrateRecipeCategoriesV2(){
+  if(DB.recipeCatsMigratedV2) return;
+  DB.recipeCatsMigratedV2 = true;
+  const cats = DB.recipeCategories;
+  const findCat = id => cats.find(c=>c.id===id);
+  // 1) Dip + Soße/Dressing -> egy közös "Szósz / Dips / Öntet" kategória, a receptek átcímkézve.
+  const dip = findCat('rcat_dip'), sauce = findCat('rcat_sauce');
+  const mergedId = 'rcat_sauce_dip';
+  if((dip || sauce) && !findCat(mergedId)){
+    cats.push({id:mergedId, name:{de:'Soße / Dips / Dressing', en:'Sauce / Dips / Dressing', hu:'Szósz / Dips / Öntet'}});
+  }
+  DB.recipes.forEach(r=>{
+    if(!r.categories) return;
+    if(r.categories.includes('rcat_dip') || r.categories.includes('rcat_sauce')){
+      r.categories = r.categories.filter(c=>c!=='rcat_dip' && c!=='rcat_sauce');
+      if(!r.categories.includes(mergedId)) r.categories.push(mergedId);
+    }
+  });
+  DB.recipeCategories = cats.filter(c=>c.id!=='rcat_dip' && c.id!=='rcat_sauce');
+  // 2) Új kategóriák hozzáadása, ha még nem léteznek.
+  const toAdd = [
+    {id:'rcat_side', name:{de:'Beilage', en:'Side dish', hu:'Köret'}},
+    {id:'rcat_soup', name:{de:'Suppe', en:'Soup', hu:'Leves'}},
+    {id:'rcat_onepot', name:{de:'Eintopfgericht', en:'One-pot meal', hu:'Egytálétel'}},
+    {id:'rcat_meat', name:{de:'Fleisch', en:'Meat', hu:'Hús'}},
+    {id:'rcat_veg', name:{de:'Vegetarisch', en:'Vegetarian', hu:'Vegetáriánus'}}
+  ];
+  toAdd.forEach(c=>{ if(!DB.recipeCategories.find(x=>x.id===c.id)) DB.recipeCategories.push(c); });
+  // 3) A "Tízórai / Uzsonna" kategória magyar felirata pontosítva.
+  const snack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
+  if(snack) snack.name.hu = '10 órai / Uzsonna';
+  // 4) Sorrend a felhasználó által megadott sorrendnek megfelelően (ismeretlen/egyéni kategóriák a végére kerülnek).
+  const order = ['rcat_breakfast','rcat_snack','rcat_lunch','rcat_dinner',mergedId,'rcat_bakery','rcat_side','rcat_soup','rcat_onepot','rcat_meat','rcat_veg'];
+  const orderOf = id => { const i = order.indexOf(id); return i===-1 ? 999 : i; };
+  DB.recipeCategories.sort((a,b)=>orderOf(a.id)-orderOf(b.id));
+  // 5) A régi, importált "ételfajta" címkék (Leves, Egytálétel, Köret, Hús-féle, Péksütemény),
+  // amik már eddig is ott voltak egy-egy recepten, most a megfelelő ÚJ kategóriába is bekerülnek,
+  // hogy a recept a kategória-szűrőben is megjelenjen (magát a címkét nem töröljük, csak kiegészítjük).
+  const tagToCat = {'Leves':'rcat_soup', 'Egytálétel':'rcat_onepot', 'Köret':'rcat_side', 'Köret_Sali':'rcat_side', 'Hús-féle':'rcat_meat', 'Péksütemény':'rcat_bakery'};
+  DB.recipes.forEach(r=>{
+    r.categories = r.categories || [];
+    (r.tags||[]).forEach(tag=>{
+      const catId = tagToCat[tag];
+      if(catId && !r.categories.includes(catId)) r.categories.push(catId);
+    });
+    // "Főzni kell" / "Sütni kell": a felhasználó kérésére véglegesen törölve minden receptből.
+    if(r.tags && r.tags.length) r.tags = r.tags.filter(tag=>tag!=='Főzni kell' && tag!=='Sütni kell');
+  });
   saveDB();
 })();
 
@@ -1540,8 +1600,7 @@ function localeTag(){ return DB.settings.lang==='de' ? 'de-DE' : (DB.settings.la
 // ezek a kajas.xlsx importból jönnek, zárt, előre ismert halmaz, ezért kézzel fordítva.
 const TAG_I18N = {
   'Sós':{de:'Herzhaft',en:'Savory'}, 'Édes':{de:'Süß',en:'Sweet'}, 'Kenős':{de:'Streichfähig',en:'Spreadable'},
-  'Fűszeres':{de:'Würzig',en:'Spicy'}, 'Főzni kell':{de:'Kochen nötig',en:'Needs cooking'}, 'Sütni kell':{de:'Backen/Braten nötig',en:'Needs baking/frying'},
-  'Húsmentes':{de:'Fleischlos',en:'Meatless'}, // A felhasználó kérésére (2026-12-25): ez a cimke még nem volt a kajas.xlsx importban, kézzel vettük fel, hogy a recept-szerkesztőben a "Hús-féle" párjaként kiválasztható legyen.
+  'Fűszeres':{de:'Würzig',en:'Spicy'},
   'Gyorsan elkészíthető':{de:'Schnell zubereitet',en:'Quick to make'}, 'Komplett étkezés':{de:'Komplette Mahlzeit',en:'Complete meal'},
   'Egytálétel':{de:'Eintopfgericht',en:'One-pot meal'}, 'Péksütemény':{de:'Backwaren',en:'Bakery item'},
   'Köret':{de:'Beilage',en:'Side dish'}, 'Köret_Sali':{de:'Beilage/Salat',en:'Side dish/Salad'},
@@ -1553,12 +1612,12 @@ const TAG_I18N = {
   'Minden':{de:'Alle',en:'All'}, 'Második':{de:'Zweite',en:'Second'}
 };
 function tagName(tag){ const l=DB.settings.lang||'de'; if(l==='hu') return tag; return (TAG_I18N[tag]&&TAG_I18N[tag][l]) || tag; }
-// A felhasználó kérésére (2026-12-25): a recept szerkesztőben mostantól egy második, "milyen
-// fajta étel" kérdéskörű chip-választó is pipálható (a meglévő Reggeli/Ebéd/Vacsora-jellegű
-// kategória-választó mellett) — ez a fix, kézzel kiválasztott listája azoknak a régi
-// kajas.xlsx-ből örökölt címkéknek, amik erre alkalmasak. A "Péksütemény" szándékosan hiányzik
-// innen, mert az már önálló recept-kategória (Backwaren). A "Húsmentes" új, kézzel felvett címke.
-const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres','Főzni kell','Sütni kell','Gyorsan elkészíthető','Komplett étkezés','Egytálétel','Köret','Hús-féle','Húsmentes','Leves','Kenyér'];
+// A felhasználó kérésére (2026-12-25): az "ételfajta" (Art des Gerichts) választó végleges,
+// leszűkített listája — csak az íz-jellegű címkék. A korábban itt szerepelt többi (Főzni kell,
+// Sütni kell, Gyorsan elkészíthető, Komplett étkezés, Egytálétel, Köret, Hús-féle, Húsmentes,
+// Leves, Kenyér) vagy teljesen törölve lett a rendszerből (Főzni/Sütni kell), vagy átköltözött
+// önálló recept-kategóriává (Köret, Leves, Egytálétel, Hús, Vegetáriánus — ld. migrateRecipeCategoriesV2).
+const RECIPE_TYPE_TAGS = ['Sós','Édes','Kenős','Fűszeres'];
 function localizedName(val){
   if(typeof val === 'string') return val;
   if(val && typeof val === 'object') return val[DB.settings.lang] || val.hu || val.de || val.en || '';
