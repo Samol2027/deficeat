@@ -108,14 +108,12 @@ nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100
 nav.bottom button{flex:1;background:none;border:none;padding:10px 0 8px;color:var(--muted);font-size:10.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
 nav.bottom button .ic{font-size:19px;}
 nav.bottom button.active{color:var(--accent);font-weight:700;}
-/* A globális lebegő "+" (fab-add) 2026-12-25-től el van rejtve: mióta az étel-kereső ablak
-   mindenhol (Aktivität és Tervező is) fixen, nem választhatóan mutatja az étkezés-kategóriát
-   és a dátumot, ez a gomb — ami korábban mindig az első kategóriába (Frühstück) adott volna
-   hozzá, választási lehetőség nélkül — épp azt a félreértés-kockázatot hozná vissza, amit a
-   fix kategória/dátum kiküszöbölt. Helyette az Aktivität képernyő saját, kategóriánkénti "+"
-   gombjait (meal-card fejlécén) és a Tervező "+" gombjait kell használni. A kód/CSS megmarad,
-   csak nem látszik — könnyen visszakapcsolható, ha mégis kellene.*/
-.fab{display:none;position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:26px;box-shadow:0 6px 16px rgba(47,174,122,.4);z-index:45;cursor:pointer;}
+/* A globális lebegő "+" (fab-add) szándékosan szabadon választható kategóriával/dátummal
+   nyílik (openSearchModal(.., false)): ez az egyetlen gomb, amivel bármelyik étkezéshez
+   (reggeli/ebéd/vacsora/egyéb) és bármelyik napra hozzá lehet adni valamit egy lépésben. A
+   konkrét étkezés-kártyák saját "+" gombjai (meal-card fejlécén) és a Tervező "+" gombjai
+   viszont fixen, nem választhatóan mutatják a kategóriát/dátumot (ld. openSearchModal). */
+.fab{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;border:none;width:56px;height:56px;border-radius:50%;font-size:26px;box-shadow:0 6px 16px rgba(47,174,122,.4);z-index:45;cursor:pointer;}
 .modal-bg{position:fixed;inset:0;background:rgba(10,15,12,.5);display:none;z-index:100;align-items:flex-end;justify-content:center;}
 .modal-bg.show{display:flex;}
 .modal{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;max-height:92vh;overflow-y:auto;padding:16px 16px 28px;}
@@ -1728,7 +1726,7 @@ function renderDaySummaryCard(burned){
 }
 
 /* ---------------- fab / quick add ---------------- */
-document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id); });
+document.getElementById('fab-add').addEventListener('click',()=>{ if(!DB.profile) return; openSearchModal(DB.mealCategories[0]?.id, false); });
 document.getElementById('qb-weight').addEventListener('click',()=>{ document.getElementById('wt-value').value = DB.weight.length?DB.weight[DB.weight.length-1].kg:DB.profile.weight; openModal('modal-weight'); });
 document.getElementById('wt-cancel').addEventListener('click',()=>closeModal('modal-weight'));
 document.getElementById('wt-save').addEventListener('click',()=>{
@@ -2372,7 +2370,15 @@ function renderPlannerScreen(){
    SEARCH MODAL
    ========================================================================= */
 let searchTargetMeal = null;
-function openSearchModal(mealId){
+// fixedContext=true (alapértelmezett): a konkrét étkezés-kártya "+" gombjára kattintottunk
+// (a tervezőben ÉS az Aktivität fülön is) — ilyenkor a kategória/dátum már egyértelmű,
+// ezért a választót elrejtjük, helyette egy nem szerkeszthető kontextus-sor mutatja, mire
+// adunk hozzá valamit (ez zárja ki a téves kategóriába/napra való bevitel lehetőségét).
+// fixedContext=false: a globális lebegő "+" gombból nyitottuk, ahol pont az a lényeg, hogy
+// bármelyik étkezéshez (reggeli/ebéd/vacsora/egyéb) és bármelyik napra hozzá lehessen adni —
+// itt a választó marad látható és szabadon átállítható, mint eddig.
+function openSearchModal(mealId, fixedContext){
+  if(fixedContext===undefined) fixedContext = true;
   searchTargetMeal = mealId || DB.mealCategories[0].id;
   const sel = document.getElementById('search-meal'); sel.innerHTML='';
   DB.mealCategories.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=mealName(c); sel.appendChild(o); });
@@ -2380,18 +2386,18 @@ function openSearchModal(mealId){
   document.getElementById('search-date').value = viewDate;
   document.getElementById('search-input').value='';
   document.getElementById('search-results').innerHTML='';
-  // Az étkezés és a dátum mindig egyértelmű abból, melyik napra és melyik kategória "+"
-  // gombjára kattintott a felhasználó — ezért a kategória/dátum választó mindenhol (a
-  // tervezőben ÉS az Aktivität fülön is) el van rejtve, helyette egy rövid, nem
-  // szerkeszthető kontextus-sor mutatja, mire adunk hozzá valamit. Ez szándékosan nem
-  // módosítható, hogy kizárjuk a téves kategóriába/napra való bevitel lehetőségét.
   const row = document.getElementById('search-meal-date-row');
   const ctx = document.getElementById('search-context-label');
-  row.style.display = 'none';
-  const cat = DB.mealCategories.find(c=>c.id===searchTargetMeal);
-  const dateLabel = new Date(viewDate+'T00:00:00').toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
-  ctx.textContent = `${cat ? mealName(cat) : ''} · ${dateLabel}`;
-  ctx.style.display = 'block';
+  if(fixedContext){
+    row.style.display = 'none';
+    const cat = DB.mealCategories.find(c=>c.id===searchTargetMeal);
+    const dateLabel = new Date(viewDate+'T00:00:00').toLocaleDateString(localeTag(), {day:'numeric', month:'short'});
+    ctx.textContent = `${cat ? mealName(cat) : ''} · ${dateLabel}`;
+    ctx.style.display = 'block';
+  } else {
+    row.style.display = '';
+    ctx.style.display = 'none';
+  }
   setSearchTab('all');
   openModal('modal-search');
   document.getElementById('search-input').focus();
