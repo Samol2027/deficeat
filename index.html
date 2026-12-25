@@ -692,7 +692,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 <div class="modal-bg" id="modal-recipe">
   <div class="modal">
     <div class="modal-handle"></div>
-    <h2 id="recipe-modal-title" data-i18n="new_recipe_title">Rezept</h2>
+    <!-- A felhasználó kérésére (2026-12-25): jobb felül egy X gomb, mint a kereső modalban —
+         így nem csak a lenti "Abbrechen" gombbal lehet kilépni, ami hosszú receptnél (sok
+         hozzávaló után) nem szembetűnő, és a visszagombot nyomva tévedésből az egész appból
+         kiléphetne a felhasználó. -->
+    <div class="row">
+      <h2 id="recipe-modal-title" data-i18n="new_recipe_title">Rezept</h2>
+      <span class="icon-btn" id="recipe-close-x">✕</span>
+    </div>
     <label data-i18n="recipe_photo">Foto (optional)</label>
     <div class="rcp-img-row">
       <img id="rcp-img-preview" style="display:none;">
@@ -3364,6 +3371,7 @@ document.getElementById('rcp-totalmass').addEventListener('input', ()=>{
 });
 document.getElementById('rcp-add-ing').addEventListener('click',()=>addIngredientRow());
 document.getElementById('rcp-cancel').addEventListener('click',()=>closeModal('modal-recipe'));
+document.getElementById('recipe-close-x').addEventListener('click',()=>closeModal('modal-recipe'));
 function addIngredientRow(ing){
   const wrap = document.getElementById('rcp-ingredients');
   const row = document.createElement('div'); row.className='ingredient-row';
