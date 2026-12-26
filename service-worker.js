@@ -15,7 +15,7 @@
  * megváltoztatni, hogy a telefonok biztosan letöltsék az új verziót.
  */
 
-const CACHE_VERSION = 'deficeat-shell-v8';
+const CACHE_VERSION = 'deficeat-shell-v9';
 
 const APP_SHELL = [
   './',
@@ -24,7 +24,6 @@ const APP_SHELL = [
   './icon-192.png?v=4',
   './icon-512.png?v=4',
   './apple-touch-icon.png?v=4',
-  './logo-animated.gif?v=1',
   './recipes-data.js?v=2'
 ];
 
