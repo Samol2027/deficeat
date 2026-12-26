@@ -1184,7 +1184,7 @@ function defaultData(){
                          // felhasználó meg nem változtatja, minden napra ugyanaz érvényes
     weight: [],         // [{date, kg}]
     water: {},          // date -> ml
-    favorites: [],       // saved food refs {name,per100,unitHint,servingSize}
+    favorites: [],       // saved food refs {name,per100,unitHint}
     frequentLog: {},     // name -> count (derived heuristically)
     alcohol: {},         // date -> [ {id,name,amountMl,kcal} ]
     measurements: [],    // [{date, waist, hips, chest, arm, thigh}]
@@ -1568,7 +1568,7 @@ de:{
   photo_use_estimate:'Schätzung übernehmen', photo_disclaimer_short:'KI-Schätzung',
   new_product:'+ Eigenes Produkt', new_recipe:'+ Rezept', search_btn:'Suchen', scan_camera:'📷 Mit Kamera scannen', add_new_ingredient:'+ Neues Produkt',
   fav_add:'Als Favorit markieren (erscheint zuerst)', fav_remove:'Favorit entfernen',
-  amount:'Menge', add_favorite:'☆ Favorit', add_btn:'Hinzufügen', cancel_btn:'Abbrechen', favorite_amount_updated:'Menge beim Favoriten aktualisiert.',
+  amount:'Menge', add_favorite:'☆ Favorit', add_btn:'Hinzufügen', cancel_btn:'Abbrechen',
   new_product_title:'Eigenes Produkt', product_name:'Produktname', brand_optional:'Marke (optional)',
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
@@ -1663,7 +1663,7 @@ en:{
   photo_use_estimate:'Use this estimate', photo_disclaimer_short:'AI estimate',
   new_product:'+ Own product', new_recipe:'+ Recipe', search_btn:'Search', scan_camera:'📷 Scan with camera', add_new_ingredient:'+ New product',
   fav_add:'Mark as favorite (shows first)', fav_remove:'Remove favorite',
-  amount:'Amount', add_favorite:'☆ Favorite', add_btn:'Add', cancel_btn:'Cancel', favorite_amount_updated:'Favorite amount updated.',
+  amount:'Amount', add_favorite:'☆ Favorite', add_btn:'Add', cancel_btn:'Cancel',
   new_product_title:'Custom product', product_name:'Product name', brand_optional:'Brand (optional)',
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
@@ -1758,7 +1758,7 @@ hu:{
   photo_use_estimate:'Becslés átvétele', photo_disclaimer_short:'AI-becslés',
   new_product:'+ Saját termék', new_recipe:'+ Recept', search_btn:'Keresés', scan_camera:'📷 Beolvasás kamerával', add_new_ingredient:'+ Új termék',
   fav_add:'Megjelölés kedvencként (elöl jelenik meg)', fav_remove:'Kedvenc eltávolítása',
-  amount:'Mennyiség', add_favorite:'☆ Kedvenc', add_btn:'Hozzáadás', cancel_btn:'Mégse', favorite_amount_updated:'A kedvencnél megjegyzett mennyiség frissítve.',
+  amount:'Mennyiség', add_favorite:'☆ Kedvenc', add_btn:'Hozzáadás', cancel_btn:'Mégse',
   new_product_title:'Saját termék', product_name:'Termék neve', brand_optional:'Márka (opcionális)',
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
@@ -3497,23 +3497,19 @@ function renderFavorites(){
   const el = document.getElementById('search-results');
   // A felhasználó kérésére (2026-12-26): a Favoriten lista mindig ABC-sorrendben jelenjen meg
   // (a nyelv-érzékeny rendezéshez ugyanaz a nameCollator() használatos, mint a Rezepte listánál).
+  // A csillagozás viszont a felhasználó kérésére visszaállt az eredeti, egyszerű viselkedésre:
+  // csak a kedvenc státuszra vonatkozik, nincs külön megjegyzett adagméret-frissítés.
   const coll = nameCollator();
-  const list = DB.favorites.filter(f=>kcalFilterPass(itemFilterKcal(f))).sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
+  const list = DB.favorites.filter(f=>kcalFilterPass(f.per100.kcal)).sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
   if(list.length===0){ el.innerHTML=`<div class="empty">${t('no_entries')}</div>`; return; }
   el.innerHTML='';
   list.forEach(f=>{
     const row = document.createElement('div'); row.className='searchresult';
-    // A felhasználó kérésére (2026-12-26): a kedvencek is megjegyzik az adagméretet (ld.
-    // upsertFavoriteAmount), ezért planMode esetén itt is a kiválasztott mód (Adag / 100 g)
-    // szerint jelenik meg a kcal-érték, ha a kedvencnél van adagméret.
-    const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(f.per100.kcal)}/100g` : `${fmtKcal(itemServingKcal(f))}${t('per_serving_label')}`) : `${fmtKcal(f.per100.kcal)}/100g`;
-    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;"><div class="n">⭐ ${escapeHtml(localizedName(f.name))}</div></div><div class="k">${kcalLabel}</div>
+    row.innerHTML = `<div style="flex:1;display:flex;align-items:center;"><div class="n">⭐ ${escapeHtml(localizedName(f.name))}</div></div><div class="k">${fmtKcal(f.per100.kcal)}/100g</div>
       <span class="del" style="margin-left:8px;" data-remove-fav="${escapeHtml(f.name)}">✕</span>`;
-    // A kedvencnél megjegyzett adagméret (ha van) legyen az előre kitöltött mennyiség, de ettől
-    // függetlenül a mezőben bármikor szabadon módosítható marad hozzáadáskor.
-    row.querySelector('.n').addEventListener('click',()=>openQtyModal({name:f.name, per100:f.per100, unitHint:f.unitHint, lastAmount:f.servingSize||undefined}));
-    // A felhasználó kérésére (2026-12-26): a kedvencek közüli tényleges eltávolítás innen,
-    // megerősítő kérdéssel történik — a mennyiség-megadó ablak csillaga már nem távolít el.
+    row.querySelector('.n').addEventListener('click',()=>openQtyModal(f));
+    // A felhasználó kérésére (2026-12-25/26): a kedvencek közüli eltávolítás itt, megerősítő
+    // kérdéssel is lehetséges (a mennyiség-megadó ablak csillaga is eltávolíthatja, mint eddig).
     row.querySelector('[data-remove-fav]').addEventListener('click',(ev)=>{
       ev.stopPropagation();
       if(!confirm(t('delete_confirm'))) return;
@@ -3529,7 +3525,7 @@ function toggleFavoriteFood(id){
   // A kedvencek (DB.favorites) név szerint tárolnak, ezért itt mindig a lokalizált (string)
   // nevet kell elmenteni — egy {de,en,hu} objektumnévvel (pl. a beépített "Víz" termékkel)
   // a kedvenc-egyezés később szó szerinti objektum-összehasonlítással törne el.
-  toggleFav(localizedName(f.name), f.per100, 'g', f.servingSize);
+  toggleFav(localizedName(f.name), f.per100, 'g');
 }
 // Matches an Open Food Facts search result to a product already saved under "Saját termékek" —
 // used so the star in the Alle tab can tell whether an OFF result is already one of your own
@@ -3921,29 +3917,17 @@ function openQtyModal(ctx){
 // kerül, és a "Favoriten" fül, a saját termékek/OFF-találatok ⭐-ja, valamint a mennyiség-megadó
 // ablak csillaga is ugyanezt a listát olvassa/írja.
 function isFav(name){ return DB.favorites.some(f=>f.name===name); }
-// A toggleFav a "Saját termékek"/OFF-találatok listáján lévő egyszerű ⭐ ikonoknál marad
-// valódi kapcsoló (be/ki) — ott nincs "épp megadott mennyiség" kontextus, egy egyszerű
-// be/kikapcsolás a várt viselkedés.
-function toggleFav(name, per100, unitHint, servingSize){
+// A felhasználó kérésére (2026-12-26): a csillagozás visszaállt az eredeti, egyszerű
+// viselkedésre — csak a kedvenc státuszt kapcsolja be/ki, nincs külön adagméret-megjegyzés
+// vagy -frissítés hozzákötve. (A saját termékeknél/recepteknél a Profilban beállított
+// adagméret attól függetlenül továbbra is működik a kereső/Tervező előre-kitöltésénél.)
+function toggleFav(name, per100, unitHint){
   if(isFav(name)) DB.favorites = DB.favorites.filter(f=>f.name!==name);
-  else DB.favorites.push({name, per100, unitHint: unitHint||'g', servingSize: servingSize||null});
+  else DB.favorites.push({name, per100, unitHint: unitHint||'g'});
   saveDB();
 }
-// A felhasználó kérésére (2026-12-26): a mennyiség-megadó ablak csillagja NEM kapcsoló többé —
-// ha az étel még nem kedvenc, hozzáadja (megjegyezve az épp megadott mennyiséget adagméretként);
-// ha MÁR kedvenc, nem veszi ki, csak frissíti a megjegyzett mennyiséget az új értékre. A
-// kedvencek közüli tényleges eltávolítás a Favoriten listából történik (ld. renderFavorites).
-function upsertFavoriteAmount(name, per100, unitHint, servingSize){
-  const existing = DB.favorites.find(f=>f.name===name);
-  if(existing){
-    existing.per100 = per100;
-    existing.unitHint = unitHint||'g';
-    existing.servingSize = servingSize||null;
-  } else {
-    DB.favorites.push({name, per100, unitHint: unitHint||'g', servingSize: servingSize||null});
-  }
-  saveDB();
-}
+// A felhasználó kérésére (2026-12-25): a kedvencek közüli eltávolítás a Favoriten listából is
+// lehetséges, megerősítő kérdéssel (ld. renderFavorites).
 function removeFavorite(name){
   DB.favorites = DB.favorites.filter(f=>f.name!==name);
   saveDB();
@@ -3975,14 +3959,10 @@ function updateQtyPreview(){
   document.getElementById('qty-household-hint').textContent = (unit!=='g'&&unit!=='ml') ? `≈ ${Math.round(g)} ${(unit==='dl'||unit==='l')?'ml':'g'}` : '';
 }
 document.getElementById('qty-fav-toggle').addEventListener('click',()=>{
-  // A felhasználó kérésére (2026-12-26): ez a csillag már NEM kapcsoló — ha az étel még nem
-  // kedvenc, hozzáadja (megjegyezve az épp beállított mennyiséget, grammra átszámítva, mint
-  // adagméretet); ha már kedvenc, nem veszi ki, csak frissíti a megjegyzett mennyiséget. A
-  // kedvencek közüli eltávolítás innentől csak a Favoriten listából lehetséges.
-  const wasAlreadyFav = isFav(qtyCtx.name);
-  upsertFavoriteAmount(qtyCtx.name, qtyCtx.per100, qtyCtx.unitHint, amountInGrams());
-  document.getElementById('qty-fav-toggle').textContent = '★ '+t('add_favorite').replace('☆ ','').replace('☆','');
-  if(wasAlreadyFav) toast(t('favorite_amount_updated'));
+  // A felhasználó kérésére (2026-12-26): visszaállítva az eredeti, egyszerű viselkedésre — a
+  // csillag csak a kedvenc státuszt kapcsolja be/ki, nincs hozzá kötve adagméret-frissítés.
+  toggleFav(qtyCtx.name, qtyCtx.per100, qtyCtx.unitHint);
+  document.getElementById('qty-fav-toggle').textContent = isFav(qtyCtx.name) ? '★' : t('add_favorite');
 });
 document.querySelectorAll('.hunger-btn').forEach(b=>b.addEventListener('click',()=>{
   const h = parseInt(b.dataset.h);
