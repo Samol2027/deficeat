@@ -3292,7 +3292,7 @@ function renderPlannerScreen(){
             <circle cx="46" cy="46" r="35" stroke="var(--border)" stroke-width="9" fill="none"/>
             <circle cx="46" cy="46" r="35" stroke="var(--cal)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${pCirc}" stroke-dashoffset="${pCirc*(1-pPct)}" style="opacity:0.55;"/>
           </svg>
-          <div class="center"><b style="font-size:15px;">${fmtKcal(Math.max(pRemaining,0))}</b><span style="font-size:9.5px;">${t('kcal_left')}</span></div>
+          <div class="center"><b style="font-size:15px;">${fmtKcalNum(Math.max(pRemaining,0))}</b><span style="font-size:9.5px;">${t('kcal_left')}</span></div>
         </div>
         <div class="macro-list">${pMacroRows}</div>
       </div>
