@@ -15,15 +15,15 @@
  * megváltoztatni, hogy a telefonok biztosan letöltsék az új verziót.
  */
 
-const CACHE_VERSION = 'deficeat-shell-v6';
+const CACHE_VERSION = 'deficeat-shell-v7';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png?v=3',
-  './icon-512.png?v=3',
-  './apple-touch-icon.png?v=3',
+  './icon-192.png?v=4',
+  './icon-512.png?v=4',
+  './apple-touch-icon.png?v=4',
   './recipes-data.js?v=2'
 ];
 
