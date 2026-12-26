@@ -187,6 +187,10 @@ input:checked+.slider:before{transform:translateX(18px);}
 .ingredient-row .ing-stats .mb{font-size:11px;}
 .ic-del{background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;flex:none;}
 .linklike{color:var(--accent3);font-size:12.5px;cursor:pointer;text-decoration:underline;}
+/* A felhasználó kérésére (2026-12-26): a mennyiség-megadó ablak kedvenc-kapcsolója (korábban
+   kék) is ugyanazt a sárga/narancs színt használja, mint a listák csillag-ikonja (.fav-star),
+   hogy ne tűnjön két különböző funkciónak — pedig ugyanaz a kedvenc-státusz áll mögötte. */
+#qty-fav-toggle{color:var(--accent2);text-decoration:none;}
 /* Saját hónap-nézetű dátum-választó naptár (modal-datepicker) — a natív <input type="date">
    helyett, mert ebbe be tudunk építeni egy "Ma" gyorsgombot is. */
 .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
@@ -3907,7 +3911,9 @@ function openQtyModal(ctx){
   DB.mealCategories.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=mealName(c); sel.appendChild(o); });
   sel.value = searchTargetMeal;
   document.getElementById('qty-date').value = viewDate;
-  document.getElementById('qty-fav-toggle').textContent = isFav(ctx.name) ? '★ '+t('add_favorite').replace('☆','') : t('add_favorite');
+  // A felhasználó kérésére (2026-12-26): egységesen a kattintás utáni állapottal — kitöltött
+  // csillag (★) felirat nélkül, ha már kedvenc; kitöltetlen csillag + "Favorit" felirat, ha nem.
+  document.getElementById('qty-fav-toggle').textContent = isFav(ctx.name) ? '★' : t('add_favorite');
   updateQtyPreview();
   openModal('modal-qty');
   closeModal('modal-search');
