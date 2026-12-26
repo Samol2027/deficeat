@@ -5141,12 +5141,14 @@ init();
 
 // Induló képernyő (splash): az app ikonja és neve legalább ennyi ideig látszik
 // megnyitáskor, mielőtt a tényleges tartalomra vált, hogy jobban beégjen a márka.
+// A felhasználó kérésére (2026-12-26) ez az idő 1800 ms-ről 3000 ms-re nőtt, hogy a logó
+// tovább látszódjon.
 setTimeout(()=>{
   const splash = document.getElementById('app-splash');
   if(!splash) return;
   splash.classList.add('hide');
   setTimeout(()=>splash.remove(), 500);
-}, 1800);
+}, 3000);
 
 // Service worker regisztrálása: ettől nyílik meg az app internet nélkül is,
 // mert a böngésző ilyenkor a korábban elmentett verziót tölti be.
