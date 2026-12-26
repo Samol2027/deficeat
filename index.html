@@ -3711,7 +3711,7 @@ async function doFoodSearch(q){
       row.innerHTML = `<div><div class="n">📦 ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
         <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${fav?'#f2a33d':'#bbb'};" title="${fav?t('fav_remove'):t('fav_add')}">${fav?'★':'☆'}</span>
         <div class="k">${kcalLabel}</div>`;
-      row.addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
+      row.addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:'own', refId:f.id, lastAmount:f.servingSize||undefined}));
       row.querySelector('.fav-star').addEventListener('click',(ev)=>{
         ev.stopPropagation();
         toggleFavoriteFood(f.id);
@@ -3819,7 +3819,7 @@ async function lookupBarcode(code){
   const el = document.getElementById('barcode-result');
   // check custom foods first
   const custom = DB.customFoods.find(f=>f.barcode===code);
-  if(custom){ el.innerHTML=''; openQtyModal({name:custom.name, per100:custom.per100, unitHint:'g', source:'own', refId:custom.id}); return; }
+  if(custom){ el.innerHTML=''; openQtyModal({name:custom.name, per100:custom.per100, unitHint:'g', source:'own', refId:custom.id, lastAmount:custom.servingSize||undefined}); return; }
   el.innerHTML = `<div class="empty">${t('searching')}</div>`;
   try{
     const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
