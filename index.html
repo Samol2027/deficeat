@@ -716,6 +716,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <input type="number" id="search-kcal-min" placeholder="min" style="width:70px;">
       <span class="help">–</span>
       <input type="number" id="search-kcal-max" placeholder="max" style="width:70px;">
+      <!-- A felhasználó kérésére (2026-12-26): a min/max mezők mögé egyértelműsítő "kalória"
+           felirat kerül, mert önmagában a két szám és az Adag/100g kapcsoló nem volt egyértelmű,
+           hogy mit is szűrünk. -->
+      <span class="help" data-i18n="kcal_filter_unit_label">kalória</span>
     </div>
     <div class="tabs" id="search-tabs" style="margin-bottom:18px;">
       <button class="s-tab" data-tab="favorites" data-i18n="tab_favorites">Favoriten</button>
@@ -1540,7 +1544,7 @@ de:{
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
   steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion', kcal_mode_serving:'Portion', kcal_mode_per100:'100 g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion', kcal_mode_serving:'Portion', kcal_mode_per100:'100 g', kcal_filter_unit_label:'Kalorien',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
   daily_goals:'Tagesziele (manuell anpassbar)', kcal_goal:'Kalorienziel', water_goal:'Wasserziel (ml)', save_btn:'Speichern',
@@ -1635,7 +1639,7 @@ en:{
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
   steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ serving', kcal_mode_serving:'Serving', kcal_mode_per100:'100 g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ serving', kcal_mode_serving:'Serving', kcal_mode_per100:'100 g', kcal_filter_unit_label:'calories',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
   daily_goals:'Daily goals (editable)', kcal_goal:'Calorie goal', water_goal:'Water goal (ml)', save_btn:'Save',
@@ -1730,7 +1734,7 @@ hu:{
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
   steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
-  kcal_per100_label:'kcal/100g', per_serving_label:'/ adag', kcal_mode_serving:'Adag', kcal_mode_per100:'100 g',
+  kcal_per100_label:'kcal/100g', per_serving_label:'/ adag', kcal_mode_serving:'Adag', kcal_mode_per100:'100 g', kcal_filter_unit_label:'kalória',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
   daily_goals:'Napi célok (kézzel módosítható)', kcal_goal:'Kalóriacél', water_goal:'Vízcél (ml)', save_btn:'Mentés',
