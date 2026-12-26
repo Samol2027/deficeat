@@ -2292,10 +2292,10 @@ function renderDashboard(){
   // a túlevést (korrigálja), a kör pedig csak akkor piros, ha a sporttal korrigálva is túl van.
   const remainingLabel = document.getElementById('ring-remaining-label');
   if(remaining<0){
-    document.getElementById('ring-remaining').textContent = '+'+fmtKcal(-remaining);
+    document.getElementById('ring-remaining').textContent = '+'+fmtKcalNum(-remaining);
     remainingLabel.textContent = t('kcal_over_label');
   } else {
-    document.getElementById('ring-remaining').textContent = fmtKcal(remaining);
+    document.getElementById('ring-remaining').textContent = fmtKcalNum(remaining);
     remainingLabel.textContent = t('kcal_left');
   }
   const pct = Math.min(1, Math.max(0, consumed/(goalKcal+burned||1)));
@@ -2391,6 +2391,13 @@ function deleteExerciseEntry(date, entryId){
 function fmtKcal(k){
   if(DB.settings.unit==='kj') return Math.round(k*4.184)+' kJ';
   return Math.round(k)+' kcal';
+}
+// A felhasználó kérésére (2026-12-26): a fő kalória-kör közepén a szám mellé NE kerüljön
+// mértékegység-szöveg (kcal/kJ), mert az alatta lévő felirat (pl. "kcal maradt") már amúgy is
+// tartalmazza — ezzel elkerülhető, hogy a "kcal" kétszer jelenjen meg egymás alatt.
+function fmtKcalNum(k){
+  if(DB.settings.unit==='kj') return Math.round(k*4.184)+'';
+  return Math.round(k)+'';
 }
 function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
 
