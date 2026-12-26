@@ -801,6 +801,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div><label>Zucker (g)</label><input type="number" id="prd-sugar"></div>
     </div>
     <label>Salz (g)</label><input type="number" id="prd-salt">
+    <!-- A felhasználó kérésére (2026-12-26): opcionális adagméret (g) egyéni termékeknél is,
+         a recepteknél már meglévő servingSize mintájára — ez teszi lehetővé, hogy a Tervező
+         kalória-szűrőjének "Adag" módja (ld. kcalFilterPass/itemServingKcal) termékekre is
+         vonatkozhasson, ne csak receptekre. Ha üresen marad, a szűrő 100 g-mal számol helyette. -->
+    <label data-i18n="serving_size_optional">Portionsgröße (g, optional)</label><input type="number" id="prd-servingsize">
     <label data-i18n="barcode_optional">Eigener Barcode (optional)</label><input type="text" id="prd-barcode">
     <label data-i18n="tags">Ernährungs-Tags</label>
     <div>
@@ -1155,7 +1160,7 @@ function defaultData(){
       {id:'dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
       {id:'snack', name:{de:'Snack',en:'Snack',hu:'10 órai'}}
     ],
-    customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[]}
+    customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[],servingSize}
     recipeCategories: [
       {id:'rcat_breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
       {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'10 órai'}},
@@ -1568,7 +1573,7 @@ de:{
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
   total_mass:'Rohgewicht der Zutaten (g)', total_mass_final:'Gesamtgewicht fertiges Gericht (g)', soup_hint:'Bei Suppen gut umrühren, bevor du portionierst, damit Brühe und Einlage in jeder Portion gleichmäßig verteilt sind — so stimmt der Kaloriengehalt für jede Portion.', add_exercise:'Sport hinzufügen', exercise_type:'Art',
-  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)', pieces_unit:'Stück',
+  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)', pieces_unit:'Stück', serving_size_optional:'Portionsgröße (g, optional)',
   section_nutrition_overview:'Nährwertübersicht', totals_label:'Insgesamt', per100_label:'Pro 100 g', section_weight_portions:'Gewicht & Portionen', mass_label:'Gewicht',
   custom_name:'Eigene Bezeichnung', met_value:'MET-Wert', duration_min:'Dauer (Minuten)',
   auto_calc_calories:'Automatisch berechnete Kalorien', manual_override:'Oder manuell Kalorien eingeben', ex_manual_type:'Sonstiges (nur manuelle Kalorien)',
@@ -1663,7 +1668,7 @@ en:{
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
   total_mass:'Raw ingredient weight (g)', total_mass_final:'Total weight of finished dish (g)', soup_hint:'For soups, stir well before portioning so the broth and the solid ingredients are evenly distributed in every portion — that way each portion\'s calories come out right.', add_exercise:'Add exercise', exercise_type:'Type',
-  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)', pieces_unit:'piece(s)',
+  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)', pieces_unit:'piece(s)', serving_size_optional:'Serving size (g, optional)',
   section_nutrition_overview:'Nutrition overview', totals_label:'Total', per100_label:'Per 100 g', section_weight_portions:'Weight & servings', mass_label:'Weight',
   custom_name:'Custom name', met_value:'MET value', duration_min:'Duration (minutes)',
   auto_calc_calories:'Auto-calculated calories', manual_override:'Or enter calories manually', ex_manual_type:'Other (manual calories only)',
@@ -1758,7 +1763,7 @@ hu:{
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
   total_mass:'Nyers étel súlya (g)', total_mass_final:'Kész étel össztömege (g)', soup_hint:'Levesnél jól keverd el, mielőtt adagolod, hogy a lé és a levesbetét egyenlő arányban legyen minden porcióban — így minden adag kalóriatartalma helyesen jön ki.', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
-  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)', pieces_unit:'darab',
+  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)', pieces_unit:'darab', serving_size_optional:'Adagméret (g, opcionális)',
   section_nutrition_overview:'Tápérték-áttekintés', totals_label:'Összesen', per100_label:'100 g-ra vetítve', section_weight_portions:'Súly és adagok', mass_label:'Tömeg',
   custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
   auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát', ex_manual_type:'Egyéb (csak kézi kalória)',
@@ -3445,21 +3450,23 @@ function openSearchModal(mealId, fixedContext){
 }
 let searchKcalMin = null, searchKcalMax = null;
 // A felhasználó kérésére (2026-12-26): választható, hogy a kcal-szűrő a recept TELJES ADAGJÁRA
-// ('serving', alapértelmezett) vagy a 100 g-os sűrűségre ('per100') vonatkozzon. Termékeknél és
-// az élő OFF-találatoknál nincs "adag" fogalom, ezért azoknál a mód-választótól függetlenül
-// mindig a 100 g-os érték számít (ld. doFoodSearch).
+// ('serving', alapértelmezett) vagy a 100 g-os sűrűségre ('per100') vonatkozzon. A felhasználó
+// kérésére (2026-12-26) ez mostantól a saját termékekre (DB.customFoods) is vonatkozik, nem
+// csak receptekre — a termék-szerkesztőben is megadható opcionális adagméret (servingSize). Az
+// élő OFF-találatoknál viszont nincs "adag" fogalom (külső adatbázis, nincs ráhatásunk), ezért
+// azoknál a mód-választótól függetlenül mindig a 100 g-os érték számít (ld. doFoodSearch).
 let searchKcalMode = 'serving';
 function kcalFilterPass(kcal){
   return (searchKcalMin==null || kcal>=searchKcalMin) && (searchKcalMax==null || kcal<=searchKcalMax);
 }
-// Ha nincs megadva adagméret a receptnél, 100 g-os adaggal számolunk — így az "Adag" mód soha
-// nem marad érték nélkül, mindig választható.
-function recipeServingKcal(r){
-  const grams = r.servingSize || 100;
-  return r.per100.kcal * (grams/100);
+// Ha nincs megadva adagméret (receptnél vagy terméknél), 100 g-os adaggal számolunk — így az
+// "Adag" mód soha nem marad érték nélkül, mindig választható marad.
+function itemServingKcal(item){
+  const grams = item.servingSize || 100;
+  return item.per100.kcal * (grams/100);
 }
-function recipeFilterKcal(r){
-  return searchKcalMode==='per100' ? r.per100.kcal : recipeServingKcal(r);
+function itemFilterKcal(item){
+  return searchKcalMode==='per100' ? item.per100.kcal : itemServingKcal(item);
 }
 function rerunActiveSearchView(){
   const activeTab = document.querySelector('.s-tab.active');
@@ -3566,7 +3573,7 @@ function renderOwnList(){
   const sortedRecipes = [...DB.recipes]
     .filter(r=>(r.ingredients||[]).length>=2)
     .filter(r=>ownRecipeCatFilter===null || (r.categories||[]).includes(ownRecipeCatFilter))
-    .filter(r=>kcalFilterPass(recipeFilterKcal(r)))
+    .filter(r=>kcalFilterPass(itemFilterKcal(r)))
     .sort((a,b)=>coll.compare(localizedName(a.name), localizedName(b.name)));
   if(sortedRecipes.length===0){ el.innerHTML = `<div class="empty">${t(ownRecipeCatFilter!==null ? 'no_recipes_in_cat' : 'own_recipes_empty')}</div>`; return; }
   sortedRecipes.forEach(r=>{
@@ -3576,7 +3583,7 @@ function renderOwnList(){
     // A felhasználó kérésére (2026-12-26): a Tervezőből nyitott keresőben (planMode) a kcal
     // kijelzés a kiválasztott módot (Adag / 100 g) követi, máshol (pl. ha az Aktivität/FAB-ból
     // nyitottuk meg ugyanezt a Rezepte-listát) marad a kcal/100g.
-    const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
+    const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(itemServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
     row.innerHTML = `<div style="flex:1;display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(displayName)}</div></div></div>
       <span class="k">${kcalLabel}</span>
       <span style="margin-left:6px;cursor:pointer;" data-dup="${r.id}" title="${t('duplicate_recipe')}">⧉</span>
@@ -3689,8 +3696,8 @@ async function doFoodSearch(q){
   // --- 1) your own saved products & recipes always show first, instantly, offline-safe ---
   // favorites (the single, unified DB.favorites list) are sorted to the top of your own products
   const foodColl = nameCollator();
-  const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).filter(f=>kcalFilterPass(f.per100.kcal)).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
-  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(recipeFilterKcal(r))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localProducts = DB.customFoods.filter(f=>allNameVariants(f.name).some(n=>normText(n).includes(ql))).filter(f=>kcalFilterPass(itemFilterKcal(f))).sort((a,b)=>(isFav(b.name)?1:0)-(isFav(a.name)?1:0) || foodColl.compare(localizedName(a.name), localizedName(b.name)));
+  const localRecipes = DB.recipes.filter(r=>allNameVariants(r.name).some(n=>normText(n).includes(ql))).filter(r=>kcalFilterPass(itemFilterKcal(r))).sort((a,b)=>foodColl.compare(localizedName(a.name), localizedName(b.name)));
   if(localProducts.length || localRecipes.length){
     const label = document.createElement('div'); label.className='search-section-label'; label.textContent = t('own_section_label');
     el.appendChild(label);
@@ -3698,9 +3705,12 @@ async function doFoodSearch(q){
       const row = document.createElement('div'); row.className='searchresult';
       const displayName = localizedName(f.name);
       const fav = isFav(displayName);
+      // A felhasználó kérésére (2026-12-26): planMode esetén a termékeknél is a kiválasztott
+      // módot (Adag / 100 g) követi a kijelzés, ha a terméknél van megadva adagméret.
+      const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(f.per100.kcal)}/100g` : `${fmtKcal(itemServingKcal(f))}${t('per_serving_label')}`) : `${fmtKcal(f.per100.kcal)}/100g`;
       row.innerHTML = `<div><div class="n">📦 ${escapeHtml(displayName)}</div><div class="b">${f.brand?escapeHtml(f.brand):''}</div></div>
         <span class="fav-star" style="margin-right:4px;cursor:pointer;color:${fav?'#f2a33d':'#bbb'};" title="${fav?t('fav_remove'):t('fav_add')}">${fav?'★':'☆'}</span>
-        <div class="k">${fmtKcal(f.per100.kcal)}/100g</div>`;
+        <div class="k">${kcalLabel}</div>`;
       row.addEventListener('click',()=>openQtyModal({name:displayName, per100:f.per100, unitHint:'g', source:'own', refId:f.id}));
       row.querySelector('.fav-star').addEventListener('click',(ev)=>{
         ev.stopPropagation();
@@ -3714,7 +3724,7 @@ async function doFoodSearch(q){
       const thumb = r.image ? `<img class="sr-thumb" src="${r.image}">` : '';
       // A felhasználó kérésére (2026-12-26): planMode esetén a kijelzés a kiválasztott módot
       // (Adag / 100 g) követi, hogy összhangban legyen a szűrővel.
-      const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(recipeServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
+      const kcalLabel = planMode ? (searchKcalMode==='per100' ? `${fmtKcal(r.per100.kcal)}/100g` : `${fmtKcal(itemServingKcal(r))}${t('per_serving_label')}`) : `${fmtKcal(r.per100.kcal)}/100g`;
       row.innerHTML = `<div style="display:flex;align-items:center;">${thumb}<div><div class="n">🍲 ${escapeHtml(localizedName(r.name))}</div></div></div><div class="k">${kcalLabel}</div>`;
       row.addEventListener('click',()=>openQtyModal({name:localizedName(r.name), per100:r.per100, unitHint:'g', source:'recipe', refId:r.id, lastAmount:r.servingSize||undefined, pieceGrams:pieceGramsOf(r)}));
       el.appendChild(row);
@@ -3984,10 +3994,11 @@ function openProductModal(id){
     document.getElementById('prd-fiber').value=f.per100.fiber||'';
     document.getElementById('prd-sugar').value=f.per100.sugar||'';
     document.getElementById('prd-salt').value=f.per100.salt||'';
+    document.getElementById('prd-servingsize').value=f.servingSize||'';
     document.getElementById('prd-barcode').value=f.barcode||'';
     (f.tags||[]).forEach(tag=>{ const c=[...document.querySelectorAll('.prd-tag')].find(x=>x.value===tag); if(c) c.checked=true; });
   } else {
-    ['prd-name','prd-brand','prd-kcal','prd-prot','prd-fat','prd-carb','prd-fiber','prd-sugar','prd-salt','prd-barcode'].forEach(id2=>document.getElementById(id2).value='');
+    ['prd-name','prd-brand','prd-kcal','prd-prot','prd-fat','prd-carb','prd-fiber','prd-sugar','prd-salt','prd-servingsize','prd-barcode'].forEach(id2=>document.getElementById(id2).value='');
   }
   document.getElementById('prd-delete').style.display = id ? '' : 'none';
   openModal('modal-product');
@@ -4020,11 +4031,12 @@ document.getElementById('prd-save').addEventListener('click',()=>{
   };
   const tags = [...document.querySelectorAll('.prd-tag:checked')].map(c=>c.value);
   const barcode = document.getElementById('prd-barcode').value.trim();
+  const servingSize = parseFloat(document.getElementById('prd-servingsize').value)||null;
   if(editingProductId){
     const f = DB.customFoods.find(x=>x.id===editingProductId);
-    Object.assign(f, {name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode});
+    Object.assign(f, {name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize});
   } else {
-    DB.customFoods.push({id:uid(), name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode});
+    DB.customFoods.push({id:uid(), name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize});
   }
   saveDB();
   closeModal('modal-product');
