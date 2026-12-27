@@ -87,6 +87,7 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .cat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;}
 .cat-picker{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
 .cat-chip{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:14px;border:1.5px solid var(--border);font-size:12px;cursor:pointer;background:var(--bg);}
+.cat-chip.active-chip{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
 .cat-chip.selected{border-color:var(--text);font-weight:700;}
 .cat-manage-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px;}
 .cat-manage-row .cat-dot{width:14px;height:14px;}
@@ -651,10 +652,37 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     </div>
   </div>
 
+  <!-- ============ MOTIVATION (Motivációs kártyafal) ============ -->
+  <div class="screen" id="screen-motivation">
+    <header class="topbar"><h1 data-i18n="motivation_title">Motivation</h1></header>
+    <div style="padding:0 16px;">
+      <div id="motivation-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;"></div>
+      <div class="card" id="motivation-card" style="min-height:230px;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;user-select:none;">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;">
+          <div style="font-size:11px;color:var(--muted);" id="motivation-card-counter"></div>
+          <div style="display:flex;gap:14px;">
+            <span id="motivation-fav-btn" style="font-size:23px;cursor:pointer;line-height:1;"></span>
+            <span id="motivation-share-btn" style="font-size:20px;cursor:pointer;line-height:1;">📤</span>
+          </div>
+        </div>
+        <div id="motivation-card-text" style="font-size:16.5px;line-height:1.55;text-align:center;padding:16px 4px;flex:1;display:flex;align-items:center;justify-content:center;"></div>
+        <div class="row" style="justify-content:center;gap:28px;">
+          <button class="icon-btn" id="motivation-prev-btn">‹</button>
+          <button class="icon-btn" id="motivation-next-btn">›</button>
+        </div>
+      </div>
+      <div class="help" style="text-align:center;margin-top:8px;" data-i18n="motivation_swipe_hint">Nach links/rechts wischen, um zu blättern.</div>
+      <div class="row" style="justify-content:center;margin-top:10px;">
+        <span class="linklike" id="motivation-fav-style-toggle" data-i18n="motivation_fav_style_toggle">❤️ / ⭐ Symbol wechseln</span>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom">
     <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
     <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
+    <button data-screen="motivation"><span class="ic">💪</span><span data-i18n="nav_motivation">Motivation</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
   </nav>
   <button class="fab" id="fab-add">+</button>
@@ -1163,7 +1191,7 @@ function isoWeekNumber(d){
 function defaultData(){
   return {
     profile: null, // UserProfile
-    settings: { lang:'de', unit:'kcal', dark:false, calorieBank:false, reminder:false, onboarded:false, appStartDate:null },
+    settings: { lang:'de', unit:'kcal', dark:false, calorieBank:false, reminder:false, onboarded:false, appStartDate:null, favIconStyle:'heart' },
     mealCategories: [
       {id:'breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
       {id:'lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
@@ -1195,6 +1223,8 @@ function defaultData(){
     weight: [],         // [{date, kg}]
     water: {},          // date -> ml
     favorites: [],       // saved food refs {name,per100,unitHint}
+    favoriteQuotes: [],   // motivációs idézetek kedvenc-listája (MOTIVATION_QUOTES[].id tömb)
+    motivationCatFilter: null, // a Motiváció fülön utoljára kiválasztott kategória-szűrő (null = Mind)
     frequentLog: {},     // name -> count (derived heuristically)
     alcohol: {},         // date -> [ {id,name,amountMl,kcal} ]
     measurements: [],    // [{date, waist, hips, chest, arm, thigh}]
@@ -1227,6 +1257,10 @@ function loadDB(){
   return defaultData();
 }
 function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+// A `settings` objektumot a loadDB() teljes egészében felülírja a tárolt verzióval (sekély
+// Object.assign), így az ÚJ settings-kulcsok (pl. favIconStyle), amik egy korábbi mentésben
+// még nem léteztek, hiányoznának. Itt pótoljuk be őket az alapértékkel, a meglévőket érintetlenül hagyva.
+DB.settings = Object.assign({}, defaultData().settings, DB.settings);
 // Accounts created before Hungarian was added only have {de,en} names for the 4 default
 // meal categories (stored as-is in localStorage, not deep-merged with defaultData()).
 // Patch in the missing Hungarian names so switching to Magyar translates them too.
@@ -1469,410 +1503,148 @@ function mergeBulkImportData(data){
 })();
 
 /* ---------------- daily motivational quotes ---------------- */
-const MOTIVATION_QUOTES = {
-  de:[
-    'Kleine Schritte, jeden Tag — das ist der ganze Trick.',
-    'Du musst nicht perfekt sein. Du musst nur dranbleiben.',
-    'Fortschritt ist nicht immer sichtbar auf der Waage — sei geduldig mit dir.',
-    'Ein guter Tag beginnt mit einer guten Entscheidung. Du hast sie heute getroffen.',
-    'Nicht jeder Tag wird leicht. Aber jeder Tag zählt.',
-    'Dein zukünftiges Ich wird dir für heute danken.',
-    'Disziplin ist, das zu tun, was getan werden muss, auch wenn du keine Lust hast.',
-    'Vergleiche dich nicht mit anderen — nur mit dir von gestern.',
-    'Ein Rückschlag ist kein Rückschritt, solange du weitermachst.',
-    'Gesundheit ist keine Bestrafung, sondern eine Investition in dich selbst.',
-    'Du bist stärker als deine Ausreden.',
-    'Es geht nicht um schnelle Erfolge, sondern um dauerhafte Veränderung.',
-    'Jede Mahlzeit ist eine neue Chance, gut für dich zu sorgen.',
-    'Bleib konsequent — die Ergebnisse kommen von allein.',
-    'Du investierst heute in die Version von dir, die du morgen sein willst.',
-    'Erfolg ist die Summe kleiner Anstrengungen, Tag für Tag wiederholt.',
-    'Sei stolz auf jeden Schritt, egal wie klein er ist.',
-    'Motivation bringt dich in Gang — Gewohnheit hält dich am Laufen.',
-    'Du hast heute schon mehr geschafft, als du denkst.',
-    'Gib nicht auf. Der Anfang ist immer der schwerste Teil.',
-    'Das schwerste Gewicht, das du heben musst, ist dein eigener Hintern.',
-    'Iss sauber, trainiere hart!',
-    'Wünsch dir nicht, dass es leichter wird — wünsch dir die Kraft dafür.',
-    'Kopf hoch — die schwersten Kämpfe gibt Gott immer seinen stärksten Kriegern.',
-    'Deine wahre Herausforderung findest du im Spiegel.',
-    'Wenn du deinen Körper formen kannst, kannst du dein ganzes Leben formen — glaub einfach daran, und hör nie auf.',
-    'Das Streben nach Perfektion ist schön.',
-    'Begeisterung gibt das Tempo vor, aber Ausdauer erreicht das Ziel.',
-    'Jammern verbrennt keine Kalorien.',
-    'Das Einzige, was zwischen dir und deinem Traum steht, ist dein Wille, es zu tun — und der Glaube, dass du es wirklich kannst.',
-    'Eine Schwierigkeit zu überwinden braucht etwas Zeit, das Unmögliche etwas mehr. Gib nicht auf!',
-    'Du hast entweder Ergebnisse oder Ausreden. Beides zusammen geht nicht.',
-    'Worauf es ankommt: Schritt für Schritt, Regelmäßigkeit, Ausdauer und Willenskraft.',
-    'Sei stark, ausdauernd und zielstrebig — so kannst du in jedem Lebensbereich erfolgreich sein.',
-    'Du musst nicht warten, bis du dein Ziel erreichst, um stolz auf dich zu sein. Sei stolz auf jeden Schritt, den du in diese Richtung gehst!',
-    'Wenn du ankommst, wirst du merken, dass das Ziel selbst viel weniger zählt als das, was du auf dem Weg dorthin geworden bist.',
-    'Lass Sport dein Ventil gegen Stress sein — nicht das Essen!',
-    'Kämpfe für das, was du wirklich willst, und du wirst sehen — du wirst es erreichen.',
-    'Solange du selbst nicht aufgibst, bist du unbesiegbar.',
-    'Zögere nicht und such keine Ausreden. Fang einfach an — und mach es.',
-    'Iss sauber, setz dir Ziele, arbeite hart, bleib fokussiert und gib niemals auf.',
-    'Gib dich niemals mit weniger zufrieden, als du wirklich willst und verdienst.',
-    'Du bist stärker als deine Ausreden!',
-    'Träumen ist wunderbar. Nur eines ist noch wunderbarer: etwas dafür zu tun, dass die Träume wahr werden.',
-    'Nur weil du das Ende des Weges nicht siehst, heißt das nicht, dass das Ziel noch weit ist.',
-    'Das Wichtigste, was uns ein Sieg lehrt, ist, dass wir es können.',
-    'Gib immer dein Allerbestes! Gib dich nicht damit zufrieden, wer du bist — versuch zu werden, wer du sein könntest.',
-    'Nicht der Erfolg ist der Schlüssel zum Glück, sondern das Glück der Schlüssel zum Erfolg.',
-    'Wo ein Ziel ist, führt auch ein Weg dorthin! ❤️',
-    'Fit zu sein ist nicht nur ein Ziel im Leben, sondern der Weg selbst.',
-    'Der einzige Mensch, den du heute übertreffen musst, ist du selbst von gestern.',
-    'Dein Körper verändert sich nur, wenn du ihm einen Grund dafür gibst.',
-    'Gewinner werden nicht geboren, sondern gemacht.',
-    'Sag nicht immer wieder „wenn nur" — sag „ich schaffe es."',
-    'Es gibt keinen schlechten Zeitpunkt — nur schwachen Willen.',
-    'Überschreite auch heute wieder deine Grenzen.',
-    'Erfolg trainiert, Misserfolg jammert.',
-    'Ein Hindernis muss man nicht besiegen, sondern überwinden. Auch ein Fluss streitet nicht mit dem Felsen, der ihm im Weg steht — er fließt einfach daran vorbei und gleitet gelassen weiter zum Meer.',
-    'Tu, woran du glaubst, und glaube an das, was du tust.',
-    'Je mehr wir glauben, dass der Erfolg allein von uns abhängt, desto leichter erreichen wir unser Ziel.',
-    'Nein, dieser Kampf wird nie leichter. Aber du wirst immer stärker!',
-    'Am Anfang fühlt es sich an, als würdest du daran zugrunde gehen — aber gegen Ende wirst du dich wie neugeboren fühlen.',
-    'Heute tue ich, was andere nicht wollen, damit ich morgen tun kann, was andere nicht können.',
-    'Das einzige Training, das du je bereuen wirst, ist das, das du ausgelassen hast!',
-    'Glaub mir, das Verlangen vergeht, aber deine Träume nie.',
-    'Ich will dasselbe wie alle anderen — nur will ich es mehr.',
-    'Pass auf deinen Körper auf — es ist der einzige Ort, an dem du leben musst!',
-    'Sei die beste Version von dir selbst!',
-    'Wenn du etwas willst, das du noch nie hattest, musst du etwas tun, das du noch nie getan hast.',
-    'Vertrau dir selbst — du hältst mehr aus, als du denkst!',
-    'Ein gutes Training bringt dich einen Schritt näher ans Ziel — eine schlechte Essensentscheidung wirft dich zwei Schritte zurück.',
-    'Mach es — und sei es nur, weil andere glauben, du schaffst es nicht!',
-    'Man kann die Erfolgsleiter nicht mit den Händen in den Taschen erklimmen. — Arnold Schwarzenegger',
-    'Ein Ziel, das du im Blick behältst, bündelt deine Kraft und schenkt dir Klarheit und neuen Willen, es zu erreichen. Du musst nur daran glauben.',
-    'Lerne deine Grenzen kennen — und überschreite sie dann!',
-    'Du entscheidest, was du morgen spürst: schlechtes Gewissen oder Muskelkater.',
-    'Brich nicht das Versprechen, das du dir selbst gegeben hast!',
-    'Wer fit ist, ist auch glücklich.',
-    'Setz nicht du den Herausforderungen Grenzen — lass die Herausforderungen deine Grenzen setzen.',
-    'Nichts wird dir geschenkt — du musst kämpfen, solange du lebst!',
-    'Wenn du es nie versuchst, wirst du nie erfahren, ob es geklappt hätte.',
-    'Es gibt wenig, das du in Sekunden ändern kannst — aber eines immer: deine Einstellung!',
-    'Was du heute für dich tust, bringt dich näher an das heran, was du morgen sein willst.',
-    'Ziele sind nicht nur da, um uns zu motivieren — sie sind unverzichtbar, denn sie halten uns am Leben.',
-    'Zweifle nie an dir — schließlich kennt auch ein Diamant nicht seinen eigenen Wert.',
-    'Gewinner sind nur Verlierer, die aufgestanden sind und es noch einmal versucht haben.',
-    'Vergiss alle Gründe, warum es nicht klappt, und glaub an den einen Grund, warum es klappt.',
-    'Der einzige Weg, voranzukommen, ist weiterzumachen — zu sagen „Ich schaffe das", selbst wenn du weißt, dass es vielleicht noch nicht stimmt.',
-    'In meiner Welt ist „unmöglich" nur ein anderes Wort für „Kampf."',
-    'Ein Traum bleibt nur ein Traum — bis du beschließt, ihn wahr zu machen.',
-    'Es zählt nicht, wo du anfängst, sondern wo du endest!',
-    'Die Zukunft hat viele Namen. Für den Schwachen ist sie unerreichbar, für den Ängstlichen unbekannt, für den Mutigen eine Chance.',
-    'Ich muss träumen, ich muss nach den Sternen greifen — und wenn das nicht gelingt, halte ich mich eben an den Wolken fest.',
-    'Gib deinem Körper den Respekt, den er verdient.',
-    'Wer kämpft, kann verlieren. Wer nicht kämpft, hat schon verloren.',
-    'Manchmal muss man sich den unmöglichsten Dingen stellen — denn daraus entstehen die wunderbarsten Erfahrungen des Lebens.',
-    'Schwierigkeiten zeigen unsere Stärken — wie wir nach einem Rückschlag wieder aufstehen, sagt viel über uns aus.',
-    'Ich wollte schon fast aufgeben — aber dann fiel mir ein, dass ich jemanden nicht enttäuschen darf. Mich selbst.',
-    'Denk immer daran: Scheitern ist nicht das Gegenteil von Erfolg — es ist der wichtigste Teil davon.',
-    'Das einzig schlechte Training ist das, das nie stattgefunden hat.',
-    'Wenn du eh schon am Boden bist, heb wenigstens was auf. 😁',
-    'Solange du nicht aufgibst, bleibst du unbesiegbar.',
-    'Mach sichtbar, was ohne dich mit Sicherheit unsichtbar bliebe.',
-    'Was den Erfolgreichen vom Erfolglosen unterscheidet: Der Erfolgreiche macht genau dort weiter, wo der andere längst aufgegeben hat.',
-    'Hör nicht auf, wenn du müde bist — hör auf, wenn du dein Ziel erreicht hast!',
-    'Ziele sind im Grunde Träume mit einem Termin.',
-    'Wenn du wirklich Erfolg willst, lerne, dafür zu kämpfen!',
-    'Wer an sich selbst zweifelt, kann sich nicht mit voller Kraft auf den Sieg konzentrieren.',
-    'Denk daran, wie weit du schon gekommen bist — nicht, wie weit du noch musst.',
-    'Ein echtes Training beginnt genau dort, wo du eigentlich aufhören möchtest.',
-    'Sei besser als dein gestriges Ich!',
-    'Die Distanz zwischen deinen Träumen und der Realität nennt man Handeln.',
-    'Niemand hat gesagt, dass es leicht wird — nur, dass es sich lohnt!',
-    'Für eine perfekte Figur muss man kämpfen!',
-    'Aufgeben kann jeder. Aber auf den Beinen zu bleiben, wenn jeder verstehen würde, wenn du zusammenbrichst — das ist wahre Stärke.',
-    'Erfolg gehört nicht denen, die nie fallen, sondern denen, die fallen und wieder aufstehen.',
-    'Verändere dich nicht, damit andere dich mögen. Sei du selbst, dann finden dich die Menschen, die dich so lieben, wie du bist.',
-    'Das große Geheimnis des Lebens ist, dass es keins gibt. Welches Ziel du auch hast, du erreichst es, wenn du bereit bist, dafür zu arbeiten.',
-    'Sport kann Hoffnung schenken, wo einst Verzweiflung herrschte.',
-    'Trainiere so, dass deine früheren Vorbilder zu deinen Konkurrenten werden.',
-    'Wenn die Gelegenheit nicht anklopft, bau ihr eine Tür.',
-    'Heute bin ich besser als gestern, aber noch nicht so gut, wie ich morgen sein kann.',
-    'Die Kämpfe von heute machen mich reif für die Herausforderungen von morgen.',
-    'Trainiere so, dass du nackt besser aussiehst als angezogen!',
-    'Heute spürst du noch den Schmerz — morgen wirst du die Kraft spüren!',
-    'Angst lügt, Erschöpfung täuscht, Schmerz ist vergänglich — Erfolg aber bleibt für immer. Glaub daran, dass du mehr kannst!'
-  ],
-  en:[
-    'Small steps, every day — that is the whole trick.',
-    'You don\'t have to be perfect. You just have to keep going.',
-    'Progress isn\'t always visible on the scale — be patient with yourself.',
-    'A good day starts with a good decision. You made it today.',
-    'Not every day will be easy. But every day counts.',
-    'Your future self will thank you for today.',
-    'Discipline is doing what needs to be done, even when you don\'t feel like it.',
-    'Don\'t compare yourself to others — only to who you were yesterday.',
-    'A setback isn\'t a step back, as long as you keep moving forward.',
-    'Health isn\'t a punishment — it\'s an investment in yourself.',
-    'You are stronger than your excuses.',
-    'It\'s not about quick wins, it\'s about lasting change.',
-    'Every meal is a new chance to take care of yourself.',
-    'Stay consistent — the results will follow on their own.',
-    'Today you\'re investing in the version of you that you want to be tomorrow.',
-    'Success is the sum of small efforts, repeated day after day.',
-    'Be proud of every step, no matter how small.',
-    'Motivation gets you started — habit keeps you going.',
-    'You\'ve already accomplished more today than you realize.',
-    'Don\'t give up. The beginning is always the hardest part.',
-    'The heaviest weight you\'ll ever lift is getting yourself off the couch.',
-    'Eat clean, train dirty!',
-    'Don\'t wish it were easier — wish you were stronger.',
-    'Chin up — God gives the hardest battles to His strongest warriors.',
-    'Look for your real challenge in the mirror.',
-    'If you can shape your body, you can shape your whole life — just believe you can, and never stop.',
-    'Perfection is a beautiful thing to chase.',
-    'Enthusiasm sets the pace, but persistence reaches the goal.',
-    'Complaining doesn\'t burn calories.',
-    'The only thing standing between you and your dream is the will to do it — and believing that you really can.',
-    'Overcoming a difficulty takes a little time, the impossible a little more. Don\'t give up!',
-    'You either have results or excuses. Not both.',
-    'What matters is gradual progress, consistency, persistence, and willpower.',
-    'Be strong, persistent, and focused — then you can succeed in any area of life.',
-    'You don\'t have to wait until you reach your goal to be proud of yourself. Be proud of every step you take toward it!',
-    'By the time you get there, you\'ll realize reaching the goal matters far less than who you became along the way.',
-    'Let exercise be your stress relief — not food!',
-    'Fight for what you truly want, and you\'ll see — you\'ll get it.',
-    'As long as you don\'t give up, you\'re unbeatable.',
-    'Don\'t hesitate and don\'t look for excuses. Just start — and do it.',
-    'Eat clean, set your goals, work hard, stay focused, and never, ever give up.',
-    'Never, ever settle for less than what you truly want and deserve.',
-    'You\'re stronger than your excuses!',
-    'Dreaming is a wonderful thing. There\'s only one thing more wonderful: doing something to make your dreams come true.',
-    'Just because you can\'t see the end of the road doesn\'t mean the goal is far away.',
-    'The most important thing winning teaches us is that we\'re capable of it.',
-    'Always give your absolute best! Don\'t settle for who you are — try to become who you could be.',
-    'Success isn\'t the key to happiness — happiness is the key to success.',
-    'Where there\'s a goal, there\'s also a path to it! ❤️',
-    'Being fit isn\'t just a goal in life — it\'s the journey itself.',
-    'The only person you need to be better than today is who you were yesterday.',
-    'Your body will only change once you give it a reason to.',
-    'Winners aren\'t born — they\'re made.',
-    'Don\'t keep saying "if only" — say "I will do it."',
-    'There\'s no such thing as bad timing — only weak willpower.',
-    'Push past your limits again today.',
-    'Success trains — failure complains.',
-    'You don\'t need to defeat an obstacle — you need to get past it. A river doesn\'t stop to argue with a rock in its way; it simply flows around it and glides on calmly toward the sea.',
-    'Do what you believe in, and believe in what you do.',
-    'The more we believe success depends only on us, the easier it becomes to reach our goal.',
-    'No, this fight will never get easier. You will just keep getting stronger!',
-    'At the start it feels like it\'s killing you — but as you near the end, you\'ll feel reborn.',
-    'Today I do what others won\'t, so tomorrow I can do what others can\'t.',
-    'The only workout you\'ll ever regret is the one you skipped!',
-    'Trust me — cravings fade, but your dreams never do.',
-    'I want the same thing everyone else does — I just want it more.',
-    'Take care of your body — it\'s the only place you have to live!',
-    'Be the best version of yourself!',
-    'If you want something you\'ve never had, you must do something you\'ve never done.',
-    'Trust yourself — you can endure more than you think!',
-    'A good workout takes you one step closer to your goal — but one bad meal choice sets you back two.',
-    'Do it — if only because others think you can\'t!',
-    'You can\'t climb the ladder of success with your hands in your pockets. — Arnold Schwarzenegger',
-    'A goal you keep in sight gathers your strength and gives you clarity and a new drive to pursue it. You just have to believe in it.',
-    'Learn your limits — then go past them!',
-    'You decide what you\'ll feel tomorrow: guilt, or sore muscles.',
-    'Don\'t break the promise you made to yourself!',
-    'Those who are fit are happy too.',
-    'Don\'t put limits on your challenges — let the challenges set your limits.',
-    'Nothing is given for free — you have to fight for it as long as you live!',
-    'If you never try, you\'ll never know whether it would have worked.',
-    'There\'s little you can change in an instant — but one thing you always can: your attitude!',
-    'What you do for yourself today brings you closer to who you want to be tomorrow.',
-    'Goals aren\'t just there to motivate us — they\'re essential, because they\'re what keep us alive.',
-    'Never doubt yourself — after all, even a diamond doesn\'t know its own worth.',
-    'Winners are simply losers who got up and tried one more time.',
-    'Forget every reason it won\'t work, and believe in the one reason it will.',
-    'The only way to make progress is to keep going — to say "I can do this" even when you know it might not be true yet.',
-    'In my world, "impossible" is just another word for "a fight worth having."',
-    'A dream is just a dream — until you decide to make it real.',
-    'What matters isn\'t where you start, but where you finish!',
-    'The future has many names. For the weak, it\'s unattainable. For the fearful, it\'s unknown. For the brave, it\'s opportunity.',
-    'I have to dream, I have to reach for the stars — and if that doesn\'t work out, I\'ll hold on to the clouds instead.',
-    'Give your body the respect it deserves.',
-    'Those who fight might lose. Those who don\'t fight have already lost.',
-    'Sometimes you have to attempt the most impossible things — that\'s where life\'s most wonderful experiences come from.',
-    'Difficulties reveal our strengths — how we get back up after a setback says a lot about us.',
-    'I almost gave up — but then I remembered there\'s someone I can\'t let down. Myself.',
-    'Always remember: failure isn\'t the opposite of success — it\'s the most important part of it.',
-    'The only bad workout is the one that never happened.',
-    'If you\'re already on the floor, you might as well pick something up. 😁',
-    'As long as you don\'t give up, you remain unbeatable.',
-    'Make visible what, without you, would surely never be seen.',
-    'What sets a successful person apart is this: they keep going exactly where the unsuccessful one already gave up.',
-    'Don\'t stop when you\'re tired — stop when you\'ve done what you set out to do!',
-    'Goals are basically dreams with deadlines.',
-    'If you truly want success, learn to fight for it!',
-    'Those who doubt themselves can\'t focus on victory with their full strength.',
-    'Think about how far you\'ve come, not how far you still have to go.',
-    'A real workout begins exactly where you\'d rather quit.',
-    'Be better than you were yesterday!',
-    'The distance between your dreams and reality is called action.',
-    'Nobody said it would be easy — just that it would be worth it!',
-    'A great body is something you have to fight for!',
-    'Anyone can give up. But staying on your feet when everyone would understand if you broke down — that\'s real strength.',
-    'Success doesn\'t belong to those who never fall — it belongs to those who fall and get back up.',
-    'Don\'t change yourself just to make people like you. Be yourself, and the people who love you as you are will find you.',
-    'The great secret of life is that there is no secret. Whatever your goal, you can reach it if you\'re willing to work for it.',
-    'Sport can give hope where despair once ruled.',
-    'Push yourself until your old role models become your rivals.',
-    'If opportunity doesn\'t knock, build a door.',
-    'Today I\'m better than I was yesterday, but not as good as I can be tomorrow.',
-    'Today\'s battles are what make me ready for tomorrow\'s challenges.',
-    'Train so you look better undressed than dressed!',
-    'Today you feel the pain — tomorrow you\'ll feel the strength!',
-    'Fear lies, fatigue deceives, pain is temporary — but success is forever. Believe you\'re capable of more!'
-  ],
-  hu:[
-    'Apró lépések, minden nap — ez az egész titok.',
-    'Nem kell tökéletesnek lenned. Csak ki kell tartanod.',
-    'A fejlődés nem mindig látszik a mérlegen — légy türelmes magaddal.',
-    'Egy jó nap egy jó döntéssel kezdődik. Ma meghoztad.',
-    'Nem minden nap lesz könnyű. De minden nap számít.',
-    'A jövőbeli éned hálás lesz a mai napért.',
-    'A fegyelem azt jelenti, hogy megteszed, amit meg kell tenned, akkor is, ha nincs kedved hozzá.',
-    'Ne hasonlítsd magad másokhoz — csak a tegnapi önmagadhoz.',
-    'Egy visszaesés nem visszalépés, amíg folytatod.',
-    'Az egészség nem büntetés, hanem befektetés önmagadba.',
-    'Erősebb vagy, mint a kifogásaid.',
-    'Nem a gyors sikerekről szól, hanem a tartós változásról.',
-    'Minden étkezés egy új lehetőség, hogy gondoskodj magadról.',
-    'Legyél következetes — az eredmények maguktól jönnek.',
-    'Ma abba a verzióba fektetsz, aki holnap szeretnél lenni.',
-    'A siker apró erőfeszítések összege, nap mint nap megismételve.',
-    'Légy büszke minden lépésre, bármilyen kicsi is.',
-    'A motiváció elindít — a megszokás életben tart.',
-    'Ma már többet értél el, mint gondolnád.',
-    'Ne add fel. A kezdet mindig a legnehezebb rész.',
-    'A legnehezebb súly, amit fel kell emelned, az a hátsód.',
-    'Egyél tisztán, eddz piszkosul!',
-    'Ne azt kívánd, hogy könnyű legyen, kívánd azt, hogy legyen erőd hozzá.',
-    'Fel a fejjel, Isten a legnehezebb csatákat mindig a legnagyobb harcosoknak adja.',
-    'A kihívást a tükörben keresd!',
-    'Ha a testedet képes vagy formálni, akkor az egész életedet, csak hidd el, hogy képes vagy rá, és soha ne állj meg.',
-    'A tökéletesség gyönyörködtet.',
-    'A lelkesedés diktálja az iramot, de a kitartás éri el a célt.',
-    'A panaszkodás nem égeti a kalóriákat.',
-    'Az egyetlen dolog, ami közted és az álmod között áll, az az akaratod, hogy megcsináld. Az, hogy elhidd, hogy igenis meg tudod csinálni.',
-    'A nehézség leküzdéséhez kell egy kis idő, a lehetetlenhez egy kicsivel több. Ne add fel!',
-    'Vagy eredményeid vannak, vagy kifogásaid. A kettő együtt nem működik.',
-    'A lényeg a fokozatosság, a rendszeresség, a kitartás és az akaraterő.',
-    'Légy erős, kitartó és céltudatos, így az élet bármely területén sikeres lehetsz.',
-    'Nem kell addig várnod, hogy elérd a célodat ahhoz, hogy büszke lehess magadra. Légy büszke minden egyes lépésre, amit a célod felé teszel!',
-    'Mire odaérsz, rájössz, hogy a cél elérése közel sem olyan fontos, mint az, amivé válsz, amíg odaérsz.',
-    'Az edzés legyen a stresszoldód, és ne az evés!',
-    'Küzdj azért, amit igazán szeretnél, és meglásd, meg fogod tudni szerezni.',
-    'Amíg te magad nem adod fel, addig legyőzhetetlen vagy.',
-    'Ne habozz és ne keresd kifogásokat. Egyszerűen indulj el és csináld. Indulj és csináld.',
-    'Egyél tisztán, tűzd ki a céljaidat, csináld keményen, koncentrálj, és soha, de soha ne add fel.',
-    'Soha, de soha ne érd be kevesebbel, mint amit valójában akarsz és megérdemelsz.',
-    'Erősebb vagy a kifogásaidnál!',
-    'Álmodozni csodálatos dolog. Annál csak egy csodálatosabb dolog van. Tenni valamit az álmainkért, azért, hogy megvalósuljanak.',
-    'Attól, hogy nem látod az út végét, még nem biztos, hogy messze van a cél.',
-    'A legfontosabb, amit a győzelemből megtanulhatunk, az az, hogy képesek vagyunk rá.',
-    'Nyújtsd mindig a legtöbbet! Ne elégedj meg azzal, ami vagy, próbálj meg az lenni, aki lehetnél.',
-    'Nem a siker a boldogság kulcsa, hanem a boldogság a siker kulcsa.',
-    'Ha van cél, vezet oda út is! ❤️',
-    'Fittnek lenni, nem csak egy cél az életben, hanem maga az út.',
-    'Az egyetlen ember, akinél ma jobbnak kell lenned, az a tegnapi önmagad.',
-    'A tested csak akkor fog változni, ha te okot adsz rá.',
-    'A győztesek nem születnek, hanem azzá válnak.',
-    'Ne azt mondogassd, hogy bárcsak, azt mondogassd, igenis megcsinálom.',
-    'Rossz időpont nem létezik, csak gyenge akarat.',
-    'Ma is lépd át a korlátaidat.',
-    'A siker edz, a kudarc panaszkodik.',
-    'Nem legyőzni kell az akadályt, hanem túljutni rajta. A folyó sem áll le vitatkozni az útját álló sziklával, hanem átfolyik rajta, s derűsen suhan a tenger felé.',
-    'Tedd azt, amiben hiszel, és higgy abban, amit teszel.',
-    'Minél inkább hiszünk abban, hogy csak rajtunk múlik a siker, annál könnyebben érhetünk el a célunkhoz.',
-    'Nem, ez a harc nem lesz soha könnyebb. Te leszel egyre erősebb!',
-    'Az elején úgy érzed, hogy belehalsz, de amint a vége felé haladsz, azt fogod érezni, hogy újjászülettél.',
-    'Én ma megteszem azt, amit mások nem akarnak, és holnap megtehetem azt, amit mások nem tudnak.',
-    'Az egyetlen edzés, amit megbánhatsz, az az, amelyiket kihagytad!',
-    'Hidd el, a sóvárgás elmúlik, de az álmaid viszont soha.',
-    'Én is azt akarom, amit mindenki más, csak én jobban.',
-    'Vigyázz a testedre, hiszen ez az a hely, ahol élned kell!',
-    'Légy önmagad legjobb változata!',
-    'Ha olyat szeretnél, amit még sohasem volt, olyat kell tenned, amit még sohasem tettél.',
-    'Bízz magadban, többet kibírsz, mint hinnéd!',
-    'Egy jó edzés egy lépéssel visz közelebb a célodhoz, de egy rosszul megválasztott tétel két lépéssel vet vissza.',
-    'Csináld, már csak azért is, mert mások azt hiszik, hogy nem fog menni!',
-    'A siker csúcsait nem lehet zsebretett kézzel ostromolni! — Arnold Schwarzenegger',
-    'Egy cél, amelyet szem előtt tartasz, összegyűjti az erődet, világosságot és új célra törő akaratot ad neked. Csak hinned kell benne.',
-    'Ismerd meg a határaidat, aztán lépd át őket!',
-    'Te döntöd el, hogy mit érzel holnap, bűntudatot, vagy izomlázat.',
-    'Ne szegd meg a magadnak tett ígéretedet!',
-    'Aki fitt, az boldog is.',
-    'Ne te szabj határt a kihívásoknak, szabjanak határt a kihívások.',
-    'Nem adnak semmit ingyen, harcolni kell, amíg élünk!',
-    'Ha nem próbálod meg, sohasem derül ki, hogy sikerült volna-e vagy sem.',
-    'Kevés dolgot tudsz pillanatok alatt megváltoztatni, de egyet bármikor, a hozzáállásodat!',
-    'Amit ma teszel magadért, az közelebb visz ahhoz, ami holnap lenni akarsz.',
-    'A célok nem csak azért szükségesek, hogy motiváljanak minket, nélkülözhetetlenek, hiszen azok tartanak minket életben.',
-    'Soha ne légy kis hitű, hiszen a gyémánt sem ismeri tulajdon értékét.',
-    'A győztesek olyan vesztesek, akik felálltak, és mégegyszer megpróbálták.',
-    'Felejtsd el az összes okot, amiért nem megy, és higgy az egyetlen indokban, amiért igen.',
-    'A haladás egyetlen módja, ha mindig folytatjuk. Ha akkor is azt mondod: meg tudom csinálni, amikor tudod, hogy ez talán nem igaz.',
-    'A lehetetlen az én világomban csak egy szinonima a küzdelemre.',
-    'Egy álom, csak egy álom, egészen addig, amíg úgy nem döntesz, hogy valóra váltod.',
-    'Nem az számít, hogy hol kezded el, hanem az, hogy hol fejezed be!',
-    'A jövőnek sok neve van. A gyenge úgy hívja elérhetetlen, a gyáva úgy, hogy ismeretlen, a bátor pedig lehetőségnek nevezi.',
-    'Álmodoznom kell, el kell, hogy érjem a csillagokat, de ha ez mégsem sikerül, akkor majd megkapaszkodom a felhőkben.',
-    'Add meg a tiszteletet a testednek, mert megérdemli.',
-    'Aki harcol, veszíthet, aki nem harcol, már vesztett is.',
-    'A leglehetetlenebb dolgoknak is neki kell vágni néha, mert ezekből származnak az ember legcsodálatosabb élményei.',
-    'A nehézségek mutatják meg az erősségeinket, rengeteget elmond, hogyan állunk fel egy kudarc után.',
-    'Már majdnem feladtam, de aztán eszembe jutott, hogy van valaki, akinek nem okozhatok csalódást! Saját magamnak.',
-    'Mindig emlékezz rá, hogy a hiba nem a siker ellentéte, a hiba a legfontosabb része a sikernek.',
-    'Az egyetlen rossz edzés az, ami meg sem történt.',
-    'Ha már amúgy is padlón vagy, szedj fel onnan valamit. 😁',
-    'Amíg nem adod fel, addig legyőzhetetlen vagy.',
-    'Tedd láthatóvá azt, ami nélküled minden bizonnyal nem lenne látható.',
-    'A sikeres embert azt különbözteti meg a sikertelentől, hogy a sikeres ember folytatja ott, ahol a sikertelen már rég feladta.',
-    'Ne akkor állj meg, ha elfáradtál, hanem ha már teljesítetted a feladatod!',
-    'A célok gyakorlatilag álmok, csak határidőkkel.',
-    'Ha igazán akarod a sikert, hát tanulj meg küzdeni érte!',
-    'Aki kételkedik önmagában, az nem tud teljes erővel a győzelemre koncentrálni.',
-    'Gondolj arra, milyen messze jutottál, ne arra, hogy milyen messze vagy még.',
-    'Egy igazi edzés akkor kezdődik el, amikor szíved szerint már abbahagynád.',
-    'Légy jobb a tegnapi önmagadnál!',
-    'Az álmaid és a valóság közötti távolságot úgy hívják cselekvés.',
-    'Senki nem mondta, hogy könnyű lesz, csak azt, hogy megéri!',
-    'Egy tökéletes alakért küzdeni kell!',
-    'Bárki képes rá, hogy feladja, de talpon maradni akkor is, amikor mindenki megértené, ha összeomlasz, az az igazi erő.',
-    'Nem azoké a siker, akik sohasem buknak el, hanem azoké, akik elbuknak, és ismét felállnak.',
-    'Ne változtass önmagadon azért, hogy az emberek szeressenek. Légy önmagad, és megtalálnak azok az emberek, akik úgy szeretnek, ahogy vagy.',
-    'Az élet nagy titka az, hogy nincs titok. Bármi legyen is a célod, elérheted, ha hajlandó vagy tenni érte.',
-    'A sport reményt adhat ott, ahol egykoron kétségbeesés uralkodott.',
-    'Hajts úgy, hogy az egykori példaképeid legyenek a versenytársaid.',
-    'Ha lehetőség nem kopogtat be nálad, hát csinálj neki egy ajtót, hogy megtehesse.',
-    'Ma jobb vagyok, mint tegnap voltam, de nem olyan jó, mint holnap lehetek.',
-    'A mai nap harcaitól leszek teljesen érett a holnapi nap kihívásaihoz.',
-    'Edz úgy, hogy meztelenül jobban néz ki, mint ruhában!',
-    'Ma még a fájdalmat érzed, de holnap már az erőt fogod!',
-    'A félelem hazudik, a fáradtság becsap, a fájdalom múlandó, a siker viszont örök. Hidd el, hogy többre vagy képes!'
-  ]
-};
-// Néhány idézetet nem a napi (hash alapú) véletlenszerű forgatásból választunk, hanem az
-// app-használat kezdete óta eltelt napok száma alapján, egy adott időszakra időzítve
-// (pl. az 1. hétre, vagy a 12. hét környékére). dayMin/dayMax: hányadik naptól hányadik
-// napig (0 = a kezdőnap maga) legyen érvényes — a lista sorrendje számít, az első találat nyer.
-const SCHEDULED_MOTIVATION_QUOTES = [
-  { // 1. hét: "21 nap, hogy megszokássá váljon"
-    dayMin:0, dayMax:6,
-    de:'21 Tage. Mehr braucht es nicht, um zur Gewohnheit zu werden.',
-    en:'21 days. That\'s all it takes to become a habit.',
-    hu:'21 nap. Ennyi kell, hogy megszokássá váljon.'
-  },
-  { // első 3 hónap, de a 12. hét környékére időzítve (a 84-90. nap, azaz a 12-13. hét)
-    dayMin:84, dayMax:90,
-    de:'4 Wochen, bis du selbst die Veränderung bemerkst. 8 Wochen, bis deine Freunde sie bemerken. 12 Wochen, bis es jeder sieht. Gib dir 12 Wochen — und hör nicht auf.',
-    en:'4 weeks until you notice the change, 8 weeks until your friends do, 12 weeks until everyone else does. Give yourself 12 weeks — and don\'t stop.',
-    hu:'4 hét, mire észreveszed magadon a változást, 8 hét, mire a barátaid, 12 hét, mire mindenki más. Adj magadnak 12 hetet, és ne állj le.'
-  }
+const MOTIVATION_QUOTES = [
+  {id:'q001', cat:'kitartas', de:'Kleine Schritte, jeden Tag — das ist der ganze Trick.', en:'Small steps, every day — that is the whole trick.', hu:'Apró lépések, minden nap — ez az egész titok.'},
+  {id:'q002', cat:'kitartas', de:'Du musst nicht perfekt sein. Du musst nur dranbleiben.', en:'You don\'t have to be perfect. You just have to keep going.', hu:'Nem kell tökéletesnek lenned. Csak ki kell tartanod.'},
+  {id:'q003', cat:'nyugalom', de:'Fortschritt ist nicht immer sichtbar auf der Waage — sei geduldig mit dir.', en:'Progress isn\'t always visible on the scale — be patient with yourself.', hu:'A fejlődés nem mindig látszik a mérlegen — légy türelmes magaddal.'},
+  {id:'q004', cat:'siker', de:'Ein guter Tag beginnt mit einer guten Entscheidung. Du hast sie heute getroffen.', en:'A good day starts with a good decision. You made it today.', hu:'Egy jó nap egy jó döntéssel kezdődik. Ma meghoztad.'},
+  {id:'q005', cat:'kitartas', de:'Nicht jeder Tag wird leicht. Aber jeder Tag zählt.', en:'Not every day will be easy. But every day counts.', hu:'Nem minden nap lesz könnyű. De minden nap számít.'},
+  {id:'q006', cat:'siker', de:'Dein zukünftiges Ich wird dir für heute danken.', en:'Your future self will thank you for today.', hu:'A jövőbeli éned hálás lesz a mai napért.'},
+  {id:'q007', cat:'kemeny', de:'Disziplin ist, das zu tun, was getan werden muss, auch wenn du keine Lust hast.', en:'Discipline is doing what needs to be done, even when you don\'t feel like it.', hu:'A fegyelem azt jelenti, hogy megteszed, amit meg kell tenned, akkor is, ha nincs kedved hozzá.'},
+  {id:'q008', cat:'nyugalom', de:'Vergleiche dich nicht mit anderen — nur mit dir von gestern.', en:'Don\'t compare yourself to others — only to who you were yesterday.', hu:'Ne hasonlítsd magad másokhoz — csak a tegnapi önmagadhoz.'},
+  {id:'q009', cat:'kitartas', de:'Ein Rückschlag ist kein Rückschritt, solange du weitermachst.', en:'A setback isn\'t a step back, as long as you keep moving forward.', hu:'Egy visszaesés nem visszalépés, amíg folytatod.'},
+  {id:'q010', cat:'nyugalom', de:'Gesundheit ist keine Bestrafung, sondern eine Investition in dich selbst.', en:'Health isn\'t a punishment — it\'s an investment in yourself.', hu:'Az egészség nem büntetés, hanem befektetés önmagadba.'},
+  {id:'q011', cat:'kemeny', de:'Du bist stärker als deine Ausreden.', en:'You are stronger than your excuses.', hu:'Erősebb vagy, mint a kifogásaid.'},
+  {id:'q012', cat:'kitartas', de:'Es geht nicht um schnelle Erfolge, sondern um dauerhafte Veränderung.', en:'It\'s not about quick wins, it\'s about lasting change.', hu:'Nem a gyors sikerekről szól, hanem a tartós változásról.'},
+  {id:'q013', cat:'nyugalom', de:'Jede Mahlzeit ist eine neue Chance, gut für dich zu sorgen.', en:'Every meal is a new chance to take care of yourself.', hu:'Minden étkezés egy új lehetőség, hogy gondoskodj magadról.'},
+  {id:'q014', cat:'kitartas', de:'Bleib konsequent — die Ergebnisse kommen von allein.', en:'Stay consistent — the results will follow on their own.', hu:'Legyél következetes — az eredmények maguktól jönnek.'},
+  {id:'q015', cat:'siker', de:'Du investierst heute in die Version von dir, die du morgen sein willst.', en:'Today you\'re investing in the version of you that you want to be tomorrow.', hu:'Ma abba a verzióba fektetsz, aki holnap szeretnél lenni.'},
+  {id:'q016', cat:'siker', de:'Erfolg ist die Summe kleiner Anstrengungen, Tag für Tag wiederholt.', en:'Success is the sum of small efforts, repeated day after day.', hu:'A siker apró erőfeszítések összege, nap mint nap megismételve.'},
+  {id:'q017', cat:'nyugalom', de:'Sei stolz auf jeden Schritt, egal wie klein er ist.', en:'Be proud of every step, no matter how small.', hu:'Légy büszke minden lépésre, bármilyen kicsi is.'},
+  {id:'q018', cat:'kitartas', de:'Motivation bringt dich in Gang — Gewohnheit hält dich am Laufen.', en:'Motivation gets you started — habit keeps you going.', hu:'A motiváció elindít — a megszokás életben tart.'},
+  {id:'q019', cat:'nyugalom', de:'Du hast heute schon mehr geschafft, als du denkst.', en:'You\'ve already accomplished more today than you realize.', hu:'Ma már többet értél el, mint gondolnád.'},
+  {id:'q020', cat:'kitartas', de:'Gib nicht auf. Der Anfang ist immer der schwerste Teil.', en:'Don\'t give up. The beginning is always the hardest part.', hu:'Ne add fel. A kezdet mindig a legnehezebb rész.'},
+  {id:'q021', cat:'kemeny', de:'Das schwerste Gewicht, das du heben musst, ist dein eigener Hintern.', en:'The heaviest weight you\'ll ever lift is getting yourself off the couch.', hu:'A legnehezebb súly, amit fel kell emelned, az a hátsód.'},
+  {id:'q022', cat:'kemeny', de:'Iss sauber, trainiere hart!', en:'Eat clean, train dirty!', hu:'Egyél tisztán, eddz piszkosul!'},
+  {id:'q023', cat:'kemeny', de:'Wünsch dir nicht, dass es leichter wird — wünsch dir die Kraft dafür.', en:'Don\'t wish it were easier — wish you were stronger.', hu:'Ne azt kívánd, hogy könnyű legyen, kívánd azt, hogy legyen erőd hozzá.'},
+  {id:'q024', cat:'nyugalom', de:'Kopf hoch — die schwersten Kämpfe gibt Gott immer seinen stärksten Kriegern.', en:'Chin up — God gives the hardest battles to His strongest warriors.', hu:'Fel a fejjel, Isten a legnehezebb csatákat mindig a legnagyobb harcosoknak adja.'},
+  {id:'q025', cat:'kemeny', de:'Deine wahre Herausforderung findest du im Spiegel.', en:'Look for your real challenge in the mirror.', hu:'A kihívást a tükörben keresd!'},
+  {id:'q026', cat:'siker', de:'Wenn du deinen Körper formen kannst, kannst du dein ganzes Leben formen — glaub einfach daran, und hör nie auf.', en:'If you can shape your body, you can shape your whole life — just believe you can, and never stop.', hu:'Ha a testedet képes vagy formálni, akkor az egész életedet, csak hidd el, hogy képes vagy rá, és soha ne állj meg.'},
+  {id:'q027', cat:'siker', de:'Das Streben nach Perfektion ist schön.', en:'Perfection is a beautiful thing to chase.', hu:'A tökéletesség gyönyörködtet.'},
+  {id:'q028', cat:'kitartas', de:'Begeisterung gibt das Tempo vor, aber Ausdauer erreicht das Ziel.', en:'Enthusiasm sets the pace, but persistence reaches the goal.', hu:'A lelkesedés diktálja az iramot, de a kitartás éri el a célt.'},
+  {id:'q029', cat:'kemeny', de:'Jammern verbrennt keine Kalorien.', en:'Complaining doesn\'t burn calories.', hu:'A panaszkodás nem égeti a kalóriákat.'},
+  {id:'q030', cat:'kitartas', de:'Das Einzige, was zwischen dir und deinem Traum steht, ist dein Wille, es zu tun — und der Glaube, dass du es wirklich kannst.', en:'The only thing standing between you and your dream is the will to do it — and believing that you really can.', hu:'Az egyetlen dolog, ami közted és az álmod között áll, az az akaratod, hogy megcsináld. Az, hogy elhidd, hogy igenis meg tudod csinálni.'},
+  {id:'q031', cat:'kitartas', de:'Eine Schwierigkeit zu überwinden braucht etwas Zeit, das Unmögliche etwas mehr. Gib nicht auf!', en:'Overcoming a difficulty takes a little time, the impossible a little more. Don\'t give up!', hu:'A nehézség leküzdéséhez kell egy kis idő, a lehetetlenhez egy kicsivel több. Ne add fel!'},
+  {id:'q032', cat:'kemeny', de:'Du hast entweder Ergebnisse oder Ausreden. Beides zusammen geht nicht.', en:'You either have results or excuses. Not both.', hu:'Vagy eredményeid vannak, vagy kifogásaid. A kettő együtt nem működik.'},
+  {id:'q033', cat:'kitartas', de:'Worauf es ankommt: Schritt für Schritt, Regelmäßigkeit, Ausdauer und Willenskraft.', en:'What matters is gradual progress, consistency, persistence, and willpower.', hu:'A lényeg a fokozatosság, a rendszeresség, a kitartás és az akaraterő.'},
+  {id:'q034', cat:'kitartas', de:'Sei stark, ausdauernd und zielstrebig — so kannst du in jedem Lebensbereich erfolgreich sein.', en:'Be strong, persistent, and focused — then you can succeed in any area of life.', hu:'Légy erős, kitartó és céltudatos, így az élet bármely területén sikeres lehetsz.'},
+  {id:'q035', cat:'nyugalom', de:'Du musst nicht warten, bis du dein Ziel erreichst, um stolz auf dich zu sein. Sei stolz auf jeden Schritt, den du in diese Richtung gehst!', en:'You don\'t have to wait until you reach your goal to be proud of yourself. Be proud of every step you take toward it!', hu:'Nem kell addig várnod, hogy elérd a célodat ahhoz, hogy büszke lehess magadra. Légy büszke minden egyes lépésre, amit a célod felé teszel!'},
+  {id:'q036', cat:'nyugalom', de:'Wenn du ankommst, wirst du merken, dass das Ziel selbst viel weniger zählt als das, was du auf dem Weg dorthin geworden bist.', en:'By the time you get there, you\'ll realize reaching the goal matters far less than who you became along the way.', hu:'Mire odaérsz, rájössz, hogy a cél elérése közel sem olyan fontos, mint az, amivé válsz, amíg odaérsz.'},
+  {id:'q037', cat:'kemeny', de:'Lass Sport dein Ventil gegen Stress sein — nicht das Essen!', en:'Let exercise be your stress relief — not food!', hu:'Az edzés legyen a stresszoldód, és ne az evés!'},
+  {id:'q038', cat:'siker', de:'Kämpfe für das, was du wirklich willst, und du wirst sehen — du wirst es erreichen.', en:'Fight for what you truly want, and you\'ll see — you\'ll get it.', hu:'Küzdj azért, amit igazán szeretnél, és meglásd, meg fogod tudni szerezni.'},
+  {id:'q039', cat:'kitartas', de:'Solange du selbst nicht aufgibst, bist du unbesiegbar.', en:'As long as you don\'t give up, you\'re unbeatable.', hu:'Amíg te magad nem adod fel, addig legyőzhetetlen vagy.'},
+  {id:'q040', cat:'kemeny', de:'Zögere nicht und such keine Ausreden. Fang einfach an — und mach es.', en:'Don\'t hesitate and don\'t look for excuses. Just start — and do it.', hu:'Ne habozz és ne keresd kifogásokat. Egyszerűen indulj el és csináld. Indulj és csináld.'},
+  {id:'q041', cat:'kemeny', de:'Iss sauber, setz dir Ziele, arbeite hart, bleib fokussiert und gib niemals auf.', en:'Eat clean, set your goals, work hard, stay focused, and never, ever give up.', hu:'Egyél tisztán, tűzd ki a céljaidat, csináld keményen, koncentrálj, és soha, de soha ne add fel.'},
+  {id:'q042', cat:'siker', de:'Gib dich niemals mit weniger zufrieden, als du wirklich willst und verdienst.', en:'Never, ever settle for less than what you truly want and deserve.', hu:'Soha, de soha ne érd be kevesebbel, mint amit valójában akarsz és megérdemelsz.'},
+  {id:'q043', cat:'kemeny', de:'Du bist stärker als deine Ausreden!', en:'You\'re stronger than your excuses!', hu:'Erősebb vagy a kifogásaidnál!'},
+  {id:'q044', cat:'siker', de:'Träumen ist wunderbar. Nur eines ist noch wunderbarer: etwas dafür zu tun, dass die Träume wahr werden.', en:'Dreaming is a wonderful thing. There\'s only one thing more wonderful: doing something to make your dreams come true.', hu:'Álmodozni csodálatos dolog. Annál csak egy csodálatosabb dolog van. Tenni valamit az álmainkért, azért, hogy megvalósuljanak.'},
+  {id:'q045', cat:'nyugalom', de:'Nur weil du das Ende des Weges nicht siehst, heißt das nicht, dass das Ziel noch weit ist.', en:'Just because you can\'t see the end of the road doesn\'t mean the goal is far away.', hu:'Attól, hogy nem látod az út végét, még nem biztos, hogy messze van a cél.'},
+  {id:'q046', cat:'siker', de:'Das Wichtigste, was uns ein Sieg lehrt, ist, dass wir es können.', en:'The most important thing winning teaches us is that we\'re capable of it.', hu:'A legfontosabb, amit a győzelemből megtanulhatunk, az az, hogy képesek vagyunk rá.'},
+  {id:'q047', cat:'kemeny', de:'Gib immer dein Allerbestes! Gib dich nicht damit zufrieden, wer du bist — versuch zu werden, wer du sein könntest.', en:'Always give your absolute best! Don\'t settle for who you are — try to become who you could be.', hu:'Nyújtsd mindig a legtöbbet! Ne elégedj meg azzal, ami vagy, próbálj meg az lenni, aki lehetnél.'},
+  {id:'q048', cat:'nyugalom', de:'Nicht der Erfolg ist der Schlüssel zum Glück, sondern das Glück der Schlüssel zum Erfolg.', en:'Success isn\'t the key to happiness — happiness is the key to success.', hu:'Nem a siker a boldogság kulcsa, hanem a boldogság a siker kulcsa.'},
+  {id:'q049', cat:'nyugalom', de:'Wo ein Ziel ist, führt auch ein Weg dorthin! ❤️', en:'Where there\'s a goal, there\'s also a path to it! ❤️', hu:'Ha van cél, vezet oda út is! ❤️'},
+  {id:'q050', cat:'nyugalom', de:'Fit zu sein ist nicht nur ein Ziel im Leben, sondern der Weg selbst.', en:'Being fit isn\'t just a goal in life — it\'s the journey itself.', hu:'Fittnek lenni, nem csak egy cél az életben, hanem maga az út.'},
+  {id:'q051', cat:'kitartas', de:'Der einzige Mensch, den du heute übertreffen musst, ist du selbst von gestern.', en:'The only person you need to be better than today is who you were yesterday.', hu:'Az egyetlen ember, akinél ma jobbnak kell lenned, az a tegnapi önmagad.'},
+  {id:'q052', cat:'kemeny', de:'Dein Körper verändert sich nur, wenn du ihm einen Grund dafür gibst.', en:'Your body will only change once you give it a reason to.', hu:'A tested csak akkor fog változni, ha te okot adsz rá.'},
+  {id:'q053', cat:'siker', de:'Gewinner werden nicht geboren, sondern gemacht.', en:'Winners aren\'t born — they\'re made.', hu:'A győztesek nem születnek, hanem azzá válnak.'},
+  {id:'q054', cat:'kemeny', de:'Sag nicht immer wieder „wenn nur" — sag „ich schaffe es."', en:'Don\'t keep saying "if only" — say "I will do it."', hu:'Ne azt mondogassd, hogy bárcsak, azt mondogassd, igenis megcsinálom.'},
+  {id:'q055', cat:'kemeny', de:'Es gibt keinen schlechten Zeitpunkt — nur schwachen Willen.', en:'There\'s no such thing as bad timing — only weak willpower.', hu:'Rossz időpont nem létezik, csak gyenge akarat.'},
+  {id:'q056', cat:'kemeny', de:'Überschreite auch heute wieder deine Grenzen.', en:'Push past your limits again today.', hu:'Ma is lépd át a korlátaidat.'},
+  {id:'q057', cat:'kemeny', de:'Erfolg trainiert, Misserfolg jammert.', en:'Success trains — failure complains.', hu:'A siker edz, a kudarc panaszkodik.'},
+  {id:'q058', cat:'nyugalom', de:'Ein Hindernis muss man nicht besiegen, sondern überwinden. Auch ein Fluss streitet nicht mit dem Felsen, der ihm im Weg steht — er fließt einfach daran vorbei und gleitet gelassen weiter zum Meer.', en:'You don\'t need to defeat an obstacle — you need to get past it. A river doesn\'t stop to argue with a rock in its way; it simply flows around it and glides on calmly toward the sea.', hu:'Nem legyőzni kell az akadályt, hanem túljutni rajta. A folyó sem áll le vitatkozni az útját álló sziklával, hanem átfolyik rajta, s derűsen suhan a tenger felé.'},
+  {id:'q059', cat:'siker', de:'Tu, woran du glaubst, und glaube an das, was du tust.', en:'Do what you believe in, and believe in what you do.', hu:'Tedd azt, amiben hiszel, és higgy abban, amit teszel.'},
+  {id:'q060', cat:'siker', de:'Je mehr wir glauben, dass der Erfolg allein von uns abhängt, desto leichter erreichen wir unser Ziel.', en:'The more we believe success depends only on us, the easier it becomes to reach our goal.', hu:'Minél inkább hiszünk abban, hogy csak rajtunk múlik a siker, annál könnyebben érhetünk el a célunkhoz.'},
+  {id:'q061', cat:'kitartas', de:'Nein, dieser Kampf wird nie leichter. Aber du wirst immer stärker!', en:'No, this fight will never get easier. You will just keep getting stronger!', hu:'Nem, ez a harc nem lesz soha könnyebb. Te leszel egyre erősebb!'},
+  {id:'q062', cat:'kitartas', de:'Am Anfang fühlt es sich an, als würdest du daran zugrunde gehen — aber gegen Ende wirst du dich wie neugeboren fühlen.', en:'At the start it feels like it\'s killing you — but as you near the end, you\'ll feel reborn.', hu:'Az elején úgy érzed, hogy belehalsz, de amint a vége felé haladsz, azt fogod érezni, hogy újjászülettél.'},
+  {id:'q063', cat:'kemeny', de:'Heute tue ich, was andere nicht wollen, damit ich morgen tun kann, was andere nicht können.', en:'Today I do what others won\'t, so tomorrow I can do what others can\'t.', hu:'Én ma megteszem azt, amit mások nem akarnak, és holnap megtehetem azt, amit mások nem tudnak.'},
+  {id:'q064', cat:'kemeny', de:'Das einzige Training, das du je bereuen wirst, ist das, das du ausgelassen hast!', en:'The only workout you\'ll ever regret is the one you skipped!', hu:'Az egyetlen edzés, amit megbánhatsz, az az, amelyiket kihagytad!'},
+  {id:'q065', cat:'nyugalom', de:'Glaub mir, das Verlangen vergeht, aber deine Träume nie.', en:'Trust me — cravings fade, but your dreams never do.', hu:'Hidd el, a sóvárgás elmúlik, de az álmaid viszont soha.'},
+  {id:'q066', cat:'siker', de:'Ich will dasselbe wie alle anderen — nur will ich es mehr.', en:'I want the same thing everyone else does — I just want it more.', hu:'Én is azt akarom, amit mindenki más, csak én jobban.'},
+  {id:'q067', cat:'nyugalom', de:'Pass auf deinen Körper auf — es ist der einzige Ort, an dem du leben musst!', en:'Take care of your body — it\'s the only place you have to live!', hu:'Vigyázz a testedre, hiszen ez az a hely, ahol élned kell!'},
+  {id:'q068', cat:'siker', de:'Sei die beste Version von dir selbst!', en:'Be the best version of yourself!', hu:'Légy önmagad legjobb változata!'},
+  {id:'q069', cat:'kemeny', de:'Wenn du etwas willst, das du noch nie hattest, musst du etwas tun, das du noch nie getan hast.', en:'If you want something you\'ve never had, you must do something you\'ve never done.', hu:'Ha olyat szeretnél, amit még sohasem volt, olyat kell tenned, amit még sohasem tettél.'},
+  {id:'q070', cat:'nyugalom', de:'Vertrau dir selbst — du hältst mehr aus, als du denkst!', en:'Trust yourself — you can endure more than you think!', hu:'Bízz magadban, többet kibírsz, mint hinnéd!'},
+  {id:'q071', cat:'kemeny', de:'Ein gutes Training bringt dich einen Schritt näher ans Ziel — eine schlechte Essensentscheidung wirft dich zwei Schritte zurück.', en:'A good workout takes you one step closer to your goal — but one bad meal choice sets you back two.', hu:'Egy jó edzés egy lépéssel visz közelebb a célodhoz, de egy rosszul megválasztott tétel két lépéssel vet vissza.'},
+  {id:'q072', cat:'kemeny', de:'Mach es — und sei es nur, weil andere glauben, du schaffst es nicht!', en:'Do it — if only because others think you can\'t!', hu:'Csináld, már csak azért is, mert mások azt hiszik, hogy nem fog menni!'},
+  {id:'q073', cat:'kemeny', de:'Man kann die Erfolgsleiter nicht mit den Händen in den Taschen erklimmen. — Arnold Schwarzenegger', en:'You can\'t climb the ladder of success with your hands in your pockets. — Arnold Schwarzenegger', hu:'A siker csúcsait nem lehet zsebretett kézzel ostromolni! — Arnold Schwarzenegger'},
+  {id:'q074', cat:'siker', de:'Ein Ziel, das du im Blick behältst, bündelt deine Kraft und schenkt dir Klarheit und neuen Willen, es zu erreichen. Du musst nur daran glauben.', en:'A goal you keep in sight gathers your strength and gives you clarity and a new drive to pursue it. You just have to believe in it.', hu:'Egy cél, amelyet szem előtt tartasz, összegyűjti az erődet, világosságot és új célra törő akaratot ad neked. Csak hinned kell benne.'},
+  {id:'q075', cat:'kemeny', de:'Lerne deine Grenzen kennen — und überschreite sie dann!', en:'Learn your limits — then go past them!', hu:'Ismerd meg a határaidat, aztán lépd át őket!'},
+  {id:'q076', cat:'kemeny', de:'Du entscheidest, was du morgen spürst: schlechtes Gewissen oder Muskelkater.', en:'You decide what you\'ll feel tomorrow: guilt, or sore muscles.', hu:'Te döntöd el, hogy mit érzel holnap, bűntudatot, vagy izomlázat.'},
+  {id:'q077', cat:'kitartas', de:'Brich nicht das Versprechen, das du dir selbst gegeben hast!', en:'Don\'t break the promise you made to yourself!', hu:'Ne szegd meg a magadnak tett ígéretedet!'},
+  {id:'q078', cat:'nyugalom', de:'Wer fit ist, ist auch glücklich.', en:'Those who are fit are happy too.', hu:'Aki fitt, az boldog is.'},
+  {id:'q079', cat:'kemeny', de:'Setz nicht du den Herausforderungen Grenzen — lass die Herausforderungen deine Grenzen setzen.', en:'Don\'t put limits on your challenges — let the challenges set your limits.', hu:'Ne te szabj határt a kihívásoknak, szabjanak határt a kihívások.'},
+  {id:'q080', cat:'kemeny', de:'Nichts wird dir geschenkt — du musst kämpfen, solange du lebst!', en:'Nothing is given for free — you have to fight for it as long as you live!', hu:'Nem adnak semmit ingyen, harcolni kell, amíg élünk!'},
+  {id:'q081', cat:'kemeny', de:'Wenn du es nie versuchst, wirst du nie erfahren, ob es geklappt hätte.', en:'If you never try, you\'ll never know whether it would have worked.', hu:'Ha nem próbálod meg, sohasem derül ki, hogy sikerült volna-e vagy sem.'},
+  {id:'q082', cat:'siker', de:'Es gibt wenig, das du in Sekunden ändern kannst — aber eines immer: deine Einstellung!', en:'There\'s little you can change in an instant — but one thing you always can: your attitude!', hu:'Kevés dolgot tudsz pillanatok alatt megváltoztatni, de egyet bármikor, a hozzáállásodat!'},
+  {id:'q083', cat:'siker', de:'Was du heute für dich tust, bringt dich näher an das heran, was du morgen sein willst.', en:'What you do for yourself today brings you closer to who you want to be tomorrow.', hu:'Amit ma teszel magadért, az közelebb visz ahhoz, ami holnap lenni akarsz.'},
+  {id:'q084', cat:'siker', de:'Ziele sind nicht nur da, um uns zu motivieren — sie sind unverzichtbar, denn sie halten uns am Leben.', en:'Goals aren\'t just there to motivate us — they\'re essential, because they\'re what keep us alive.', hu:'A célok nem csak azért szükségesek, hogy motiváljanak minket, nélkülözhetetlenek, hiszen azok tartanak minket életben.'},
+  {id:'q085', cat:'nyugalom', de:'Zweifle nie an dir — schließlich kennt auch ein Diamant nicht seinen eigenen Wert.', en:'Never doubt yourself — after all, even a diamond doesn\'t know its own worth.', hu:'Soha ne légy kis hitű, hiszen a gyémánt sem ismeri tulajdon értékét.'},
+  {id:'q086', cat:'kitartas', de:'Gewinner sind nur Verlierer, die aufgestanden sind und es noch einmal versucht haben.', en:'Winners are simply losers who got up and tried one more time.', hu:'A győztesek olyan vesztesek, akik felálltak, és mégegyszer megpróbálták.'},
+  {id:'q087', cat:'siker', de:'Vergiss alle Gründe, warum es nicht klappt, und glaub an den einen Grund, warum es klappt.', en:'Forget every reason it won\'t work, and believe in the one reason it will.', hu:'Felejtsd el az összes okot, amiért nem megy, és higgy az egyetlen indokban, amiért igen.'},
+  {id:'q088', cat:'kitartas', de:'Der einzige Weg, voranzukommen, ist weiterzumachen — zu sagen „Ich schaffe das", selbst wenn du weißt, dass es vielleicht noch nicht stimmt.', en:'The only way to make progress is to keep going — to say "I can do this" even when you know it might not be true yet.', hu:'A haladás egyetlen módja, ha mindig folytatjuk. Ha akkor is azt mondod: meg tudom csinálni, amikor tudod, hogy ez talán nem igaz.'},
+  {id:'q089', cat:'kemeny', de:'In meiner Welt ist „unmöglich" nur ein anderes Wort für „Kampf."', en:'In my world, "impossible" is just another word for "a fight worth having."', hu:'A lehetetlen az én világomban csak egy szinonima a küzdelemre.'},
+  {id:'q090', cat:'siker', de:'Ein Traum bleibt nur ein Traum — bis du beschließt, ihn wahr zu machen.', en:'A dream is just a dream — until you decide to make it real.', hu:'Egy álom, csak egy álom, egészen addig, amíg úgy nem döntesz, hogy valóra váltod.'},
+  {id:'q091', cat:'siker', de:'Es zählt nicht, wo du anfängst, sondern wo du endest!', en:'What matters isn\'t where you start, but where you finish!', hu:'Nem az számít, hogy hol kezded el, hanem az, hogy hol fejezed be!'},
+  {id:'q092', cat:'siker', de:'Die Zukunft hat viele Namen. Für den Schwachen ist sie unerreichbar, für den Ängstlichen unbekannt, für den Mutigen eine Chance.', en:'The future has many names. For the weak, it\'s unattainable. For the fearful, it\'s unknown. For the brave, it\'s opportunity.', hu:'A jövőnek sok neve van. A gyenge úgy hívja elérhetetlen, a gyáva úgy, hogy ismeretlen, a bátor pedig lehetőségnek nevezi.'},
+  {id:'q093', cat:'nyugalom', de:'Ich muss träumen, ich muss nach den Sternen greifen — und wenn das nicht gelingt, halte ich mich eben an den Wolken fest.', en:'I have to dream, I have to reach for the stars — and if that doesn\'t work out, I\'ll hold on to the clouds instead.', hu:'Álmodoznom kell, el kell, hogy érjem a csillagokat, de ha ez mégsem sikerül, akkor majd megkapaszkodom a felhőkben.'},
+  {id:'q094', cat:'nyugalom', de:'Gib deinem Körper den Respekt, den er verdient.', en:'Give your body the respect it deserves.', hu:'Add meg a tiszteletet a testednek, mert megérdemli.'},
+  {id:'q095', cat:'kemeny', de:'Wer kämpft, kann verlieren. Wer nicht kämpft, hat schon verloren.', en:'Those who fight might lose. Those who don\'t fight have already lost.', hu:'Aki harcol, veszíthet, aki nem harcol, már vesztett is.'},
+  {id:'q096', cat:'kemeny', de:'Manchmal muss man sich den unmöglichsten Dingen stellen — denn daraus entstehen die wunderbarsten Erfahrungen des Lebens.', en:'Sometimes you have to attempt the most impossible things — that\'s where life\'s most wonderful experiences come from.', hu:'A leglehetetlenebb dolgoknak is neki kell vágni néha, mert ezekből származnak az ember legcsodálatosabb élményei.'},
+  {id:'q097', cat:'kitartas', de:'Schwierigkeiten zeigen unsere Stärken — wie wir nach einem Rückschlag wieder aufstehen, sagt viel über uns aus.', en:'Difficulties reveal our strengths — how we get back up after a setback says a lot about us.', hu:'A nehézségek mutatják meg az erősségeinket, rengeteget elmond, hogyan állunk fel egy kudarc után.'},
+  {id:'q098', cat:'kitartas', de:'Ich wollte schon fast aufgeben — aber dann fiel mir ein, dass ich jemanden nicht enttäuschen darf. Mich selbst.', en:'I almost gave up — but then I remembered there\'s someone I can\'t let down. Myself.', hu:'Már majdnem feladtam, de aztán eszembe jutott, hogy van valaki, akinek nem okozhatok csalódást! Saját magamnak.'},
+  {id:'q099', cat:'nyugalom', de:'Denk immer daran: Scheitern ist nicht das Gegenteil von Erfolg — es ist der wichtigste Teil davon.', en:'Always remember: failure isn\'t the opposite of success — it\'s the most important part of it.', hu:'Mindig emlékezz rá, hogy a hiba nem a siker ellentéte, a hiba a legfontosabb része a sikernek.'},
+  {id:'q100', cat:'kemeny', de:'Das einzig schlechte Training ist das, das nie stattgefunden hat.', en:'The only bad workout is the one that never happened.', hu:'Az egyetlen rossz edzés az, ami meg sem történt.'},
+  {id:'q101', cat:'kemeny', de:'Wenn du eh schon am Boden bist, heb wenigstens was auf. 😁', en:'If you\'re already on the floor, you might as well pick something up. 😁', hu:'Ha már amúgy is padlón vagy, szedj fel onnan valamit. 😁'},
+  {id:'q102', cat:'kitartas', de:'Solange du nicht aufgibst, bleibst du unbesiegbar.', en:'As long as you don\'t give up, you remain unbeatable.', hu:'Amíg nem adod fel, addig legyőzhetetlen vagy.'},
+  {id:'q103', cat:'siker', de:'Mach sichtbar, was ohne dich mit Sicherheit unsichtbar bliebe.', en:'Make visible what, without you, would surely never be seen.', hu:'Tedd láthatóvá azt, ami nélküled minden bizonnyal nem lenne látható.'},
+  {id:'q104', cat:'kitartas', de:'Was den Erfolgreichen vom Erfolglosen unterscheidet: Der Erfolgreiche macht genau dort weiter, wo der andere längst aufgegeben hat.', en:'What sets a successful person apart is this: they keep going exactly where the unsuccessful one already gave up.', hu:'A sikeres embert azt különbözteti meg a sikertelentől, hogy a sikeres ember folytatja ott, ahol a sikertelen már rég feladta.'},
+  {id:'q105', cat:'kemeny', de:'Hör nicht auf, wenn du müde bist — hör auf, wenn du dein Ziel erreicht hast!', en:'Don\'t stop when you\'re tired — stop when you\'ve done what you set out to do!', hu:'Ne akkor állj meg, ha elfáradtál, hanem ha már teljesítetted a feladatod!'},
+  {id:'q106', cat:'siker', de:'Ziele sind im Grunde Träume mit einem Termin.', en:'Goals are basically dreams with deadlines.', hu:'A célok gyakorlatilag álmok, csak határidőkkel.'},
+  {id:'q107', cat:'kemeny', de:'Wenn du wirklich Erfolg willst, lerne, dafür zu kämpfen!', en:'If you truly want success, learn to fight for it!', hu:'Ha igazán akarod a sikert, hát tanulj meg küzdeni érte!'},
+  {id:'q108', cat:'nyugalom', de:'Wer an sich selbst zweifelt, kann sich nicht mit voller Kraft auf den Sieg konzentrieren.', en:'Those who doubt themselves can\'t focus on victory with their full strength.', hu:'Aki kételkedik önmagában, az nem tud teljes erővel a győzelemre koncentrálni.'},
+  {id:'q109', cat:'nyugalom', de:'Denk daran, wie weit du schon gekommen bist — nicht, wie weit du noch musst.', en:'Think about how far you\'ve come, not how far you still have to go.', hu:'Gondolj arra, milyen messze jutottál, ne arra, hogy milyen messze vagy még.'},
+  {id:'q110', cat:'kemeny', de:'Ein echtes Training beginnt genau dort, wo du eigentlich aufhören möchtest.', en:'A real workout begins exactly where you\'d rather quit.', hu:'Egy igazi edzés akkor kezdődik el, amikor szíved szerint már abbahagynád.'},
+  {id:'q111', cat:'kitartas', de:'Sei besser als dein gestriges Ich!', en:'Be better than you were yesterday!', hu:'Légy jobb a tegnapi önmagadnál!'},
+  {id:'q112', cat:'siker', de:'Die Distanz zwischen deinen Träumen und der Realität nennt man Handeln.', en:'The distance between your dreams and reality is called action.', hu:'Az álmaid és a valóság közötti távolságot úgy hívják cselekvés.'},
+  {id:'q113', cat:'kitartas', de:'Niemand hat gesagt, dass es leicht wird — nur, dass es sich lohnt!', en:'Nobody said it would be easy — just that it would be worth it!', hu:'Senki nem mondta, hogy könnyű lesz, csak azt, hogy megéri!'},
+  {id:'q114', cat:'kemeny', de:'Für eine perfekte Figur muss man kämpfen!', en:'A great body is something you have to fight for!', hu:'Egy tökéletes alakért küzdeni kell!'},
+  {id:'q115', cat:'kitartas', de:'Aufgeben kann jeder. Aber auf den Beinen zu bleiben, wenn jeder verstehen würde, wenn du zusammenbrichst — das ist wahre Stärke.', en:'Anyone can give up. But staying on your feet when everyone would understand if you broke down — that\'s real strength.', hu:'Bárki képes rá, hogy feladja, de talpon maradni akkor is, amikor mindenki megértené, ha összeomlasz, az az igazi erő.'},
+  {id:'q116', cat:'kitartas', de:'Erfolg gehört nicht denen, die nie fallen, sondern denen, die fallen und wieder aufstehen.', en:'Success doesn\'t belong to those who never fall — it belongs to those who fall and get back up.', hu:'Nem azoké a siker, akik sohasem buknak el, hanem azoké, akik elbuknak, és ismét felállnak.'},
+  {id:'q117', cat:'nyugalom', de:'Verändere dich nicht, damit andere dich mögen. Sei du selbst, dann finden dich die Menschen, die dich so lieben, wie du bist.', en:'Don\'t change yourself just to make people like you. Be yourself, and the people who love you as you are will find you.', hu:'Ne változtass önmagadon azért, hogy az emberek szeressenek. Légy önmagad, és megtalálnak azok az emberek, akik úgy szeretnek, ahogy vagy.'},
+  {id:'q118', cat:'siker', de:'Das große Geheimnis des Lebens ist, dass es keins gibt. Welches Ziel du auch hast, du erreichst es, wenn du bereit bist, dafür zu arbeiten.', en:'The great secret of life is that there is no secret. Whatever your goal, you can reach it if you\'re willing to work for it.', hu:'Az élet nagy titka az, hogy nincs titok. Bármi legyen is a célod, elérheted, ha hajlandó vagy tenni érte.'},
+  {id:'q119', cat:'nyugalom', de:'Sport kann Hoffnung schenken, wo einst Verzweiflung herrschte.', en:'Sport can give hope where despair once ruled.', hu:'A sport reményt adhat ott, ahol egykoron kétségbeesés uralkodott.'},
+  {id:'q120', cat:'kemeny', de:'Trainiere so, dass deine früheren Vorbilder zu deinen Konkurrenten werden.', en:'Push yourself until your old role models become your rivals.', hu:'Hajts úgy, hogy az egykori példaképeid legyenek a versenytársaid.'},
+  {id:'q121', cat:'siker', de:'Wenn die Gelegenheit nicht anklopft, bau ihr eine Tür.', en:'If opportunity doesn\'t knock, build a door.', hu:'Ha lehetőség nem kopogtat be nálad, hát csinálj neki egy ajtót, hogy megtehesse.'},
+  {id:'q122', cat:'kitartas', de:'Heute bin ich besser als gestern, aber noch nicht so gut, wie ich morgen sein kann.', en:'Today I\'m better than I was yesterday, but not as good as I can be tomorrow.', hu:'Ma jobb vagyok, mint tegnap voltam, de nem olyan jó, mint holnap lehetek.'},
+  {id:'q123', cat:'kitartas', de:'Die Kämpfe von heute machen mich reif für die Herausforderungen von morgen.', en:'Today\'s battles are what make me ready for tomorrow\'s challenges.', hu:'A mai nap harcaitól leszek teljesen érett a holnapi nap kihívásaihoz.'},
+  {id:'q124', cat:'kemeny', de:'Trainiere so, dass du nackt besser aussiehst als angezogen!', en:'Train so you look better undressed than dressed!', hu:'Edz úgy, hogy meztelenül jobban néz ki, mint ruhában!'},
+  {id:'q125', cat:'kemeny', de:'Heute spürst du noch den Schmerz — morgen wirst du die Kraft spüren!', en:'Today you feel the pain — tomorrow you\'ll feel the strength!', hu:'Ma még a fájdalmat érzed, de holnap már az erőt fogod!'},
+  {id:'q126', cat:'kitartas', de:'Angst lügt, Erschöpfung täuscht, Schmerz ist vergänglich — Erfolg aber bleibt für immer. Glaub daran, dass du mehr kannst!', en:'Fear lies, fatigue deceives, pain is temporary — but success is forever. Believe you\'re capable of more!', hu:'A félelem hazudik, a fáradtság becsap, a fájdalom múlandó, a siker viszont örök. Hidd el, hogy többre vagy képes!'},
+  {id:'q127', cat:'kitartas', scheduledDayMin:0, scheduledDayMax:6, de:'21 Tage. Mehr braucht es nicht, um zur Gewohnheit zu werden.', en:'21 days. That\'s all it takes to become a habit.', hu:'21 nap. Ennyi kell, hogy megszokássá váljon.'},
+  {id:'q128', cat:'kitartas', scheduledDayMin:84, scheduledDayMax:90, de:'4 Wochen, bis du selbst die Veränderung bemerkst. 8 Wochen, bis deine Freunde sie bemerken. 12 Wochen, bis es jeder sieht. Gib dir 12 Wochen — und hör nicht auf.', en:'4 weeks until you notice the change, 8 weeks until your friends do, 12 weeks until everyone else does. Give yourself 12 weeks — and don\'t stop.', hu:'4 hét, mire észreveszed magadon a változást, 8 hét, mire a barátaid, 12 hét, mire mindenki más. Adj magadnak 12 hetet, és ne állj le.'},
 ];
+// A négy motivációs kategória (Motiváció fül szűrőchipjei) — mindhárom nyelven.
+const MOTIVATION_CATEGORIES = [
+  {id:'kemeny',   de:'Hart',        en:'Tough',       hu:'Kemény'},
+  {id:'kitartas', de:'Durchhalten', en:'Persistence', hu:'Kitartás'},
+  {id:'siker',    de:'Erfolg',      en:'Success',     hu:'Siker'},
+  {id:'nyugalom', de:'Gelassenheit',en:'Calm',        hu:'Megnyugtató'}
+];
+function quoteText(q){ return q[DB.settings.lang] || q.de; }
+// Néhány idézetet (q127, q128) nem a napi (hash alapú) véletlenszerű forgatásból választunk,
+// hanem az app-használat kezdete óta eltelt napok száma alapján, egy adott időszakra időzítve
+// (pl. az 1. hétre, vagy a 12. hét környékére) — ezeken van `scheduledDayMin`/`scheduledDayMax`
+// (0 = a kezdőnap maga), és ki vannak zárva a sima napi forgatásból és a kedvenc-súlyozásból is.
 function daysSinceAppStart(dateStr){
   const start = DB.settings.appStartDate;
   if(!start) return null;
@@ -1882,16 +1654,26 @@ function daysSinceAppStart(dateStr){
   const curDate = new Date(y, m-1, d);
   return Math.round((curDate - startDate) / 86400000);
 }
-function dailyQuote(dateStr){
+function dailyQuoteObj(dateStr){
   const days = daysSinceAppStart(dateStr);
   if(days !== null && days >= 0){
-    const sq = SCHEDULED_MOTIVATION_QUOTES.find(q=>days>=q.dayMin && days<=q.dayMax);
-    if(sq) return sq[DB.settings.lang] || sq.de;
+    const sq = MOTIVATION_QUOTES.find(q=>q.scheduledDayMin!=null && days>=q.scheduledDayMin && days<=q.scheduledDayMax);
+    if(sq) return sq;
   }
   let h=0; for(let i=0;i<dateStr.length;i++){ h = (h*31 + dateStr.charCodeAt(i))|0; }
-  const arr = MOTIVATION_QUOTES[DB.settings.lang] || MOTIVATION_QUOTES.de;
-  return arr[Math.abs(h)%arr.length];
+  h = Math.abs(h);
+  const pool = MOTIVATION_QUOTES.filter(q=>q.scheduledDayMin==null);
+  // Ha vannak megcsillagozott/megszívezett kedvenc idézetek, nagy eséllyel (70%) azok közül
+  // válogatunk, hogy a felhasználónak tetsző idézetek sokkal gyakrabban kerüljenek elő —
+  // a felhasználó kifejezett kérésére (2026-12-27).
+  const favIds = DB.favoriteQuotes || [];
+  const favPool = favIds.length ? pool.filter(q=>favIds.includes(q.id)) : [];
+  if(favPool.length && (h%10) < 7){
+    return favPool[h % favPool.length];
+  }
+  return pool[h % pool.length];
 }
+function dailyQuote(dateStr){ return quoteText(dailyQuoteObj(dateStr)); }
 
 /* ---------------- i18n ---------------- */
 const I18N = {
@@ -1974,7 +1756,7 @@ de:{
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
-  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'Geplante Kalorienaufnahme', ds_actual_kcal:'Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'Tatsächlich verbrannte Kalorien', ds_total_burned_note:'(inkl. Sport & Schritte)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation',
+  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'Geplante Kalorienaufnahme', ds_actual_kcal:'Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'Tatsächlich verbrannte Kalorien', ds_total_burned_note:'(inkl. Sport & Schritte)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'Alle', motivation_swipe_hint:'Nach links/rechts wischen, um zu blättern.', motivation_fav_style_toggle:'❤️ / ⭐ Symbol wechseln', motivation_share_saved:'Bild gespeichert',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -2069,7 +1851,7 @@ en:{
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
-  ds_no_weight:'No weight logged yet', ds_overall:'Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'Planned calorie intake', ds_actual_kcal:'Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'Actually burned calories', ds_total_burned_note:'(incl. exercise & steps)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation',
+  ds_no_weight:'No weight logged yet', ds_overall:'Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'Planned calorie intake', ds_actual_kcal:'Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'Actually burned calories', ds_total_burned_note:'(incl. exercise & steps)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'All', motivation_swipe_hint:'Swipe left/right to browse.', motivation_fav_style_toggle:'Switch ❤️ / ⭐ icon', motivation_share_saved:'Image saved',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -2164,7 +1946,7 @@ hu:{
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
-  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'Tervezett bevitt kalória', ds_actual_kcal:'Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'Ténylegesen elégetett kalória', ds_total_burned_note:'(sporttal és lépésekkel együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció',
+  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'Tervezett bevitt kalória', ds_actual_kcal:'Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'Ténylegesen elégetett kalória', ds_total_burned_note:'(sporttal és lépésekkel együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció', nav_motivation:'Motiváció', motivation_title:'Motiváció', motivation_cat_all:'Mind', motivation_swipe_hint:'Húzd balra/jobbra a lapozáshoz.', motivation_fav_style_toggle:'❤️ / ⭐ ikon váltása', motivation_share_saved:'Kép elmentve',
   search_placeholder:'pl. teljes kiőrlésű kenyér, joghurt, alma...', searching:'Keresés folyamatban...', no_results:'Nincs találat.',
   offline_note:'Offline: az Open Food Facts keresés nem elérhető.', search_failed_note:'A keresés sikertelen (a szerver nem érhető el). Kérjük, próbáld újra később.', camera_not_supported:'A kamerás vonalkódolvasást ez a böngésző nem támogatja. Kérjük, add meg a vonalkódot kézzel.',
   low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
@@ -2402,6 +2184,7 @@ function showScreen(name){
   if(name==='profile') renderProfile();
   if(name==='recipes') renderRecipesScreen();
   if(name==='planner') renderPlannerScreen();
+  if(name==='motivation') renderMotivationScreen();
 }
 document.querySelectorAll('nav.bottom button').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
 
@@ -2784,6 +2567,209 @@ function renderDailyMotivation(){
   if(!el) return;
   el.innerHTML = `<div class="ds-quote" style="margin:0;">💬 ${escapeHtml(dailyQuote(viewDate))}</div>`;
 }
+
+/* ====================== Motiváció fül: lapozgatós kártyafal ====================== */
+// A jelenlegi kategória-szűrő és a lapozási pozíció csak a futó munkamenetben él
+// (motivationIndex), a kategória-szűrő viszont DB.motivationCatFilter-ben, telefonon is
+// megmarad. motivationInitialized: a fül ELSŐ megnyitásakor a mai napi idézetre ugrunk,
+// utána a felhasználó lapozása/szűrője dönt, nem ugrunk vissza.
+let motivationIndex = 0;
+let motivationInitialized = false;
+function motivationPool(){
+  const filter = DB.motivationCatFilter;
+  const pool = MOTIVATION_QUOTES.filter(q=>q.scheduledDayMin==null && (!filter || q.cat===filter));
+  return pool.length ? pool : MOTIVATION_QUOTES.filter(q=>q.scheduledDayMin==null);
+}
+function renderMotivationCatChips(){
+  const wrap = document.getElementById('motivation-cat-chips');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  const allChip = document.createElement('div');
+  allChip.className = 'cat-chip' + (DB.motivationCatFilter ? '' : ' active-chip');
+  allChip.textContent = t('motivation_cat_all');
+  allChip.addEventListener('click', ()=>{
+    if(!DB.motivationCatFilter) return;
+    DB.motivationCatFilter = null; saveDB(); motivationIndex = 0; renderMotivationScreen();
+  });
+  wrap.appendChild(allChip);
+  MOTIVATION_CATEGORIES.forEach(c=>{
+    const chip = document.createElement('div');
+    chip.className = 'cat-chip' + (DB.motivationCatFilter===c.id ? ' active-chip' : '');
+    chip.textContent = c[DB.settings.lang] || c.de;
+    chip.addEventListener('click', ()=>{
+      if(DB.motivationCatFilter===c.id) return;
+      DB.motivationCatFilter = c.id; saveDB(); motivationIndex = 0; renderMotivationScreen();
+    });
+    wrap.appendChild(chip);
+  });
+}
+function motivationFavIcon(isFav){
+  const style = DB.settings.favIconStyle || 'heart';
+  if(style==='star') return isFav ? '⭐' : '☆';
+  return isFav ? '❤️' : '🤍';
+}
+function renderMotivationCard(){
+  const pool = motivationPool();
+  if(!pool.length) return;
+  if(motivationIndex >= pool.length) motivationIndex = 0;
+  if(motivationIndex < 0) motivationIndex = pool.length - 1;
+  const q = pool[motivationIndex];
+  document.getElementById('motivation-card-text').textContent = quoteText(q);
+  document.getElementById('motivation-card-counter').textContent = (motivationIndex+1) + ' / ' + pool.length;
+  const isFav = (DB.favoriteQuotes||[]).includes(q.id);
+  document.getElementById('motivation-fav-btn').textContent = motivationFavIcon(isFav);
+}
+function renderMotivationScreen(){
+  renderMotivationCatChips();
+  if(!motivationInitialized){
+    motivationInitialized = true;
+    const todays = dailyQuoteObj(todayStr());
+    const pool = motivationPool();
+    const idx = pool.findIndex(q=>q.id===todays.id);
+    motivationIndex = idx>=0 ? idx : 0;
+  }
+  renderMotivationCard();
+}
+document.getElementById('motivation-prev-btn').addEventListener('click', ()=>{ motivationIndex--; renderMotivationCard(); });
+document.getElementById('motivation-next-btn').addEventListener('click', ()=>{ motivationIndex++; renderMotivationCard(); });
+document.getElementById('motivation-fav-btn').addEventListener('click', ()=>{
+  const pool = motivationPool();
+  const q = pool[motivationIndex];
+  if(!q) return;
+  DB.favoriteQuotes = DB.favoriteQuotes || [];
+  const i = DB.favoriteQuotes.indexOf(q.id);
+  if(i>=0) DB.favoriteQuotes.splice(i,1); else DB.favoriteQuotes.push(q.id);
+  saveDB();
+  renderMotivationCard();
+});
+document.getElementById('motivation-fav-style-toggle').addEventListener('click', ()=>{
+  DB.settings.favIconStyle = (DB.settings.favIconStyle==='star') ? 'heart' : 'star';
+  saveDB();
+  renderMotivationCard();
+});
+// Balra/jobbra húzás (swipe) lapozáshoz, touch eseményekkel.
+(function setupMotivationSwipe(){
+  const card = document.getElementById('motivation-card');
+  let startX=null, startY=null;
+  card.addEventListener('touchstart', e=>{
+    const tt=e.touches[0]; startX=tt.clientX; startY=tt.clientY;
+  }, {passive:true});
+  card.addEventListener('touchend', e=>{
+    if(startX===null) return;
+    const tt = e.changedTouches[0];
+    const dx = tt.clientX - startX, dy = tt.clientY - startY;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)*1.5){
+      motivationIndex += (dx < 0 ? 1 : -1);
+      renderMotivationCard();
+    }
+    startX=null; startY=null;
+  }, {passive:true});
+})();
+// Megosztható kártya-kép generálása (canvas): app-színek, logó, app-név + az aktuális idézet.
+// navigator.share (fájllal) ha elérhető, különben letöltés linkkel.
+let _motivationLogoImg = null;
+function motivationLoadLogo(){
+  return new Promise(resolve=>{
+    if(_motivationLogoImg){ resolve(_motivationLogoImg); return; }
+    const img = new Image();
+    img.onload = ()=>{ _motivationLogoImg = img; resolve(img); };
+    img.onerror = ()=>resolve(null);
+    img.src = 'icon-512.png?v=4';
+  });
+}
+function motivationWrapText(ctx, text, maxWidth){
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach(word=>{
+    const test = line ? line + ' ' + word : word;
+    if(ctx.measureText(test).width > maxWidth && line){
+      lines.push(line);
+      line = word;
+    } else {
+      line = test;
+    }
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+async function shareMotivationCard(q){
+  const size = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  // Háttér: sötétzöld-zöld átlós gradiens, az app markáns zöld (var(--accent) ~ #2fae7a) árnyalataiból.
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#163d2c');
+  grad.addColorStop(0.55, '#1f6b4a');
+  grad.addColorStop(1, '#2fae7a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  // Nagy, halvány díszítő idézőjel a tetején.
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.font = '700 260px Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('„', 56, 280);
+  // Idézet szövege, középre igazítva, tördelve.
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  const text = quoteText(q);
+  let fontSize = text.length > 180 ? 44 : (text.length > 110 ? 50 : 58);
+  ctx.font = '700 ' + fontSize + 'px -apple-system, Roboto, Arial, sans-serif';
+  let lines = motivationWrapText(ctx, text, size - 180);
+  while(lines.length > 9 && fontSize > 30){
+    fontSize -= 4;
+    ctx.font = '700 ' + fontSize + 'px -apple-system, Roboto, Arial, sans-serif';
+    lines = motivationWrapText(ctx, text, size - 180);
+  }
+  const lineHeight = fontSize * 1.32;
+  const totalHeight = lines.length * lineHeight;
+  let y = size/2 - totalHeight/2 + fontSize*0.8;
+  lines.forEach(line=>{
+    ctx.fillText(line, size/2, y);
+    y += lineHeight;
+  });
+  // Alsó sáv: logó + app-név.
+  const logo = await motivationLoadLogo();
+  const bottomY = size - 110;
+  if(logo){
+    const logoSize = 72;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size/2 - 110, bottomY, logoSize/2, 0, Math.PI*2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(logo, size/2 - 110 - logoSize/2, bottomY - logoSize/2, logoSize, logoSize);
+    ctx.restore();
+  }
+  ctx.textAlign = 'left';
+  ctx.font = '700 40px -apple-system, Roboto, Arial, sans-serif';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('DEFICEAT', size/2 - 60, bottomY + 14);
+
+  canvas.toBlob(async blob=>{
+    if(!blob) return;
+    const fileName = 'deficeat-motivation.png';
+    const file = new File([blob], fileName, {type:'image/png'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file], title:'DEFICEAT', text: quoteText(q)});
+        return;
+      }catch(e){ /* a felhasználó megszakította vagy nem sikerült — essünk vissza a letöltésre */ }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 10000);
+    toast(t('motivation_share_saved'));
+  }, 'image/png');
+}
+document.getElementById('motivation-share-btn').addEventListener('click', ()=>{
+  const pool = motivationPool();
+  const q = pool[motivationIndex];
+  if(q) shareMotivationCard(q);
+});
 
 // A felhasználó 2026-12-25-i kérésére a Tageszusammenfassung kártya ebben a sorrendben épül fel:
 // 1) utolsó (a megtekintett nap ELŐTTI) mért testsúly, 2) a mai testsúly megadása közvetlenül
