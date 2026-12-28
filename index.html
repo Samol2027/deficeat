@@ -98,6 +98,12 @@ header.topbar .sub{font-size:12px;color:var(--muted);}
 .motivation-card-brand{position:relative;z-index:1;display:flex;align-items:center;gap:8px;justify-content:center;}
 .motivation-card-brand img{width:28px;height:28px;border-radius:50%;}
 .motivation-card-brand span{color:#fff;font-weight:700;font-size:14px;letter-spacing:.03em;}
+/* Megosztásnál választható háttérszín (mint pl. a WhatsApp státusz-megosztás színválasztója). */
+.share-color-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px;}
+.share-color-dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .1s;}
+.share-color-dot.selected{border-color:var(--text);transform:scale(1.12);}
+.share-preview-wrap{display:flex;justify-content:center;margin:4px 0 6px;}
+.share-preview-wrap canvas{width:220px;height:220px;border-radius:16px;box-shadow:var(--shadow);}
 .cat-chip.selected{border-color:var(--text);font-weight:700;}
 .cat-manage-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:13px;}
 .cat-manage-row .cat-dot{width:14px;height:14px;}
@@ -1067,6 +1073,17 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <label data-i18n="weight_current">Gewicht (kg)</label><input type="number" id="wt-value" step="0.1">
     <button class="btn" id="wt-save" data-i18n="save_btn">Speichern</button>
     <button class="btn secondary" id="wt-cancel" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+
+<!-- ============ MOTIVATION SHARE-COLOR MODAL ============ -->
+<div class="modal-bg" id="modal-motivation-share">
+  <div class="modal center-modal">
+    <h2 data-i18n="motivation_share_pick_color">Hintergrundfarbe wählen</h2>
+    <div class="share-preview-wrap"><canvas id="motivation-share-preview" width="280" height="280"></canvas></div>
+    <div class="share-color-row" id="motivation-share-color-row"></div>
+    <button class="btn" id="motivation-share-confirm" data-i18n="motivation_share_action">Teilen</button>
+    <button class="btn secondary" id="motivation-share-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
 </div>
 
@@ -2066,7 +2083,7 @@ de:{
   name_missing:'Bitte einen Namen eingeben.', ingredient_pick_required:'Bitte wähle für jede Zutat ein Ergebnis aus der Suchliste aus, oder lege über "+ Neues Produkt" eine neue Zutat an.', recipe_ingredients_missing:'Bitte füge mindestens eine Zutat hinzu.',
   mb_carb:'KH', mb_fat:'F', mb_prot:'E',
   day_summary_title:'Tageszusammenfassung', ds_burned:'🔥 Verbrannt (Sport)', ds_vs_last:'⚖️ Veränderung seit letzter Messung',
-  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'Geplante Kalorienaufnahme', ds_actual_kcal:'Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'Tatsächlich verbrannte Kalorien', ds_total_burned_note:'(inkl. Sport & Schritte)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'Alle', motivation_swipe_hint:'Nach links/rechts wischen, um zu blättern.', motivation_share_saved:'Bild gespeichert',
+  ds_no_weight:'Noch keine Gewichtsmessung vorhanden', ds_overall:'Gesamtveränderung bisher', ds_from_to:'von {from} kg auf {to} kg', ds_yesterday_today:'📏 Gestern → Heute', ds_no_measurement:'–', ds_burned_note:'Zählt zu deinem heutigen Kalorienspielraum dazu.', ds_planned_kcal:'Geplante Kalorienaufnahme', ds_actual_kcal:'Tatsächliche Kalorienaufnahme', ds_deficit:'⚖️ Kaloriendefizit', ds_prev_weight:'Letzte gemessene Gewicht', ds_add_today_weight:'Heutiges Gewicht (kg)', ds_total_burned:'Tatsächlich verbrannte Kalorien', ds_total_burned_note:'(inkl. Sport & Schritte)', ds_deficit_praise:'Klasse, heute hast du ein Kaloriendefizit erreicht — weiter so! 💪', ds_deficit_encourage:'Heute kein Defizit — kein Weltuntergang, morgen ist ein neuer Tag! 🙂', section_motivation:'Tagesmotivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'Alle', motivation_swipe_hint:'Nach links/rechts wischen, um zu blättern.', motivation_share_saved:'Bild gespeichert', motivation_share_pick_color:'Hintergrundfarbe wählen', motivation_share_action:'Teilen',
   search_placeholder:'z. B. Vollkornbrot, Joghurt, Apfel...', searching:'Suche läuft...', no_results:'Keine Ergebnisse gefunden.',
   offline_note:'Offline: Suche in Open Food Facts nicht möglich.', search_failed_note:'Suche fehlgeschlagen (Server nicht erreichbar). Bitte später erneut versuchen.', camera_not_supported:'Kamera-Barcode-Scan wird von diesem Browser nicht unterstützt. Bitte Barcode manuell eingeben.',
   low_cal_warning:'⚠️ Dein Kalorienziel liegt unter der empfohlenen Mindestmenge für dein Geschlecht. Dauerhaft zu wenig Kalorien kann den Stoffwechsel verlangsamen und ist nicht gesund. Erwäge, Ziel/Rate in den Einstellungen anzupassen.',
@@ -2161,7 +2178,7 @@ en:{
   name_missing:'Please enter a name.', ingredient_pick_required:'Please pick a result from the list for each ingredient, or add a new one via "+ New product".', recipe_ingredients_missing:'Please add at least one ingredient.',
   mb_carb:'Carb', mb_fat:'Fat', mb_prot:'Prot',
   day_summary_title:'Day summary', ds_burned:'🔥 Burned (exercise)', ds_vs_last:'⚖️ Change since last entry',
-  ds_no_weight:'No weight logged yet', ds_overall:'Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'Planned calorie intake', ds_actual_kcal:'Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'Actually burned calories', ds_total_burned_note:'(incl. exercise & steps)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'All', motivation_swipe_hint:'Swipe left/right to browse.', motivation_share_saved:'Image saved',
+  ds_no_weight:'No weight logged yet', ds_overall:'Overall change so far', ds_from_to:'from {from} kg to {to} kg', ds_yesterday_today:'📏 Yesterday → Today', ds_no_measurement:'–', ds_burned_note:'Counts toward today\'s calorie allowance.', ds_planned_kcal:'Planned calorie intake', ds_actual_kcal:'Actual calorie intake', ds_deficit:'⚖️ Calorie deficit', ds_prev_weight:'Last measured weight', ds_add_today_weight:'Today\'s weight (kg)', ds_total_burned:'Actually burned calories', ds_total_burned_note:'(incl. exercise & steps)', ds_deficit_praise:'Great job — you hit a calorie deficit today, keep it up! 💪', ds_deficit_encourage:'No deficit today — no big deal, tomorrow is a new day! 🙂', section_motivation:'Daily motivation', nav_motivation:'Motivation', motivation_title:'Motivation', motivation_cat_all:'All', motivation_swipe_hint:'Swipe left/right to browse.', motivation_share_saved:'Image saved', motivation_share_pick_color:'Choose a background color', motivation_share_action:'Share',
   search_placeholder:'e.g. bread, yogurt, apple...', searching:'Searching...', no_results:'No results found.',
   offline_note:'Offline: Open Food Facts search unavailable.', search_failed_note:'Search failed (server unreachable). Please try again later.', camera_not_supported:'Camera barcode scanning is not supported by this browser. Please enter the barcode manually.',
   low_cal_warning:'⚠️ Your calorie goal is below the recommended minimum for your gender. Consistently eating too little can slow your metabolism and is not healthy. Consider adjusting your goal/rate in settings.',
@@ -2256,7 +2273,7 @@ hu:{
   name_missing:'Kérlek, adj meg egy nevet.', ingredient_pick_required:'Kérlek, válassz ki minden hozzávalóhoz egy találatot a listából, vagy hozz létre újat a "+ Új termék" gombbal.', recipe_ingredients_missing:'Kérlek, adj hozzá legalább egy hozzávalót.',
   mb_carb:'SZ', mb_fat:'Z', mb_prot:'F',
   day_summary_title:'Napi összegzés', ds_burned:'🔥 Elégetve (sport)', ds_vs_last:'⚖️ Változás az utolsó mérés óta',
-  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'Tervezett bevitt kalória', ds_actual_kcal:'Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'Ténylegesen elégetett kalória', ds_total_burned_note:'(sporttal és lépésekkel együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció', nav_motivation:'Motiváció', motivation_title:'Motiváció', motivation_cat_all:'Mind', motivation_swipe_hint:'Húzd balra/jobbra a lapozáshoz.', motivation_share_saved:'Kép elmentve',
+  ds_no_weight:'Még nincs testsúlymérés rögzítve', ds_overall:'Összesített változás eddig', ds_from_to:'{from} kg-ról {to} kg-ra', ds_yesterday_today:'📏 Tegnap → Ma', ds_no_measurement:'–', ds_burned_note:'Ez hozzáadódik a mai kalória-keretedhez.', ds_planned_kcal:'Tervezett bevitt kalória', ds_actual_kcal:'Ténylegesen bevitt kalória', ds_deficit:'⚖️ Kalóriadeficit', ds_prev_weight:'Előző mért testsúly', ds_add_today_weight:'Mai testsúly (kg)', ds_total_burned:'Ténylegesen elégetett kalória', ds_total_burned_note:'(sporttal és lépésekkel együtt)', ds_deficit_praise:'Szép munka, ma elérted a kalóriadeficitet — csak így tovább! 💪', ds_deficit_encourage:'Ma nem jött össze a deficit — nem a világ vége, holnap jobb lesz! 🙂', section_motivation:'Napi motiváció', nav_motivation:'Motiváció', motivation_title:'Motiváció', motivation_cat_all:'Mind', motivation_swipe_hint:'Húzd balra/jobbra a lapozáshoz.', motivation_share_saved:'Kép elmentve', motivation_share_pick_color:'Válassz háttérszínt', motivation_share_action:'Megosztás',
   search_placeholder:'pl. teljes kiőrlésű kenyér, joghurt, alma...', searching:'Keresés folyamatban...', no_results:'Nincs találat.',
   offline_note:'Offline: az Open Food Facts keresés nem elérhető.', search_failed_note:'A keresés sikertelen (a szerver nem érhető el). Kérjük, próbáld újra később.', camera_not_supported:'A kamerás vonalkódolvasást ez a böngésző nem támogatja. Kérjük, add meg a vonalkódot kézzel.',
   low_cal_warning:'⚠️ A kalóriacélod a nemed számára ajánlott minimum alatt van. A tartósan túl kevés kalóriabevitel lassíthatja az anyagcserét, és nem egészséges. Fontold meg a cél/ütem módosítását a beállításokban.',
@@ -2991,34 +3008,44 @@ function motivationWrapText(ctx, text, maxWidth){
   if(line) lines.push(line);
   return lines;
 }
-async function shareMotivationCard(q){
-  const size = 1080;
-  const canvas = document.createElement('canvas');
-  canvas.width = size; canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  // Háttér: sötétzöld-zöld átlós gradiens, az app markáns zöld (var(--accent) ~ #2fae7a) árnyalataiból.
+// Megosztásnál választható háttérszín-paletták (mint pl. a WhatsApp státusz-megosztás színválasztója).
+// Mindegyik elég sötét ahhoz, hogy a fehér szöveg olvasható maradjon rajta.
+const MOTIVATION_SHARE_PALETTES = [
+  {id:'green',  colors:['#163d2c','#1f6b4a','#2fae7a']},
+  {id:'blue',   colors:['#0d2b45','#15507e','#2e9bd6']},
+  {id:'purple', colors:['#2b123f','#5a1f7d','#9b4fd1']},
+  {id:'orange', colors:['#3d1f05','#a84b11','#ef8a1f']},
+  {id:'pink',   colors:['#3a0d24','#9c1457','#ef4d96']},
+  {id:'dark',   colors:['#0a0a0a','#232323','#4a4a4a']},
+  {id:'red',    colors:['#3a0808','#7a1414','#d1372f']},
+  {id:'teal',   colors:['#072b2e','#0e6e6a','#2fd9c4']},
+];
+let _motivationSharePaletteIdx = 0;
+// Egyetlen rajzoló függvény, amit a megosztási kép (1080px) ÉS a szín-választó modal
+// kis előnézeti canvasa (280px) is ugyanúgy használ, hogy pontosan ugyanaz jöjjön ki.
+async function drawMotivationCardToCanvas(ctx, size, q, palette){
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, '#163d2c');
-  grad.addColorStop(0.55, '#1f6b4a');
-  grad.addColorStop(1, '#2fae7a');
+  grad.addColorStop(0, palette.colors[0]);
+  grad.addColorStop(0.55, palette.colors[1]);
+  grad.addColorStop(1, palette.colors[2]);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   // Nagy, halvány díszítő idézőjel a tetején.
   ctx.fillStyle = 'rgba(255,255,255,0.10)';
-  ctx.font = '700 260px Georgia, serif';
+  ctx.font = '700 ' + Math.round(size*0.2407) + 'px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText('„', 56, 280);
+  ctx.fillText('„', size*0.0519, size*0.2593);
   // Idézet szövege, középre igazítva, tördelve.
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   const text = quoteText(q);
-  let fontSize = text.length > 180 ? 44 : (text.length > 110 ? 50 : 58);
+  let fontSize = Math.round((text.length > 180 ? 44 : (text.length > 110 ? 50 : 58)) * size/1080);
   ctx.font = '700 ' + fontSize + 'px -apple-system, Roboto, Arial, sans-serif';
-  let lines = motivationWrapText(ctx, text, size - 180);
-  while(lines.length > 9 && fontSize > 30){
-    fontSize -= 4;
+  let lines = motivationWrapText(ctx, text, size - size*180/1080);
+  while(lines.length > 9 && fontSize > size*30/1080){
+    fontSize -= Math.max(1, Math.round(4*size/1080));
     ctx.font = '700 ' + fontSize + 'px -apple-system, Roboto, Arial, sans-serif';
-    lines = motivationWrapText(ctx, text, size - 180);
+    lines = motivationWrapText(ctx, text, size - size*180/1080);
   }
   const lineHeight = fontSize * 1.32;
   const totalHeight = lines.length * lineHeight;
@@ -3029,21 +3056,56 @@ async function shareMotivationCard(q){
   });
   // Alsó sáv: logó + app-név.
   const logo = await motivationLoadLogo();
-  const bottomY = size - 110;
+  const bottomY = size - size*110/1080;
+  const logoSize = size*72/1080;
   if(logo){
-    const logoSize = 72;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(size/2 - 110, bottomY, logoSize/2, 0, Math.PI*2);
+    ctx.arc(size/2 - size*110/1080, bottomY, logoSize/2, 0, Math.PI*2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(logo, size/2 - 110 - logoSize/2, bottomY - logoSize/2, logoSize, logoSize);
+    ctx.drawImage(logo, size/2 - size*110/1080 - logoSize/2, bottomY - logoSize/2, logoSize, logoSize);
     ctx.restore();
   }
   ctx.textAlign = 'left';
-  ctx.font = '700 40px -apple-system, Roboto, Arial, sans-serif';
+  ctx.font = '700 ' + Math.round(size*40/1080) + 'px -apple-system, Roboto, Arial, sans-serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('DEFICEAT', size/2 - 60, bottomY + 14);
+  ctx.fillText('DEFICEAT', size/2 - size*60/1080, bottomY + size*14/1080);
+}
+function renderMotivationShareColorRow(){
+  const row = document.getElementById('motivation-share-color-row');
+  row.innerHTML = '';
+  MOTIVATION_SHARE_PALETTES.forEach((p, i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'share-color-dot' + (i===_motivationSharePaletteIdx ? ' selected' : '');
+    dot.style.background = 'linear-gradient(135deg,' + p.colors[0] + ',' + p.colors[1] + ',' + p.colors[2] + ')';
+    dot.addEventListener('click', ()=>{
+      _motivationSharePaletteIdx = i;
+      renderMotivationShareColorRow();
+      redrawMotivationSharePreview();
+    });
+    row.appendChild(dot);
+  });
+}
+let _motivationShareQuote = null;
+function redrawMotivationSharePreview(){
+  const canvas = document.getElementById('motivation-share-preview');
+  const ctx = canvas.getContext('2d');
+  if(_motivationShareQuote) drawMotivationCardToCanvas(ctx, canvas.width, _motivationShareQuote, MOTIVATION_SHARE_PALETTES[_motivationSharePaletteIdx]);
+}
+function openMotivationShareModal(q){
+  _motivationShareQuote = q;
+  renderMotivationShareColorRow();
+  redrawMotivationSharePreview();
+  openModal('modal-motivation-share');
+}
+async function shareMotivationCard(q, palette){
+  palette = palette || MOTIVATION_SHARE_PALETTES[0];
+  const size = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  await drawMotivationCardToCanvas(ctx, size, q, palette);
 
   canvas.toBlob(async blob=>{
     if(!blob) return;
@@ -3066,7 +3128,14 @@ async function shareMotivationCard(q){
 document.getElementById('motivation-share-btn').addEventListener('click', ()=>{
   const pool = motivationPool();
   const q = pool[motivationIndex];
-  if(q) shareMotivationCard(q);
+  if(q) openMotivationShareModal(q);
+});
+document.getElementById('motivation-share-confirm').addEventListener('click', ()=>{
+  closeModal('modal-motivation-share');
+  if(_motivationShareQuote) shareMotivationCard(_motivationShareQuote, MOTIVATION_SHARE_PALETTES[_motivationSharePaletteIdx]);
+});
+document.getElementById('motivation-share-cancel').addEventListener('click', ()=>{
+  closeModal('modal-motivation-share');
 });
 
 // A felhasználó 2026-12-25-i kérésére a Tageszusammenfassung kártya ebben a sorrendben épül fel:
