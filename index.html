@@ -814,9 +814,8 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <select id="qty-unit" style="flex:1;"></select>
     </div>
     <div id="qty-household-hint" class="help"></div>
-    <div class="grid3" style="margin-top:8px;">
+    <div class="grid2" style="margin-top:8px;">
       <div><label data-i18n="meal_category">Kategorie</label><select id="qty-meal"></select></div>
-      <div><label data-i18n="date">Datum</label><input type="date" id="qty-date"></div>
       <div><label data-i18n="time_label">Zeit</label><input type="time" id="qty-time"></div>
     </div>
     <div class="row" style="margin-top:10px;">
@@ -4918,7 +4917,10 @@ function openQtyModal(ctx){
   const sel = document.getElementById('qty-meal'); sel.innerHTML='';
   DB.mealCategories.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=mealName(c); sel.appendChild(o); });
   sel.value = searchTargetMeal;
-  document.getElementById('qty-date').value = viewDate;
+  // A felhasználó kérésére (2026-12-29): a dátum-mező kikerült az ablakból — a dátum úgyis adott
+  // (a megnyitott nap, "viewDate"), felesleges volt újra kiválasztani, ezért csak a kategória és
+  // az időpont (óra:perc) állítható itt. A dátumot a qty-confirm mentéskor közvetlenül viewDate-ből
+  // olvassa.
   // A felhasználó kérésére (2026-12-29): naplózáskor (nem a Tervezőben) az időmező
   // alapértelmezetten a pillanatnyi időt ajánlja fel, hiszen a legtöbb esetben valós időben
   // történik a rögzítés — a Tervezőben viszont nincs ilyen alapérték, ott opcionális marad
@@ -4994,7 +4996,10 @@ document.getElementById('qty-confirm').addEventListener('click',()=>{
   const p = qtyCtx.per100;
   const factor = g/100;
   const nutrition = {kcal:p.kcal*factor, prot:p.prot*factor, fat:p.fat*factor, carb:p.carb*factor, fiber:(p.fiber||0)*factor, sugar:(p.sugar||0)*factor, salt:(p.salt||0)*factor};
-  const date = document.getElementById('qty-date').value;
+  // A felhasználó kérésére (2026-12-29): nincs külön dátum-mező az ablakban, a dátum a megnyitott
+  // nap (viewDate) — ez naplózáskor a ténylegesen megnyitott nap, Tervezőben a tervezett nap
+  // (openQtyModal-kor planner beállítja viewDate-et az adott tervezett napra).
+  const date = viewDate;
   const mealId = document.getElementById('qty-meal').value;
   const unit = document.getElementById('qty-unit').value;
   const rawAmount = parseFloat(document.getElementById('qty-amount').value)||0;
