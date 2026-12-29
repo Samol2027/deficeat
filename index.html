@@ -646,6 +646,15 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <select id="recipe-preptime-select" style="width:100%;"></select>
         </div>
       </div>
+      <!-- A felhasználó kérésére (2026-12-29): harmadik, FÜGGETLEN szűrő a recept jóllakottság-
+           mértéke szerint (r.satiety, ld. a recept-szerkesztő 5-gombos jóllakottság-választóját) —
+           a másik két szűrővel és a szöveges kereséssel együtt, "ÉS" kapcsolattal szűkít. -->
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <div style="flex:1;">
+          <label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="recipe_satiety_filter_label">Sättigung</label>
+          <select id="recipe-satiety-select" style="width:100%;"></select>
+        </div>
+      </div>
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
         <span class="linklike" id="btn-manage-recipe-cats" data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</span>
@@ -821,14 +830,6 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <div class="row" style="margin-top:10px;">
       <span class="linklike" id="qty-fav-toggle" data-i18n="add_favorite">☆ Favorit</span>
     </div>
-    <label data-i18n="hunger_label" style="margin-top:10px;">Hungergefühl vor dem Essen (optional)</label>
-    <div class="grid3" style="grid-template-columns:repeat(5,1fr);gap:4px;" id="qty-hunger-row">
-      <button class="btn small secondary hunger-btn" data-h="1" title="hunger_1">😣</button>
-      <button class="btn small secondary hunger-btn" data-h="2" title="hunger_2">🙁</button>
-      <button class="btn small secondary hunger-btn" data-h="3" title="hunger_3">😐</button>
-      <button class="btn small secondary hunger-btn" data-h="4" title="hunger_4">🙂</button>
-      <button class="btn small secondary hunger-btn" data-h="5" title="hunger_5">😊</button>
-    </div>
     <button class="btn" id="qty-confirm" data-i18n="add_btn">Hinzufügen</button>
     <button class="btn secondary" id="qty-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
@@ -972,6 +973,19 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <div><label data-i18n="pieces_per_serving">Stück pro Portion</label><input type="number" id="rcp-piecesperserving" readonly style="opacity:.75;"></div>
     </div>
     <div class="help" id="rcp-serving-hint" data-i18n="serving_size_hint">Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.</div>
+    <!-- A felhasználó kérésére (2026-12-29): a korábban a mennyiség-megadó ablakban (naplózáskor)
+         szereplő "éhségérzet" gomb-ötlet ide, a recepthez magához kötve került át — ugyanaz az
+         5-gombos megjelenés (hunger-btn), csak most azt jelzi, mennyire hagy jóllakottnak ez a
+         recept evés UTÁN (nem az evés előtti éhségről szól, mint korábban). -->
+    <hr class="rcp-sep">
+    <label data-i18n="recipe_satiety_label" style="margin-top:4px;">Jóllakottság mértéke evés után (opcionális)</label>
+    <div class="grid3" style="grid-template-columns:repeat(5,1fr);gap:4px;" id="rcp-satiety-row">
+      <button type="button" class="btn small secondary hunger-btn" data-h="1" title="hunger_1">😣</button>
+      <button type="button" class="btn small secondary hunger-btn" data-h="2" title="hunger_2">🙁</button>
+      <button type="button" class="btn small secondary hunger-btn" data-h="3" title="hunger_3">😐</button>
+      <button type="button" class="btn small secondary hunger-btn" data-h="4" title="hunger_4">🙂</button>
+      <button type="button" class="btn small secondary hunger-btn" data-h="5" title="hunger_5">😊</button>
+    </div>
     <!-- A felhasználó kérésére (2026-12-25): az "Abbrechen" gomb kivéve — a jobb felső sarokban
          lévő X (recipe-close-x) ugyanazt csinálja (bezárja a modalt mentés nélkül), feleslegessé
          téve a duplikált gombot. -->
@@ -2267,7 +2281,7 @@ de:{
   stats_title:'Statistiken','7days':'7 Tage','30days':'30 Tage','90days':'90 Tage',
   calorie_trend:'Kalorienverlauf', macro_ratio:'Makronährstoff-Verteilung', weight_trend:'Gewichtsverlauf', steps_trend:'Schritteverlauf',
   exercise_title:'Sport & Bewegung', burned_today:'Heute verbrannt', todays_entries:'Heutige Einträge', section_calories:'Kalorienaufnahme',
-  steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer',
+  steps_section_title:'Schritte (optional)', steps_count_label:'Schritte heute', steps_kcal_label:'Verbrannte kcal', recipe_preptime_label:'Zubereitungsdauer', recipe_satiety_label:'Sättigungsgefühl nach dem Essen (optional)', recipe_satiety_filter_label:'Sättigung',
   kcal_per100_label:'kcal/100g', per_serving_label:'/ Portion', kcal_mode_serving:'Portion', kcal_mode_per100:'100 g', kcal_filter_unit_label:'Kalorien',
   steps_goal_label:'Schritteziel (bleibt bis zur Änderung)', steps_fb_less:'Heute hast du dein Schrittziel noch nicht erreicht — morgen klappt\'s! 🙂', steps_fb_reached:'Klasse, du hast dein Schrittziel erreicht! 💪', steps_fb_much_more:'Fantastisch, du bist weit über dein Ziel hinausgegangen — starke Leistung! 🎉', steps_kcal_hint:'Automatisch geschätzt anhand deines Gewichts — du kannst es überschreiben.',
   profile_title:'Profil & Einstellungen', bmi:'BMI', basic_data:'Basisdaten', recalc_btn:'Ziele neu berechnen',
@@ -2362,7 +2376,7 @@ en:{
   stats_title:'Statistics','7days':'7 days','30days':'30 days','90days':'90 days',
   calorie_trend:'Calorie trend', macro_ratio:'Macro distribution', weight_trend:'Weight trend', steps_trend:'Steps trend',
   exercise_title:'Exercise', burned_today:'Burned today', todays_entries:'Today\'s entries', section_calories:'Calorie intake',
-  steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time',
+  steps_section_title:'Steps (optional)', steps_count_label:'Steps today', steps_kcal_label:'Calories burned', recipe_preptime_label:'Preparation time', recipe_satiety_label:'Fullness level after eating (optional)', recipe_satiety_filter_label:'Fullness',
   kcal_per100_label:'kcal/100g', per_serving_label:'/ serving', kcal_mode_serving:'Serving', kcal_mode_per100:'100 g', kcal_filter_unit_label:'calories',
   steps_goal_label:'Step goal (carries over until changed)', steps_fb_less:'You haven\'t reached your step goal today — tomorrow\'s a new chance! 🙂', steps_fb_reached:'Great job, you hit your step goal! 💪', steps_fb_much_more:'Amazing, you went way beyond your goal — great effort! 🎉', steps_kcal_hint:'Automatically estimated from your weight — you can overwrite it.',
   profile_title:'Profile & Settings', bmi:'BMI', basic_data:'Basic data', recalc_btn:'Recalculate goals',
@@ -2457,7 +2471,7 @@ hu:{
   stats_title:'Statisztikák','7days':'7 nap','30days':'30 nap','90days':'90 nap',
   calorie_trend:'Kalóriatrend', macro_ratio:'Makrotápanyag-eloszlás', weight_trend:'Testsúly trend', steps_trend:'Lépésszám trend',
   exercise_title:'Sport & mozgás', burned_today:'Ma elégetett', todays_entries:'Mai bejegyzések', section_calories:'Kalóriabevitel',
-  steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő',
+  steps_section_title:'Lépésszám (opcionális)', steps_count_label:'Mai lépésszám', steps_kcal_label:'Elégetett kalória', recipe_preptime_label:'Elkészítési idő', recipe_satiety_label:'Jóllakottság mértéke evés után (opcionális)', recipe_satiety_filter_label:'Jóllakottság',
   kcal_per100_label:'kcal/100g', per_serving_label:'/ adag', kcal_mode_serving:'Adag', kcal_mode_per100:'100 g', kcal_filter_unit_label:'kalória',
   steps_goal_label:'Napi lépéscél (amíg nem változtatod, marad)', steps_fb_less:'Ma még nem érted el a lépéscélodat — holnap sikerülhet! 🙂', steps_fb_reached:'Szép munka, elérted a napi lépéscélodat! 💪', steps_fb_much_more:'Nagyszerű, jóval többet léptél a célodnál — remek teljesítmény! 🎉', steps_kcal_hint:'Automatikusan becsült érték a testsúlyod alapján — felülírható.',
   profile_title:'Profil & beállítások', bmi:'BMI', basic_data:'Alapadatok', recalc_btn:'Célok újraszámítása',
@@ -4657,13 +4671,25 @@ function populateRecipePrepTimeSelect(){
   sel.value = recipePrepTimeFilter || '';
 }
 document.getElementById('recipe-preptime-select').addEventListener('change', e=>{ recipePrepTimeFilter = e.target.value || null; renderRecipesScreen(); });
+// null = "Alle" (minden jóllakottság-szint); egyébként egy 1-5 szint (ld. r.satiety, a recept-
+// szerkesztő 5-gombos jóllakottság-választója). A felhasználó kérésére (2026-12-29).
+let recipeSatietyFilter = null;
+function populateRecipeSatietySelect(){
+  const sel = document.getElementById('recipe-satiety-select');
+  const icons = {1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'};
+  sel.innerHTML = `<option value="">${t('tab_all')}</option>` + [1,2,3,4,5].map(n=>`<option value="${n}">${icons[n]} ${escapeHtml(t('hunger_'+n))}</option>`).join('');
+  sel.value = recipeSatietyFilter || '';
+}
+document.getElementById('recipe-satiety-select').addEventListener('change', e=>{ recipeSatietyFilter = e.target.value ? parseInt(e.target.value) : null; renderRecipesScreen(); });
 let recipeSearchQuery = '';
 function renderRecipesScreen(){
   populateRecipeCatSelect();
   populateRecipePrepTimeSelect();
+  populateRecipeSatietySelect();
   const el = document.getElementById('recipe-list');
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(recipePrepTimeFilter!==null) list = list.filter(r=>r.prepTime===recipePrepTimeFilter);
+  if(recipeSatietyFilter!==null) list = list.filter(r=>r.satiety===recipeSatietyFilter);
   if(recipeSearchQuery){
     // A felhasználó kérésére: a szöveges keresés csak a névre és a hozzávalókra vonatkozik,
     // a címkék (tags) nem — az étkezés/kategória szerinti szűkítést a legördülő végzi.
@@ -4686,7 +4712,11 @@ function renderRecipesScreen(){
     const catNames = (r.categories||[]).map(cid=>DB.recipeCategories.find(c=>c.id===cid)).filter(Boolean).map(mealName);
     const catsInfo = catNames.length ? `<div class="rc-cats">${catNames.map(n=>`<span class="mb">${escapeHtml(n)}</span>`).join('')}</div>` : '';
     const prepTimePill = r.prepTime ? `<span class="pill">⏱ ${escapeHtml(tagName(r.prepTime))}</span>` : '';
-    const tagsInfo = (r.tags&&r.tags.length) || prepTimePill ? `<div class="rc-cats">${(r.tags||[]).map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}${prepTimePill}</div>` : '';
+    // A felhasználó kérésére (2026-12-29): ha van megadva jóllakottság-mérték a recepthez, egy
+    // kis emoji-pill mutatja a kártyán is, hogy a szűrő eredménye értelmezhető legyen.
+    const satietyIcons = {1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'};
+    const satietyPill = r.satiety ? `<span class="pill" title="${escapeHtml(t('hunger_'+r.satiety))}">${satietyIcons[r.satiety]}</span>` : '';
+    const tagsInfo = (r.tags&&r.tags.length) || prepTimePill || satietyPill ? `<div class="rc-cats">${(r.tags||[]).map(tag=>`<span class="pill">${escapeHtml(tagName(tag))}</span>`).join('')}${prepTimePill}${satietyPill}</div>` : '';
     card.innerHTML = `${thumb}<div class="rc-body"><div class="rc-name">${escapeHtml(localizedName(r.name))}</div><div class="rc-kcal">${fmtKcal(r.per100.kcal)}/100g · ${Math.round(r.totalMass)} g${servingInfo}</div>${catsInfo}${tagsInfo}</div>
       <div class="rc-actions"><span data-dup="${r.id}" style="cursor:pointer;" title="${t('duplicate_recipe')}">⧉</span><span data-edit="${r.id}" style="cursor:pointer;">✎</span></div>`;
     card.querySelector('.rc-body').addEventListener('click',()=>openRecipeModal(r.id));
@@ -4893,15 +4923,12 @@ const HOUSEHOLD = {
   'TL (Teelöffel)':5, 'EL (Esslöffel)':15, 'Tasse':240, 'Stück':null, 'Scheibe':30, 'Prise':0.5
 };
 let qtyCtx = null;
-let qtySelectedHunger = null;
 function openQtyModal(ctx){
   // Védelem: ctx.name néha {de,en,hu} objektum lehet (pl. beépített, többnyelvű saját termék,
   // mint a "Víz") — itt mindig egyszerű, a jelenlegi nyelvnek megfelelő szöveggé alakítjuk,
   // hogy a napló, a kedvencek és a mennyiség-megadó ablak biztosan szöveget kapjon, ne objektumot.
   ctx.name = localizedName(ctx.name);
   qtyCtx = ctx;
-  qtySelectedHunger = null;
-  document.querySelectorAll('.hunger-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('qty-foodname').textContent = ctx.name;
   const unitSel = document.getElementById('qty-unit'); unitSel.innerHTML='';
   ['g','ml','dl','l',...Object.keys(HOUSEHOLD)].forEach(u=>{ const o=document.createElement('option'); o.value=u; o.textContent=u; unitSel.appendChild(o); });
@@ -4996,11 +5023,6 @@ document.getElementById('qty-fav-toggle').addEventListener('click',()=>{
   toggleFav(qtyCtx.name, qtyCtx.per100, qtyCtx.unitHint);
   document.getElementById('qty-fav-toggle').textContent = isFav(qtyCtx.name) ? '★' : t('add_favorite');
 });
-document.querySelectorAll('.hunger-btn').forEach(b=>b.addEventListener('click',()=>{
-  const h = parseInt(b.dataset.h);
-  if(qtySelectedHunger===h){ qtySelectedHunger=null; } else { qtySelectedHunger=h; }
-  document.querySelectorAll('.hunger-btn').forEach(x=>x.classList.toggle('active', parseInt(x.dataset.h)===qtySelectedHunger));
-}));
 document.getElementById('qty-cancel').addEventListener('click',()=>closeModal('modal-qty'));
 document.getElementById('qty-confirm').addEventListener('click',()=>{
   const g = amountInGrams();
@@ -5020,7 +5042,7 @@ document.getElementById('qty-confirm').addEventListener('click',()=>{
   // A naplóban azt az értéket és mértékegységet mutatjuk, amit a felhasználó ténylegesen beírt
   // (pl. "2 dl"), nem a belső, grammra átszámolt értéket — a tápanyagszámítás továbbra is a
   // grammra átváltott mennyiséggel (amountG) történik.
-  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null, time: timeVal };
+  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', time: timeVal };
   if(planMode){
     if(!DB.mealPlan[date]) DB.mealPlan[date]=[];
     DB.mealPlan[date].push({...entry, eaten:false});
@@ -5130,6 +5152,18 @@ let editingRecipeCategories = new Set(); // kiválasztott DB.recipeCategories id
 let editingRecipeTypeTags = new Set();
 let editingRecipeOtherTags = [];
 let editingRecipePrepTime = null; // az elkészítési idő EGY kiválasztott értéke (vagy null), ld. PREP_TIME_TAGS
+// A felhasználó kérésére (2026-12-29): a recept jóllakottság-mértéke (1-5, vagy null, ha nincs
+// megadva) — ugyanaz az 5-gombos UI-minta, mint korábban a mennyiség-megadó ablak éhségérzet-
+// gombja volt, csak most a recepthez magához kötve, nem egy-egy naplózáshoz.
+let editingRecipeSatiety = null;
+function updateSatietyButtons(){
+  document.querySelectorAll('#rcp-satiety-row .hunger-btn').forEach(b=>b.classList.toggle('active', parseInt(b.dataset.h)===editingRecipeSatiety));
+}
+document.querySelectorAll('#rcp-satiety-row .hunger-btn').forEach(b=>b.addEventListener('click',()=>{
+  const h = parseInt(b.dataset.h);
+  editingRecipeSatiety = (editingRecipeSatiety===h) ? null : h;
+  updateSatietyButtons();
+}));
 let recipeIngRow = null; // the ingredient row waiting for a new custom product (created via the recipe modal) to land in it
 // A felhasználó kérésére (2026-12-25) a felső "nyers össztömeg" mező (rcp-totalmass) mostantól
 // MINDIG a hozzávalók összegével szinkronban van, kézi felülírás nincs — ezt a változót ezért
@@ -5246,7 +5280,8 @@ function duplicateRecipe(id){
     servingSize: r.servingSize || null,
     categories: [...(r.categories||[])],
     tags: [...(r.tags||[])],
-    prepTime: r.prepTime || null
+    prepTime: r.prepTime || null,
+    satiety: r.satiety || null
   };
   DB.recipes.push(copy);
   saveDB();
@@ -5275,6 +5310,7 @@ function openRecipeModal(id){
     editingRecipeTypeTags = new Set((r.tags||[]).filter(tag=>RECIPE_TYPE_TAGS.includes(tag)));
     editingRecipeOtherTags = (r.tags||[]).filter(tag=>!RECIPE_TYPE_TAGS.includes(tag));
     editingRecipePrepTime = r.prepTime || null;
+    editingRecipeSatiety = r.satiety || null;
   } else {
     document.getElementById('rcp-name').value='';
     document.getElementById('rcp-finalmass').value='';
@@ -5288,7 +5324,9 @@ function openRecipeModal(id){
     editingRecipeTypeTags = new Set();
     editingRecipeOtherTags = [];
     editingRecipePrepTime = null;
+    editingRecipeSatiety = null;
   }
+  updateSatietyButtons();
   renderRecipeCatSelect();
   renderRecipeTypeSelect();
   renderRecipePrepTimeSelect();
@@ -5600,7 +5638,7 @@ document.getElementById('rcp-save').addEventListener('click',()=>{
   const servingSize = parseFloat(document.getElementById('rcp-servingsize').value)||null;
   const portions = parseFloat(document.getElementById('rcp-portions').value)||null;
   const totalPieces = parseFloat(document.getElementById('rcp-totalpieces').value)||null;
-  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: [...editingRecipeOtherTags, ...Array.from(editingRecipeTypeTags)], prepTime: editingRecipePrepTime||null};
+  const recipe = {id: editingRecipeId||uid(), name, ingredients, totalMass:mass, per100:per100final, image: editingRecipeImage||null, servingSize, portions, totalPieces, categories: Array.from(editingRecipeCategories), tags: [...editingRecipeOtherTags, ...Array.from(editingRecipeTypeTags)], prepTime: editingRecipePrepTime||null, satiety: editingRecipeSatiety||null};
   if(editingRecipeId){
     const idx = DB.recipes.findIndex(r=>r.id===editingRecipeId);
     DB.recipes[idx] = recipe;
