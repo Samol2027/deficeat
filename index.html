@@ -767,9 +767,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
       <select id="qty-unit" style="flex:1;"></select>
     </div>
     <div id="qty-household-hint" class="help"></div>
-    <div class="grid2" style="margin-top:8px;">
+    <div class="grid3" style="margin-top:8px;">
       <div><label data-i18n="meal_category">Kategorie</label><select id="qty-meal"></select></div>
       <div><label data-i18n="date">Datum</label><input type="date" id="qty-date"></div>
+      <div><label data-i18n="time_label">Zeit</label><input type="time" id="qty-time"></div>
     </div>
     <div class="row" style="margin-top:10px;">
       <span class="linklike" id="qty-fav-toggle" data-i18n="add_favorite">☆ Favorit</span>
@@ -1568,7 +1569,7 @@ de:{
   manage_foods:'Eigene Produkte & Rezepte verwalten', new_custom_btn:'+ Neues eigenes Produkt / Rezept', new_product_btn:'+ Neues Produkt', new_recipe_btn:'+ Neues Rezept',
   bulk_import_title:'📥 Rezepte & Produkte importieren (Sammeldatei)', bulk_import_help:'Aus einer vorbereiteten Datei können neue Rezepte und eigene Produkte hinzugefügt werden — deine bestehenden Daten (Tagebuch, Profil, Gewicht usw.) bleiben unverändert, und bereits vorhandene Namen werden übersprungen.', bulk_import_btn:'📥 Datei auswählen', bulk_import_done:'{n} Rezept(e) und {m} Produkt(e) hinzugefügt', bulk_import_error:'Die Datei konnte nicht gelesen werden', auto_import_done:'📥 {n} Rezept(e) und {m} Produkt(e) automatisch hinzugefügt',
   nav_today:'Aktivität', nav_stats:'Statistik', nav_exercise:'Sport', nav_profile:'Profil',
-  add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum',
+  add_food:'Lebensmittel hinzufügen', meal_category:'Kategorie', date:'Datum', time_label:'Zeit',
   tab_all:'Alle', tab_frequent:'Häufig', tab_favorites:'Favoriten', tab_own:'Rezepte', tab_barcode:'Barcode',
   tab_photo:'📷 KI-Foto',
   photo_intro:'Fotografiere dein Gericht. Die KI schätzt Lebensmittel, Portionsgröße und Nährwerte — das ist eine grobe Schätzung (üblich ±20-40%), keine präzise Messung. Bitte danach Menge/Nährwerte bei Bedarf anpassen.',
@@ -1663,7 +1664,7 @@ en:{
   manage_foods:'Manage own products & recipes', new_custom_btn:'+ New custom food / recipe', new_product_btn:'+ New product', new_recipe_btn:'+ New recipe',
   bulk_import_title:'📥 Bulk import recipes & products', bulk_import_help:'Add new recipes and custom products from a prepared file — your existing data (diary, profile, weight etc.) stays untouched, and items whose name already exists are skipped.', bulk_import_btn:'📥 Choose file', bulk_import_done:'{n} recipe(s) and {m} product(s) added', bulk_import_error:'Could not read the file', auto_import_done:'📥 {n} recipe(s) and {m} product(s) added automatically',
   nav_today:'Activity', nav_stats:'Stats', nav_exercise:'Exercise', nav_profile:'Profile',
-  add_food:'Add food', meal_category:'Category', date:'Date',
+  add_food:'Add food', meal_category:'Category', date:'Date', time_label:'Time',
   tab_all:'All', tab_frequent:'Frequent', tab_favorites:'Favorites', tab_own:'Recipes', tab_barcode:'Barcode',
   tab_photo:'📷 AI photo',
   photo_intro:'Take a photo of your meal. The AI estimates the food, portion size and nutrition — this is a rough estimate (typically ±20-40%), not a precise measurement. Please adjust the amount/nutrition afterwards if needed.',
@@ -1758,7 +1759,7 @@ hu:{
   manage_foods:'Saját termékek & receptek kezelése', new_custom_btn:'+ Új saját termék / recept', new_product_btn:'+ Új termék', new_recipe_btn:'+ Új recept',
   bulk_import_title:'📥 Receptek & termékek tömeges importálása', bulk_import_help:'Egy előre elkészített fájlból új recepteket és saját termékeket adhatsz hozzá — ez nem törli és nem írja felül a meglévő adataidat (napló, profil, testsúly stb. változatlan marad), és a már meglévő nevű tételeket kihagyja.', bulk_import_btn:'📥 Fájl kiválasztása', bulk_import_done:'{n} recept és {m} termék hozzáadva', bulk_import_error:'A fájlt nem sikerült beolvasni', auto_import_done:'📥 {n} recept és {m} termék automatikusan hozzáadva',
   nav_today:'Aktivitás', nav_stats:'Statisztika', nav_exercise:'Sport', nav_profile:'Profil',
-  add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum',
+  add_food:'Étel hozzáadása', meal_category:'Kategória', date:'Dátum', time_label:'Idő',
   tab_all:'Összes', tab_frequent:'Gyakori', tab_favorites:'Kedvencek', tab_own:'Receptek', tab_barcode:'Vonalkód',
   tab_photo:'📷 AI-fotó',
   photo_intro:'Fotózd le az ételed. Az AI megbecsüli az ételt, az adagméretet és a tápértékeket — ez egy durva becslés (jellemzően ±20-40%), nem pontos mérés. Kérjük, utána szükség esetén igazítsd ki a mennyiséget/tápértékeket.',
@@ -2345,7 +2346,15 @@ function renderDashboard(){
   // meal cards
   const mc = document.getElementById('meal-cards'); mc.innerHTML='';
   DB.mealCategories.forEach(cat=>{
-    const entries = (DB.diary[viewDate]||[]).filter(e=>e.mealId===cat.id);
+    // A felhasználó kérésére (2026-12-29): ha egy bejegyzéshez meg van adva időpont, a kategórián
+    // belül időrend szerint jelenjenek meg — amelyiknél nincs megadva idő (pl. régebbi, e nélkül
+    // rögzített bejegyzés), az a lista végére kerül, hogy ne keveredjen a rendezett sorok közé.
+    const entries = (DB.diary[viewDate]||[]).filter(e=>e.mealId===cat.id).slice().sort((a,b)=>{
+      if(!a.time && !b.time) return 0;
+      if(!a.time) return 1;
+      if(!b.time) return -1;
+      return a.time.localeCompare(b.time);
+    });
     const kcalSum = entries.reduce((s,e)=>s+e.nutrition.kcal,0);
     const carbSum = entries.reduce((s,e)=>s+e.nutrition.carb,0);
     const fatSum = entries.reduce((s,e)=>s+e.nutrition.fat,0);
@@ -2359,7 +2368,8 @@ function renderDashboard(){
     else entries.forEach(e=>{
       const hungerIcon = e.hunger ? ({1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'}[e.hunger]||'') : '';
       const amtShown = (e.displayAmount!=null && e.displayUnit) ? `${e.displayAmount}${e.unitLabel||e.displayUnit}` : `${e.amountG}${e.unitLabel||'g'}`;
-      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${amtShown} ${hungerIcon}</div><div class="macro-badges"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
+      const timeShown = e.time ? `<span style="color:var(--muted);font-size:11px;">· ${e.time}</span>` : '';
+      html += `<div class="entry"><div><div class="ttl">${escapeHtml(e.name)}</div><div class="amt">${amtShown} ${timeShown} ${hungerIcon}</div><div class="macro-badges"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div></div><div style="display:flex;align-items:center;"><span class="kc">${fmtKcal(e.nutrition.kcal)}</span><button class="del" data-id="${e.id}" data-meal="${cat.id}">✕</button></div></div>`;
     });
     card.innerHTML = html;
     mc.appendChild(card);
@@ -2742,6 +2752,13 @@ document.getElementById('copy-confirm').addEventListener('click',()=>{
   saveDB(); closeModal('modal-copyday'); viewDate = to; renderDashboard(); toast(t('added'));
 });
 function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+// A felhasználó kérésére (2026-12-29): minden naplózott étkezéshez opcionálisan megadható a
+// pontos időpont (óra:perc) — naplózáskor alapértelmezetten a pillanatnyi időt ajánljuk fel,
+// ezt a segédfüggvényt használjuk erre, "HH:MM" formátumban.
+function nowHHMM(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
 
 /* ---------------- copy single meal (section 5 of the spec) ---------------- */
 let copyMealSourceId = null;
@@ -2923,7 +2940,10 @@ function togglePlanEaten(date, id){
   if(!it) return;
   if(!it.eaten){
     if(!DB.diary[date]) DB.diary[date]=[];
-    const entry = {id:uid(), mealId:it.mealId, name:it.name, amountG:it.amountG, displayAmount:it.displayAmount, displayUnit:it.displayUnit, unitLabel:it.unitLabel, nutrition:it.nutrition, source:it.source||'plan', hunger:null};
+    // A felhasználó kérésére (2026-12-29): amikor egy tervezett tételt kipipálunk (ténylegesen
+    // megeszi), a tényleges naplóba kerülő bejegyzés a kipipálás PILLANATNYI idejét kapja —
+    // ez a valós evési időpont, nem a tervezőben esetleg megadott, csak tervezett időpont.
+    const entry = {id:uid(), mealId:it.mealId, name:it.name, amountG:it.amountG, displayAmount:it.displayAmount, displayUnit:it.displayUnit, unitLabel:it.unitLabel, nutrition:it.nutrition, source:it.source||'plan', hunger:null, time:nowHHMM()};
     DB.diary[date].push(entry);
     it.eaten = true;
     it.diaryEntryId = entry.id;
@@ -3232,16 +3252,26 @@ function renderPlannerScreen(){
   // felhasználó a tervezett bevitel ÉS a tervezett sport együttes hatását a napi kcal-keretre.
   const planExerciseKcal = (DB.exercisePlan[dateStr]||[]).reduce((s,e)=>s+e.kcal,0) + (DB.exercise[dateStr]||[]).filter(e=>!linkedExIds.has(e.id)).reduce((s,e)=>s+e.kcal,0);
   DB.mealCategories.forEach(cat=>{
-    const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id);
-    const directItems = (DB.diary[dateStr]||[]).filter(e=>e.mealId===cat.id && !linkedDiaryIds.has(e.id));
+    // A felhasználó kérésére (2026-12-29): ha van megadva időpont egy terv-elemhez/tényleges
+    // bejegyzéshez, időrend szerint jelenjenek meg a kategórián belül (idő nélküli tételek a
+    // lista végére kerülnek, hogy ne keveredjenek a rendezett sorok közé).
+    const byTime = (a,b)=>{
+      if(!a.time && !b.time) return 0;
+      if(!a.time) return 1;
+      if(!b.time) return -1;
+      return a.time.localeCompare(b.time);
+    };
+    const items = (DB.mealPlan[dateStr]||[]).filter(it=>it.mealId===cat.id).slice().sort(byTime);
+    const directItems = (DB.diary[dateStr]||[]).filter(e=>e.mealId===cat.id && !linkedDiaryIds.has(e.id)).slice().sort(byTime);
     html += `<div class="plan-row"><div class="plan-row-head"><span>${mealName(cat)}</span><button class="add-mini" data-add-meal="${dateStr}|${cat.id}">+</button></div>`;
     if(items.length===0 && directItems.length===0) html += `<div class="empty" style="font-size:11.5px;">${t('planner_empty')}</div>`;
     items.forEach(it=>{
       dayTotal += it.nutrition.kcal;
       planTotals.kcal += it.nutrition.kcal; planTotals.prot += it.nutrition.prot; planTotals.fat += it.nutrition.fat; planTotals.carb += it.nutrition.carb;
+      const timeShown = it.time ? `<span style="color:var(--muted);font-size:11px;">${it.time} · </span>` : '';
       html += `<div class="plan-item" style="align-items:flex-start;">
         <div style="flex:1;min-width:0;">
-          <div class="plan-item-name">${escapeHtml(it.name)}</div>
+          <div class="plan-item-name">${timeShown}${escapeHtml(it.name)}</div>
           <div class="macro-badges" style="margin-top:2px;"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(it.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(it.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(it.nutrition.prot)}</span></div>
         </div>
         <span class="plan-item-kcal">${fmtKcal(it.nutrition.kcal)}</span>
@@ -3252,9 +3282,10 @@ function renderPlannerScreen(){
     directItems.forEach(e=>{
       dayTotal += e.nutrition.kcal;
       planTotals.kcal += e.nutrition.kcal; planTotals.prot += e.nutrition.prot; planTotals.fat += e.nutrition.fat; planTotals.carb += e.nutrition.carb;
+      const timeShown = e.time ? `<span style="color:var(--muted);font-size:11px;">${e.time} · </span>` : '';
       html += `<div class="plan-item" style="align-items:flex-start;">
         <div style="flex:1;min-width:0;">
-          <div class="plan-item-name">${escapeHtml(e.name)}</div>
+          <div class="plan-item-name">${timeShown}${escapeHtml(e.name)}</div>
           <div class="macro-badges" style="margin-top:2px;"><span class="mb" style="background:var(--carb)">${t('mb_carb')} ${Math.round(e.nutrition.carb)}</span><span class="mb" style="background:var(--fat)">${t('mb_fat')} ${Math.round(e.nutrition.fat)}</span><span class="mb" style="background:var(--prot)">${t('mb_prot')} ${Math.round(e.nutrition.prot)}</span></div>
         </div>
         <span class="plan-item-kcal">${fmtKcal(e.nutrition.kcal)}</span>
@@ -3921,6 +3952,11 @@ function openQtyModal(ctx){
   DB.mealCategories.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=mealName(c); sel.appendChild(o); });
   sel.value = searchTargetMeal;
   document.getElementById('qty-date').value = viewDate;
+  // A felhasználó kérésére (2026-12-29): naplózáskor (nem a Tervezőben) az időmező
+  // alapértelmezetten a pillanatnyi időt ajánlja fel, hiszen a legtöbb esetben valós időben
+  // történik a rögzítés — a Tervezőben viszont nincs ilyen alapérték, ott opcionális marad
+  // (üresen is hagyható, ha csak a kategória számít, nem egy konkrét óra).
+  document.getElementById('qty-time').value = planMode ? '' : nowHHMM();
   // A felhasználó kérésére (2026-12-26): egységesen a kattintás utáni állapottal — kitöltött
   // csillag (★) felirat nélkül, ha már kedvenc; kitöltetlen csillag + "Favorit" felirat, ha nem.
   document.getElementById('qty-fav-toggle').textContent = isFav(ctx.name) ? '★' : t('add_favorite');
@@ -3995,10 +4031,13 @@ document.getElementById('qty-confirm').addEventListener('click',()=>{
   const mealId = document.getElementById('qty-meal').value;
   const unit = document.getElementById('qty-unit').value;
   const rawAmount = parseFloat(document.getElementById('qty-amount').value)||0;
+  // A felhasználó kérésére (2026-12-29): opcionális időpont (óra:perc) minden bejegyzéshez —
+  // üresen hagyható, ha nem fontos, és a Tervezőben sincs kötelezően kitöltve.
+  const timeVal = document.getElementById('qty-time').value || null;
   // A naplóban azt az értéket és mértékegységet mutatjuk, amit a felhasználó ténylegesen beírt
   // (pl. "2 dl"), nem a belső, grammra átszámolt értéket — a tápanyagszámítás továbbra is a
   // grammra átváltott mennyiséggel (amountG) történik.
-  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null };
+  const entry = { id:uid(), mealId, name:qtyCtx.name, amountG: Math.round(g*10)/10, displayAmount: rawAmount, displayUnit: unit, unitLabel: (unit==='g'||unit==='ml'||unit==='dl'||unit==='l')?unit:` ${unit}`, nutrition, source:qtyCtx.source||'manual', hunger: qtySelectedHunger||null, time: timeVal };
   if(planMode){
     if(!DB.mealPlan[date]) DB.mealPlan[date]=[];
     DB.mealPlan[date].push({...entry, eaten:false});
