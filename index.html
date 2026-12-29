@@ -739,12 +739,14 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   </div>
 
   <nav class="bottom">
+    <!-- A felhasználó kérésére (2026-12-29): az Aktivitás fül előre került, a Tervező (és az
+         abból nyíló Bevásárlás) elé. -->
+    <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
     <!-- A felhasználó kérésére (2026-12-29): a bevásárlólista saját, önálló fül lett (korábban
          csak a Tervező fejlécének 🛒 ikonjáról lehetett elérni) — ott a vissza-gomb és a
          kezdőfejléc ikon azóta feleslegessé vált, de meghagyva, nem zavar. -->
     <button data-screen="shopping"><span class="ic">🛒</span><span data-i18n="nav_shopping">Einkaufen</span></button>
-    <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
     <button data-screen="motivation"><span class="ic">💪</span><span data-i18n="nav_motivation">Motivation</span></button>
     <button data-screen="profile"><span class="ic">👤</span><span data-i18n="nav_profile">Profil</span></button>
@@ -4132,11 +4134,20 @@ function renderShoppingScreen(){
     row.className = 'row';
     row.style.cssText = 'justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;';
     row.innerHTML = `<label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;${checked?'opacity:.5;text-decoration:line-through;':''}">
-        <input type="checkbox" ${checked?'checked':''} style="flex:none;">
+        <!-- A globális "input,select,textarea{width:100%}" szabály a pipálónégyzetre is
+             vonatkozna (ezért kell itt kifejezetten "width:auto" — enélkül a checkbox majdnem
+             az egész sort kitöltené, és a terméknév csak egy pár pixeles keskeny sávban férne
+             el, emiatt egymás alá törve, függőlegesen jelenne meg). -->
+        <input type="checkbox" ${checked?'checked':''} style="flex:none;width:auto;">
         <span style="overflow-wrap:anywhere;">${escapeHtml(label)}</span>
       </label>
-      <div style="display:flex;align-items:center;gap:8px;flex:none;">
-        ${qtyLabel!==null ? `<b>${qtyLabel}</b>` : ''}
+      <div style="display:flex;align-items:center;gap:8px;flex:none;max-width:42%;">
+        <!-- A felhasználó kérésére (2026-12-29): a raktáron-alapú feliratok (pl. "X g kell még,
+             Y g már megvan otthon") sokkal hosszabbak, mint a korábbi egyszerű "275 g" feliratok —
+             enélkül a max-width nélkül ez a mennyiség-doboz a teljes szélességéhez igazodna, és
+             szinte nulla helyet hagyna a terméknévnek (ami emiatt betűnként törve, függőlegesen
+             jelent volna meg). A max-width miatt most inkább ez a felirat törik több sorba. -->
+        ${qtyLabel!==null ? `<b style="text-align:right;overflow-wrap:break-word;">${qtyLabel}</b>` : ''}
         ${onDelete ? `<span class="del">✕</span>` : ''}
       </div>`;
     row.querySelector('input').addEventListener('change', ev=>onToggle(ev.target.checked, ev.target));
