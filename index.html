@@ -666,7 +666,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
   <div class="screen" id="screen-planner">
     <!-- A felhasználó kérésére (2026-12-29): bevásárlás gomb a Tervező fejlécében, ami a Tervező
          alapján automatikusan összeállított heti bevásárlólistára navigál. -->
-    <header class="topbar"><h1 data-i18n="planner_title">Wochenplaner</h1><div class="icon-btn" id="btn-goto-shopping" title="Einkaufsliste">🛒</div></header>
+    <header class="topbar"><h1 data-i18n="planner_title">Wochenplaner</h1></header>
     <div style="padding:0 16px;">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
         <button class="btn small secondary" id="planner-prev">‹</button>
@@ -685,7 +685,7 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
        a saját mennyiségükkel), + kézzel hozzáadható extra tételekkel. Saját hét-navigációval, hogy
        bármikor elő lehessen készíteni egy másik (pl. következő) hetet is, nem csak a mostanit. -->
   <div class="screen" id="screen-shopping">
-    <header class="topbar"><div class="icon-btn" id="btn-back-shopping">←</div><h1 data-i18n="shopping_title">Einkaufsliste</h1><div style="width:24px;"></div></header>
+    <header class="topbar"><h1 data-i18n="shopping_title">Einkaufsliste</h1></header>
     <div style="padding:0 16px;">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
         <button class="btn small secondary" id="shopping-prev">‹</button>
@@ -693,6 +693,13 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
         <button class="btn small secondary" id="shopping-next">›</button>
       </div>
       <div class="help" style="margin-bottom:10px;" data-i18n="shopping_hint">Automatisch aus dem Wochenplaner zusammengestellt.</div>
+      <!-- A felhasználó kérésére (2026-12-29): "Raktáron" szekció — a megmaradt alapanyagok
+           (ld. DB.pantry), amik a bevásárlólistán kipipáláskor, csomagolási méret alapján
+           automatikusan ide kerülnek. Csak akkor látszik, ha van benne valami. -->
+      <div id="pantry-section" style="display:none;margin-bottom:14px;">
+        <div class="section-title" data-i18n="pantry_title">Raktáron / Maradék alapanyagok</div>
+        <div id="pantry-list"></div>
+      </div>
       <div id="shopping-list"></div>
       <div class="section-title" data-i18n="shopping_manual_title">Weitere Artikel</div>
       <div class="row" style="gap:6px;margin-bottom:14px;">
@@ -733,6 +740,10 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
 
   <nav class="bottom">
     <button data-screen="planner"><span class="ic">📅</span><span data-i18n="nav_planner">Planer</span></button>
+    <!-- A felhasználó kérésére (2026-12-29): a bevásárlólista saját, önálló fül lett (korábban
+         csak a Tervező fejlécének 🛒 ikonjáról lehetett elérni) — ott a vissza-gomb és a
+         kezdőfejléc ikon azóta feleslegessé vált, de meghagyva, nem zavar. -->
+    <button data-screen="shopping"><span class="ic">🛒</span><span data-i18n="nav_shopping">Einkaufen</span></button>
     <button data-screen="dashboard" class="active"><span class="ic">🏠</span><span data-i18n="nav_today">Aktivität</span></button>
     <button data-screen="recipes"><span class="ic">🍲</span><span data-i18n="nav_recipes">Rezepte</span></button>
     <button data-screen="motivation"><span class="ic">💪</span><span data-i18n="nav_motivation">Motivation</span></button>
@@ -889,6 +900,11 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
          kalória-szűrőjének "Adag" módja (ld. kcalFilterPass/itemServingKcal) termékekre is
          vonatkozhasson, ne csak receptekre. Ha üresen marad, a szűrő 100 g-mal számol helyette. -->
     <label data-i18n="serving_size_optional">Portionsgröße (g, optional)</label><input type="number" id="prd-servingsize">
+    <!-- A felhasználó kérésére (2026-12-29): opcionális csomagolási méret (g) — a boltban
+         kapható kiszerelés mérete (pl. 250 g-os parmezán). Ez teszi lehetővé, hogy a
+         bevásárlólistán kipipáláskor az app kiszámolja, hány csomagot kell venni és mennyi
+         marad meg utána — a maradék a "Raktáron" listába kerül a következő hétre. -->
+    <label data-i18n="package_size_optional">Packungsgröße (g, optional)</label><input type="number" id="prd-packagesize">
     <label data-i18n="barcode_optional">Eigener Barcode (optional)</label><input type="text" id="prd-barcode">
     <label data-i18n="tags">Ernährungs-Tags</label>
     <div>
@@ -1306,6 +1322,12 @@ function defaultData(){
     // ld. buildShoppingItems()), hogy a lista újraszámolásakor (pl. ha módosítasz a Tervezőn) a
     // már bepipált tételek állapota megmaradjon, amíg a kulcsuk (név+mértékegység) nem változik.
     shoppingLists: {},
+    // A felhasználó kérésére (2026-12-29): raktáron lévő, megmaradt alapanyagok — pl. ha egy
+    // recepthez csak 50 g parmezán kell, de a boltban csak 250 g-os kiszerelés kapható, a
+    // bevásárlás után megmaradó 200 g ide kerül, és a KÖVETKEZŐ heti bevásárlólista automatikusan
+    // levonja belőle a szükséges mennyiséget. Kulcs: a termék neve (ékezet-/kis-nagybetű-
+    // érzéketlen, ld. normText()), érték: gramm (csak súly alapú termékekre, ld. buildShoppingItems).
+    pantry: {},
     exercisePlan: {},     // date -> [ {id,name,met,durationMin,kcal,done} ] — a Heti tervező tervezett mozgása
     taskPlan: {},         // date -> [ {id,text,time,done,categoryId} ] — a Heti tervező szabad szöveges, nem ismétlődő teendői, kalória nélkül
     taskCategories: [     // a teendők színes kategóriái (szabadon átnevezhető/törölhető/bővíthető)
@@ -2351,7 +2373,7 @@ de:{
   per100g_hint:'Nährwerte je 100 g / 100 ml:', barcode_optional:'Eigener Barcode (optional)', tags:'Ernährungs-Tags',
   new_recipe_title:'Rezept', recipe_name:'Rezeptname', ingredients:'Zutaten', add_ingredient:'+ Zutat hinzufügen',
   total_mass:'Rohgewicht der Zutaten (g)', total_mass_final:'Gesamtgewicht fertiges Gericht (g)', soup_hint:'Bei Suppen gut umrühren, bevor du portionierst, damit Brühe und Einlage in jeder Portion gleichmäßig verteilt sind — so stimmt der Kaloriengehalt für jede Portion.', add_exercise:'Sport hinzufügen', exercise_type:'Art',
-  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)', pieces_unit:'Stück', serving_size_optional:'Portionsgröße (g, optional)', serving_unit:'Portion',
+  portion_count:'Portionen', total_pieces:'Wie viele Stück insgesamt?', pieces_per_serving:'Stück pro Portion', serving_size:'1 Portion (g)', serving_size_hint:'Wie viel Gramm ist eine Portion? Kannst du jederzeit ändern.', per_serving_hint:'≈ {kcal} kcal pro Portion ({g} g)', pieces_unit:'Stück', serving_size_optional:'Portionsgröße (g, optional)', serving_unit:'Portion', package_size_optional:'Packungsgröße (g, optional)',
   section_nutrition_overview:'Nährwertübersicht', totals_label:'Insgesamt', per100_label:'Pro 100 g', section_weight_portions:'Gewicht & Portionen', mass_label:'Gewicht',
   custom_name:'Eigene Bezeichnung', met_value:'MET-Wert', duration_min:'Dauer (Minuten)',
   auto_calc_calories:'Automatisch berechnete Kalorien', manual_override:'Oder manuell Kalorien eingeben', ex_manual_type:'Sonstiges (nur manuelle Kalorien)',
@@ -2370,7 +2392,7 @@ de:{
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten', recipe_type_label:'Art des Gerichts', select_placeholder:'Auswählen…',
-  nav_planner:'Planer', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt', planner_macro_title:'Geplante Kalorien- & Sportübersicht', planner_intake_row:'📋 Geplante Kalorienaufnahme', planner_sport_row:'🔥 Geplant verbrannt (Sport)', shopping_title:'Einkaufsliste', shopping_hint:'Automatisch aus dem Wochenplaner zusammengestellt — Zutaten der geplanten Rezepte (anteilig zur geplanten Menge) sowie einzeln geplante Lebensmittel.', shopping_manual_title:'Weitere Artikel', shopping_empty:'Für diese Woche ist noch nichts geplant.',
+  nav_planner:'Planer', nav_shopping:'Einkaufen', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt', planner_macro_title:'Geplante Kalorien- & Sportübersicht', planner_intake_row:'📋 Geplante Kalorienaufnahme', planner_sport_row:'🔥 Geplant verbrannt (Sport)', shopping_title:'Einkaufsliste', shopping_hint:'Automatisch aus dem Wochenplaner zusammengestellt — Zutaten der geplanten Rezepte (anteilig zur geplanten Menge) sowie einzeln geplante Lebensmittel.', shopping_manual_title:'Weitere Artikel', shopping_empty:'Für diese Woche ist noch nichts geplant.', pantry_title:'Vorrat / Reste', pantry_covered_full:'✓ bereits vorhanden ({qty} g)', pantry_covered_partial:'{need} g zu kaufen ({have} g bereits vorhanden)', pantry_buy_prompt:'Erhältlich in {pkg}-g-Packungen. Wie viele Packungen hast du gekauft? (empfohlen: {n}, benötigt: {qty} g)', pantry_resolved_toast:'Bereits vorhanden — kein Einkauf nötig.', pantry_leftover_toast:'{qty} g {name} in den Vorrat gelegt.', pantry_edit_prompt:'Neue Menge (g):', pantry_clear_confirm:'Diesen Vorratseintrag löschen?',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   copy_plan_day:'Tag kopieren', copy_plan_title:'Tagesplan kopieren', copy_plan_from:'Von', copy_plan_to_days:'Auf welche Tage?', task_more_options:'+ Kategorie, Wiederholung...',
@@ -2446,7 +2468,7 @@ en:{
   per100g_hint:'Nutrition per 100 g / 100 ml:', barcode_optional:'Custom barcode (optional)', tags:'Diet tags',
   new_recipe_title:'Recipe', recipe_name:'Recipe name', ingredients:'Ingredients', add_ingredient:'+ Add ingredient',
   total_mass:'Raw ingredient weight (g)', total_mass_final:'Total weight of finished dish (g)', soup_hint:'For soups, stir well before portioning so the broth and the solid ingredients are evenly distributed in every portion — that way each portion\'s calories come out right.', add_exercise:'Add exercise', exercise_type:'Type',
-  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)', pieces_unit:'piece(s)', serving_size_optional:'Serving size (g, optional)', serving_unit:'serving',
+  portion_count:'Servings', total_pieces:'How many pieces in total?', pieces_per_serving:'Pieces per serving', serving_size:'1 serving (g)', serving_size_hint:'How many grams is one serving? You can change this any time.', per_serving_hint:'≈ {kcal} kcal per serving ({g} g)', pieces_unit:'piece(s)', serving_size_optional:'Serving size (g, optional)', serving_unit:'serving', package_size_optional:'Package size (g, optional)',
   section_nutrition_overview:'Nutrition overview', totals_label:'Total', per100_label:'Per 100 g', section_weight_portions:'Weight & servings', mass_label:'Weight',
   custom_name:'Custom name', met_value:'MET value', duration_min:'Duration (minutes)',
   auto_calc_calories:'Auto-calculated calories', manual_override:'Or enter calories manually', ex_manual_type:'Other (manual calories only)',
@@ -2465,7 +2487,7 @@ en:{
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients', recipe_type_label:'Type of dish', select_placeholder:'Select…',
-  nav_planner:'Planner', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity', planner_macro_title:'Planned calorie & exercise overview', planner_intake_row:'📋 Planned calorie intake', planner_sport_row:'🔥 Planned burned (exercise)', shopping_title:'Shopping list', shopping_hint:'Automatically built from the weekly planner — ingredients of planned recipes (scaled to the planned amount) plus individually planned foods.', shopping_manual_title:'Other items', shopping_empty:'Nothing planned for this week yet.',
+  nav_planner:'Planner', nav_shopping:'Shopping', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity', planner_macro_title:'Planned calorie & exercise overview', planner_intake_row:'📋 Planned calorie intake', planner_sport_row:'🔥 Planned burned (exercise)', shopping_title:'Shopping list', shopping_hint:'Automatically built from the weekly planner — ingredients of planned recipes (scaled to the planned amount) plus individually planned foods.', shopping_manual_title:'Other items', shopping_empty:'Nothing planned for this week yet.', pantry_title:'Pantry / Leftovers', pantry_covered_full:'✓ already have ({qty} g)', pantry_covered_partial:'{need} g to buy ({have} g already have)', pantry_buy_prompt:'Sold in {pkg} g packages. How many packages did you buy? (suggested: {n}, needed: {qty} g)', pantry_resolved_toast:'Already covered — no need to buy.', pantry_leftover_toast:'{qty} g {name} added to your pantry.', pantry_edit_prompt:'New amount (g):', pantry_clear_confirm:'Remove this pantry item?',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   copy_plan_day:'Copy day', copy_plan_title:'Copy day plan', copy_plan_from:'From', copy_plan_to_days:'To which days?', task_more_options:'+ Category, repeat...',
@@ -2541,7 +2563,7 @@ hu:{
   per100g_hint:'Tápérték 100 g / 100 ml-re:', barcode_optional:'Saját vonalkód (opcionális)', tags:'Étrendi címkék',
   new_recipe_title:'Recept', recipe_name:'Recept neve', ingredients:'Hozzávalók', add_ingredient:'+ Hozzávaló hozzáadása',
   total_mass:'Nyers étel súlya (g)', total_mass_final:'Kész étel össztömege (g)', soup_hint:'Levesnél jól keverd el, mielőtt adagolod, hogy a lé és a levesbetét egyenlő arányban legyen minden porcióban — így minden adag kalóriatartalma helyesen jön ki.', add_exercise:'Sport hozzáadása', exercise_type:'Típus',
-  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)', pieces_unit:'darab', serving_size_optional:'Adagméret (g, opcionális)', serving_unit:'adag',
+  portion_count:'Hány adag', total_pieces:'Hány darab', pieces_per_serving:'Hány darab', serving_size:'1 adag (g)', serving_size_hint:'Hány gramm egy adag ebből az ételből? Bármikor módosíthatod, ha máskor más arányokkal főzöl.', per_serving_hint:'≈ {kcal} kcal / adag ({g} g)', pieces_unit:'darab', serving_size_optional:'Adagméret (g, opcionális)', serving_unit:'adag', package_size_optional:'Csomagolás mérete (g, opcionális)',
   section_nutrition_overview:'Tápérték-áttekintés', totals_label:'Összesen', per100_label:'100 g-ra vetítve', section_weight_portions:'Súly és adagok', mass_label:'Tömeg',
   custom_name:'Saját megnevezés', met_value:'MET-érték', duration_min:'Időtartam (perc)',
   auto_calc_calories:'Automatikusan számított kalória', manual_override:'Vagy add meg kézzel a kalóriát', ex_manual_type:'Egyéb (csak kézi kalória)',
@@ -2560,7 +2582,7 @@ hu:{
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók', recipe_type_label:'Milyen fajta étel?', select_placeholder:'Válassz…',
-  nav_planner:'Tervező', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva', planner_macro_title:'Tervezett kalória- és sportáttekintés', planner_intake_row:'📋 Tervezett bevitt kalória', planner_sport_row:'🔥 Tervezett elégetett kalória (sport)', shopping_title:'Bevásárlólista', shopping_hint:'A heti tervező alapján automatikusan összeállítva — a betervezett receptek hozzávalói (a tervezett mennyiséghez arányosítva), illetve az önállóan betervezett ételek.', shopping_manual_title:'További tételek', shopping_empty:'Erre a hétre még nincs semmi betervezve.',
+  nav_planner:'Tervező', nav_shopping:'Bevásárlás', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva', planner_macro_title:'Tervezett kalória- és sportáttekintés', planner_intake_row:'📋 Tervezett bevitt kalória', planner_sport_row:'🔥 Tervezett elégetett kalória (sport)', shopping_title:'Bevásárlólista', shopping_hint:'A heti tervező alapján automatikusan összeállítva — a betervezett receptek hozzávalói (a tervezett mennyiséghez arányosítva), illetve az önállóan betervezett ételek.', shopping_manual_title:'További tételek', shopping_empty:'Erre a hétre még nincs semmi betervezve.', pantry_title:'Raktáron / Maradék alapanyagok', pantry_covered_full:'✓ megvan otthon ({qty} g)', pantry_covered_partial:'{need} g kell még ({have} g már megvan otthon)', pantry_buy_prompt:'Ez {pkg} g-os kiszerelésben kapható. Hány csomagot vettél? (javasolt: {n}, szükséges: {qty} g)', pantry_resolved_toast:'Megvan otthon — nem kellett vásárolnod.', pantry_leftover_toast:'{qty} g {name} került a Raktáron listába.', pantry_edit_prompt:'Új mennyiség (g):', pantry_clear_confirm:'Törlöd ezt a raktár-tételt?',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   copy_plan_day:'Nap másolása', copy_plan_title:'Napi terv másolása', copy_plan_from:'Honnan', copy_plan_to_days:'Mely napokra?', task_more_options:'+ Kategória, ismétlődés...',
@@ -3938,8 +3960,6 @@ document.getElementById('planner-next').addEventListener('click',()=>{
    Mellette kézzel hozzáadható extra tételek (manual) is tárolódnak, hetenként.
    ========================================================================= */
 let shoppingWeekStart = mondayOf(new Date());
-document.getElementById('btn-goto-shopping').addEventListener('click',()=>showScreen('shopping'));
-document.getElementById('btn-back-shopping').addEventListener('click',()=>showScreen('planner'));
 document.getElementById('shopping-prev').addEventListener('click',()=>{
   shoppingWeekStart.setDate(shoppingWeekStart.getDate()-7);
   renderShoppingScreen();
@@ -4000,7 +4020,100 @@ function buildShoppingItems(){
       }
     });
   }
-  return Object.keys(agg).map(key=>({key, ...agg[key]}));
+  // A felhasználó kérésére (2026-12-29): csak a GRAMMBAN mért tételeknél nézzük meg, van-e
+  // belőlük raktáron (a "Raktáron" lista, ld. DB.pantry, csak grammos csomagolt termékeket
+  // kezel — ez fedi a kért esetet, pl. 250 g-os parmezán). "covered" = amennyit a raktárból
+  // le tudunk fedezni, "stillNeeded" = amennyit emiatt még be kell szerezni.
+  return Object.keys(agg).map(key=>{
+    const it = {key, ...agg[key]};
+    if(it.unit==='g'){
+      const stock = DB.pantry[normText(it.name)] || 0;
+      it.pantryStock = stock;
+      it.covered = Math.min(stock, it.qty);
+      it.stillNeeded = Math.max(0, it.qty - it.covered);
+    } else {
+      it.pantryStock = 0; it.covered = 0; it.stillNeeded = it.qty;
+    }
+    return it;
+  });
+}
+// Megkeresi azt a saját terméket, aminek a neve megegyezik a hozzávaló/étel nevével — ez alapján
+// tudjuk, van-e hozzá megadva csomagolási méret (ld. #prd-packagesize), ami lehetővé teszi a
+// "hány csomagot vettél" automatikus javaslatot. OFF-termékekre és recepteknél kódolt, nem saját
+// termékre hivatkozó hozzávalókra ez nem talál semmit — ilyenkor nincs csomag-javaslat.
+function findOwnProductByName(name){
+  const n = normText(name);
+  return DB.customFoods.find(f=>normText(localizedName(f.name))===n);
+}
+function renderPantrySection(){
+  const wrap = document.getElementById('pantry-section');
+  const el = document.getElementById('pantry-list');
+  const entries = Object.keys(DB.pantry).filter(k=>DB.pantry[k]>0.5).map(k=>({key:k, qty:DB.pantry[k]}));
+  if(entries.length===0){ wrap.style.display='none'; return; }
+  wrap.style.display='';
+  const coll = nameCollator();
+  entries.sort((a,b)=>coll.compare(a.key,b.key));
+  el.innerHTML='';
+  entries.forEach(e=>{
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.cssText = 'justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:8px;cursor:pointer;';
+    row.innerHTML = `<span style="flex:1;min-width:0;overflow-wrap:anywhere;">${escapeHtml(e.key)}</span><b>${fmtShoppingQty(e.qty)} g</b><span class="del">✕</span>`;
+    row.querySelector('span').addEventListener('click',()=>{
+      const val = prompt(t('pantry_edit_prompt'), String(Math.round(e.qty)));
+      if(val===null) return;
+      const n = parseFloat(val.replace(',','.'));
+      if(!isNaN(n) && n>0.5) DB.pantry[e.key] = n; else delete DB.pantry[e.key];
+      saveDB(); renderPantrySection(); renderShoppingScreen();
+    });
+    row.querySelector('.del').addEventListener('click',(ev)=>{
+      ev.stopPropagation();
+      if(!confirm(t('pantry_clear_confirm'))) return;
+      delete DB.pantry[e.key];
+      saveDB(); renderPantrySection(); renderShoppingScreen();
+    });
+    el.appendChild(row);
+  });
+}
+// A felhasználó kérésére (2026-12-29): amikor a bevásárlólistán kipipálunk egy grammban mért
+// tételt, aminek még van beszerzendő része (stillNeeded>0), és ismerjük a csomagolási méretét
+// (ld. a saját termék #prd-packagesize mezőjét), felajánljuk a szükséges mennyiséghez felfelé
+// kerekített csomagszámot — ezt a felhasználó megerősítheti vagy módosíthatja, ha mást vásárolt.
+// A ténylegesen megvett mennyiség és a felhasznált mennyiség közötti különbség a Raktáron
+// listába kerül, hogy a következő heti bevásárlólista már levonja belőle a szükségletet.
+function handlePantryCheckoff(it){
+  if(it.unit!=='g'){
+    return true; // nem grammos tétel — nincs raktár-logika, egyszerűen kipipáljuk
+  }
+  if(it.stillNeeded<=0.5){
+    // Teljesen megvan otthon — nem kell vásárolni, csak a raktárból levonjuk a felhasznált részt.
+    const stock = DB.pantry[normText(it.name)]||0;
+    const left = stock - it.covered;
+    if(left>0.5) DB.pantry[normText(it.name)] = left; else delete DB.pantry[normText(it.name)];
+    toast(t('pantry_resolved_toast'));
+    return true;
+  }
+  const product = findOwnProductByName(it.name);
+  if(product && product.packageSize){
+    const suggested = Math.ceil(it.stillNeeded / product.packageSize);
+    const promptText = t('pantry_buy_prompt').replace('{pkg}', product.packageSize).replace('{n}', suggested).replace('{qty}', fmtShoppingQty(it.stillNeeded));
+    const input = prompt(promptText, String(suggested));
+    if(input===null) return false; // meggondolta magát — ne pipáljuk ki
+    const packages = Math.max(0, parseInt(input)||0);
+    const bought = packages*product.packageSize;
+    const leftover = bought - it.stillNeeded;
+    if(leftover>0.5){
+      DB.pantry[normText(it.name)] = leftover;
+      toast(t('pantry_leftover_toast').replace('{qty}', fmtShoppingQty(leftover)).replace('{name}', it.name));
+    } else {
+      delete DB.pantry[normText(it.name)];
+    }
+    return true;
+  }
+  // Nincs hozzá ismert saját termék/csomagolási méret — egyszerű kipipálás, a korábbi raktári
+  // mennyiség (ha volt) teljes egészében felhasználásra kerül, nem keletkezik új maradék.
+  if(it.covered>0.5) delete DB.pantry[normText(it.name)];
+  return true;
 }
 function renderShoppingScreen(){
   document.getElementById('shopping-week-label').textContent = t('planner_week_number').replace('{n}', isoWeekNumber(shoppingWeekStart));
@@ -4008,6 +4121,7 @@ function renderShoppingScreen(){
   const items = buildShoppingItems();
   const coll = nameCollator();
   items.sort((a,b)=>coll.compare(a.name, b.name));
+  renderPantrySection();
   const el = document.getElementById('shopping-list');
   el.innerHTML = '';
   if(items.length===0 && state.manual.length===0){
@@ -4025,13 +4139,33 @@ function renderShoppingScreen(){
         ${qtyLabel!==null ? `<b>${qtyLabel}</b>` : ''}
         ${onDelete ? `<span class="del">✕</span>` : ''}
       </div>`;
-    row.querySelector('input').addEventListener('change', ev=>onToggle(ev.target.checked));
+    row.querySelector('input').addEventListener('change', ev=>onToggle(ev.target.checked, ev.target));
     if(onDelete) row.querySelector('.del').addEventListener('click', onDelete);
     return row;
   };
   items.forEach(it=>{
     const checked = !!state.checked[it.key];
-    el.appendChild(mkRow(it.name, `${fmtShoppingQty(it.qty)} ${escapeHtml(it.unit)}`, checked, (on)=>{
+    // A felhasználó kérésére (2026-12-29): a raktár-alapú felirat ("megvan otthon" / "ennyit
+    // kell még venni") csak MÍG NINCS kipipálva a tétel látszik — kipipálás után a raktári
+    // készlet már a kipipáláskor ténylegesen felhasznált/vásárolt mennyiség szerint módosult,
+    // így egy újraszámolás tévesen "megint kell venni"-t mutathatna, holott a tétel el van intézve.
+    let qtyLabel;
+    if(!checked && it.unit==='g' && it.pantryStock>0.5){
+      qtyLabel = it.stillNeeded<=0.5
+        ? t('pantry_covered_full').replace('{qty}', fmtShoppingQty(it.covered))
+        : t('pantry_covered_partial').replace('{need}', fmtShoppingQty(it.stillNeeded)).replace('{have}', fmtShoppingQty(it.covered));
+    } else {
+      qtyLabel = `${fmtShoppingQty(it.qty)} ${escapeHtml(it.unit)}`;
+    }
+    el.appendChild(mkRow(it.name, qtyLabel, checked, (on, checkboxEl)=>{
+      if(on){
+        const ok = handlePantryCheckoff(it);
+        if(!ok){ checkboxEl.checked = false; return; } // meggondolta magát a csomag-kérdésnél
+      } else if(it.unit==='g' && it.stillNeeded<=0.5 && it.covered>0.5){
+        // Visszavonás: ha korábban "megvan otthon"-ként lett kipipálva, tegyük vissza a raktárba.
+        const key = normText(it.name);
+        DB.pantry[key] = (DB.pantry[key]||0) + it.covered;
+      }
       state.checked[it.key] = on;
       saveDB();
       renderShoppingScreen();
@@ -5250,10 +5384,11 @@ function openProductModal(id){
     document.getElementById('prd-sugar').value=f.per100.sugar||'';
     document.getElementById('prd-salt').value=f.per100.salt||'';
     document.getElementById('prd-servingsize').value=f.servingSize||'';
+    document.getElementById('prd-packagesize').value=f.packageSize||'';
     document.getElementById('prd-barcode').value=f.barcode||'';
     (f.tags||[]).forEach(tag=>{ const c=[...document.querySelectorAll('.prd-tag')].find(x=>x.value===tag); if(c) c.checked=true; });
   } else {
-    ['prd-name','prd-brand','prd-kcal','prd-prot','prd-fat','prd-carb','prd-fiber','prd-sugar','prd-salt','prd-servingsize','prd-barcode'].forEach(id2=>document.getElementById(id2).value='');
+    ['prd-name','prd-brand','prd-kcal','prd-prot','prd-fat','prd-carb','prd-fiber','prd-sugar','prd-salt','prd-servingsize','prd-packagesize','prd-barcode'].forEach(id2=>document.getElementById(id2).value='');
   }
   document.getElementById('prd-delete').style.display = id ? '' : 'none';
   openModal('modal-product');
@@ -5287,11 +5422,12 @@ document.getElementById('prd-save').addEventListener('click',()=>{
   const tags = [...document.querySelectorAll('.prd-tag:checked')].map(c=>c.value);
   const barcode = document.getElementById('prd-barcode').value.trim();
   const servingSize = parseFloat(document.getElementById('prd-servingsize').value)||null;
+  const packageSize = parseFloat(document.getElementById('prd-packagesize').value)||null;
   if(editingProductId){
     const f = DB.customFoods.find(x=>x.id===editingProductId);
-    Object.assign(f, {name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize});
+    Object.assign(f, {name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize, packageSize});
   } else {
-    DB.customFoods.push({id:uid(), name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize});
+    DB.customFoods.push({id:uid(), name, brand:document.getElementById('prd-brand').value.trim(), per100, tags, barcode, servingSize, packageSize});
   }
   saveDB();
   closeModal('modal-product');
