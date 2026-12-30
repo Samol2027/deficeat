@@ -4289,11 +4289,13 @@ document.getElementById('shopping-manual-add').addEventListener('click', addManu
 document.getElementById('shopping-manual-input').addEventListener('keydown', ev=>{
   if(ev.key==='Enter'){ ev.preventDefault(); addManualShoppingItem(); }
 });
-// A felhasználó kérésére (2026-12-29): a bevásárlólista megosztása (pl. WhatsApp, Messenger) —
-// egyszerű szöveges listát állítunk össze a MÉG BESZERZENDŐ tételekből (amiket se "otthon van",
-// se "kosárba tettem" pipával nem jelölt be, és amiknek a raktárkészlet alapján van még mit
-// vásárolni belőlük), hogy a megosztott szöveg ténylegesen azt mutassa, amit még be kell
-// szerezni, ne azt is, ami már el van intézve.
+// A felhasználó kérésére (2026-12-29, finomítva 2026-12-30): a bevásárlólista megosztása (pl.
+// WhatsApp, Messenger) — egy csekklista-kinézetű szöveges listát állítunk össze a MÉG
+// BESZERZENDŐ tételekből (amiket se "otthon van", se "kosárba tettem" pipával nem jelölt be, és
+// amiknek a raktárkészlet alapján van még mit vásárolni belőlük), hogy a megosztott szöveg
+// ténylegesen azt mutassa, amit még be kell szerezni, ne azt is, ami már el van intézve. Minden
+// sor elején egy ☐ (üres pipadoboz) karakter áll, hogy a címzett is csekklistaként lássa és ki
+// tudja pipálgatni a saját üzenetküldőjében (ez csak vizuális jel, nem szinkronizálódik vissza ide).
 function buildShoppingShareText(){
   const state = getShoppingWeekState();
   const items = buildShoppingItems();
@@ -4304,11 +4306,11 @@ function buildShoppingShareText(){
     if(state.home[it.key] || state.checked[it.key]) return; // már elintézve
     if(it.unit==='g' && it.pantryStock>0.5 && it.stillNeeded<=0.5) return; // raktárról teljesen fedezve, nincs mit vásárolni
     const qty = (it.unit==='g' && it.stillNeeded < it.qty - 0.5) ? it.stillNeeded : it.qty;
-    lines.push(`- ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
+    lines.push(`☐ ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
   });
   state.manual.forEach(m=>{
     if(m.home || m.checked) return;
-    lines.push(`- ${m.name}`);
+    lines.push(`☐ ${m.name}`);
   });
   const weekLabel = t('planner_week_number').replace('{n}', isoWeekNumber(shoppingWeekStart));
   const header = `🛒 ${t('shopping_title')} – ${weekLabel}`;
