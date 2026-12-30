@@ -646,15 +646,9 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
           <select id="recipe-preptime-select" style="width:100%;"></select>
         </div>
       </div>
-      <!-- A felhasználó kérésére (2026-12-29): harmadik, FÜGGETLEN szűrő a recept jóllakottság-
-           mértéke szerint (r.satiety, ld. a recept-szerkesztő 5-gombos jóllakottság-választóját) —
-           a másik két szűrővel és a szöveges kereséssel együtt, "ÉS" kapcsolattal szűkít. -->
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <div style="flex:1;">
-          <label class="help" style="display:block;margin:0 0 2px 2px;" data-i18n="recipe_satiety_filter_label">Sättigung</label>
-          <select id="recipe-satiety-select" style="width:100%;"></select>
-        </div>
-      </div>
+      <!-- A recept jóllakottság-szűrő (2026-12-29-én bevezetve) a felhasználó kérésére 2026-12-30-án
+           eltávolítva — a jóllakottság-ÉRTÉKELÉS maga (a recept-szerkesztő 5-gombos választója és a
+           kártyán megjelenő emoji-pill) megmarad, csak a külön szűrő-legördülő került ki innen. -->
       <div id="recipe-list"></div>
       <div class="row" style="margin:10px 2px 16px;">
         <span class="linklike" id="btn-manage-recipe-cats" data-i18n="manage_recipe_cats">🏷 Rezeptkategorien verwalten</span>
@@ -4289,15 +4283,15 @@ document.getElementById('shopping-manual-add').addEventListener('click', addManu
 document.getElementById('shopping-manual-input').addEventListener('keydown', ev=>{
   if(ev.key==='Enter'){ ev.preventDefault(); addManualShoppingItem(); }
 });
-// A felhasználó kérésére (2026-12-29, finomítva 2026-12-30): a bevásárlólista megosztása (pl.
-// WhatsApp, Messenger) — egy csekklista-kinézetű szöveges listát állítunk össze a MÉG
-// BESZERZENDŐ tételekből (amiket se "otthon van", se "kosárba tettem" pipával nem jelölt be, és
-// amiknek a raktárkészlet alapján van még mit vásárolni belőlük), hogy a megosztott szöveg
-// ténylegesen azt mutassa, amit még be kell szerezni, ne azt is, ami már el van intézve. Minden
-// sor elején egy "[ ]" jelölés áll, hogy a címzett is csekklistaként lássa (ez csak vizuális jel,
-// nem szinkronizálódik vissza ide). Fontos: szándékosan sima "[ ]" szöveg, NEM Unicode pipadoboz-
-// karakter (☐), mert az sok telefonon/betűkészleten üres négyzetként vagy kérdőjelként jelenik
-// meg — ez derült ki a 2026-12-30-i teszt után, amikor a ☐ karakter nem látszott rendesen.
+// A felhasználó kérésére (2026-12-29): a bevásárlólista megosztása (pl. WhatsApp, Messenger) —
+// egyszerű szöveges listát állítunk össze a MÉG BESZERZENDŐ tételekből (amiket se "otthon van",
+// se "kosárba tettem" pipával nem jelölt be, és amiknek a raktárkészlet alapján van még mit
+// vásárolni belőlük), hogy a megosztott szöveg ténylegesen azt mutassa, amit még be kell
+// szerezni, ne azt is, ami már el van intézve.
+// 2026-12-30: kipróbáltunk csekklista-kinézetű jelölést (előbb "☐" Unicode-karakterrel, majd
+// "[ ]" szöveggel) minden sor elején, de a megosztott szöveg (sima szöveg WhatsApp/Messenger
+// üzenetben) ettől még nem lett ténylegesen kipipálható — a felhasználó kérésére ezért
+// visszaálltunk az egyszerű, jelölés nélküli listás formátumra.
 function buildShoppingShareText(){
   const state = getShoppingWeekState();
   const items = buildShoppingItems();
@@ -4308,11 +4302,11 @@ function buildShoppingShareText(){
     if(state.home[it.key] || state.checked[it.key]) return; // már elintézve
     if(it.unit==='g' && it.pantryStock>0.5 && it.stillNeeded<=0.5) return; // raktárról teljesen fedezve, nincs mit vásárolni
     const qty = (it.unit==='g' && it.stillNeeded < it.qty - 0.5) ? it.stillNeeded : it.qty;
-    lines.push(`[ ] ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
+    lines.push(`- ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
   });
   state.manual.forEach(m=>{
     if(m.home || m.checked) return;
-    lines.push(`[ ] ${m.name}`);
+    lines.push(`- ${m.name}`);
   });
   const weekLabel = t('planner_week_number').replace('{n}', isoWeekNumber(shoppingWeekStart));
   const header = `🛒 ${t('shopping_title')} – ${weekLabel}`;
@@ -5204,25 +5198,17 @@ function populateRecipePrepTimeSelect(){
   sel.value = recipePrepTimeFilter || '';
 }
 document.getElementById('recipe-preptime-select').addEventListener('change', e=>{ recipePrepTimeFilter = e.target.value || null; renderRecipesScreen(); });
-// null = "Alle" (minden jóllakottság-szint); egyébként egy 1-5 szint (ld. r.satiety, a recept-
-// szerkesztő 5-gombos jóllakottság-választója). A felhasználó kérésére (2026-12-29).
-let recipeSatietyFilter = null;
-function populateRecipeSatietySelect(){
-  const sel = document.getElementById('recipe-satiety-select');
-  const icons = {1:'😣',2:'🙁',3:'😐',4:'🙂',5:'😊'};
-  sel.innerHTML = `<option value="">${t('tab_all')}</option>` + [1,2,3,4,5].map(n=>`<option value="${n}">${icons[n]} ${escapeHtml(t('hunger_'+n))}</option>`).join('');
-  sel.value = recipeSatietyFilter || '';
-}
-document.getElementById('recipe-satiety-select').addEventListener('change', e=>{ recipeSatietyFilter = e.target.value ? parseInt(e.target.value) : null; renderRecipesScreen(); });
+// A jóllakottság-szűrő (recipeSatietyFilter, recipe-satiety-select) a felhasználó kérésére
+// 2026-12-30-án eltávolítva (bevezetve: 2026-12-29) — nem bizonyult hasznosnak a gyakorlatban.
+// A recept-szintű jóllakottság-ÉRTÉKELÉS (r.satiety) és annak megjelenítése (emoji-pill a
+// kártyán) VÁLTOZATLANUL megmaradt, csak a külön szűrő tűnt el.
 let recipeSearchQuery = '';
 function renderRecipesScreen(){
   populateRecipeCatSelect();
   populateRecipePrepTimeSelect();
-  populateRecipeSatietySelect();
   const el = document.getElementById('recipe-list');
   let list = recipeCategoryFilter===null ? DB.recipes : DB.recipes.filter(r=>(r.categories||[]).includes(recipeCategoryFilter));
   if(recipePrepTimeFilter!==null) list = list.filter(r=>r.prepTime===recipePrepTimeFilter);
-  if(recipeSatietyFilter!==null) list = list.filter(r=>r.satiety===recipeSatietyFilter);
   if(recipeSearchQuery){
     // A felhasználó kérésére: a szöveges keresés csak a névre és a hozzávalókra vonatkozik,
     // a címkék (tags) nem — az étkezés/kategória szerinti szűkítést a legördülő végzi.
