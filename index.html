@@ -4294,8 +4294,10 @@ document.getElementById('shopping-manual-input').addEventListener('keydown', ev=
 // BESZERZENDŐ tételekből (amiket se "otthon van", se "kosárba tettem" pipával nem jelölt be, és
 // amiknek a raktárkészlet alapján van még mit vásárolni belőlük), hogy a megosztott szöveg
 // ténylegesen azt mutassa, amit még be kell szerezni, ne azt is, ami már el van intézve. Minden
-// sor elején egy ☐ (üres pipadoboz) karakter áll, hogy a címzett is csekklistaként lássa és ki
-// tudja pipálgatni a saját üzenetküldőjében (ez csak vizuális jel, nem szinkronizálódik vissza ide).
+// sor elején egy "[ ]" jelölés áll, hogy a címzett is csekklistaként lássa (ez csak vizuális jel,
+// nem szinkronizálódik vissza ide). Fontos: szándékosan sima "[ ]" szöveg, NEM Unicode pipadoboz-
+// karakter (☐), mert az sok telefonon/betűkészleten üres négyzetként vagy kérdőjelként jelenik
+// meg — ez derült ki a 2026-12-30-i teszt után, amikor a ☐ karakter nem látszott rendesen.
 function buildShoppingShareText(){
   const state = getShoppingWeekState();
   const items = buildShoppingItems();
@@ -4306,11 +4308,11 @@ function buildShoppingShareText(){
     if(state.home[it.key] || state.checked[it.key]) return; // már elintézve
     if(it.unit==='g' && it.pantryStock>0.5 && it.stillNeeded<=0.5) return; // raktárról teljesen fedezve, nincs mit vásárolni
     const qty = (it.unit==='g' && it.stillNeeded < it.qty - 0.5) ? it.stillNeeded : it.qty;
-    lines.push(`☐ ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
+    lines.push(`[ ] ${it.name}: ${fmtShoppingQty(qty)} ${it.unit}`);
   });
   state.manual.forEach(m=>{
     if(m.home || m.checked) return;
-    lines.push(`☐ ${m.name}`);
+    lines.push(`[ ] ${m.name}`);
   });
   const weekLabel = t('planner_week_number').replace('{n}', isoWeekNumber(shoppingWeekStart));
   const header = `🛒 ${t('shopping_title')} – ${weekLabel}`;
