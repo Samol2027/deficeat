@@ -6586,6 +6586,10 @@ function renderProfileCustomList(){
   const el = document.getElementById('prof-custom-list');
   const all = [...DB.customFoods.map(f=>({type:'Produkt',data:f})), ...DB.recipes.map(r=>({type:'Rezept',data:r}))];
   if(all.length===0){ el.innerHTML = `<div class="empty">${t('own_empty')}</div>`; return; }
+  // A felhasználó kérésére (2026-12-31): a lista ABC-sorrendbe rendezve (a termékek és receptek
+  // vegyesen, a megjelenített, lokalizált név szerint) — korábban a hozzáadás sorrendjében jelent meg.
+  const profColl = nameCollator();
+  all.sort((a,b)=>profColl.compare(localizedName(a.data.name), localizedName(b.data.name)));
   // A felhasználó kérésére (2026-12-25): a ✕ gyors-törlés INNEN eltávolítva (könnyű volt véletlenül
   // mellékattintani) — a lista elemei továbbra is kattinthatók, megnyitják a szerkesztőjüket, a
   // törlés pedig onnan, a szerkesztő ablakból (prd-delete / rcp-delete gomb + megerősítő kérdés)
