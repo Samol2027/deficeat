@@ -1308,12 +1308,12 @@ function defaultData(){
       {id:'breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
       {id:'lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
       {id:'dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
-      {id:'snack', name:{de:'Snack',en:'Snack',hu:'10 órai'}}
+      {id:'snack', name:{de:'Snack',en:'Snack',hu:'Tízórai'}}
     ],
     customFoods: [],   // {id,name,brand,per100:{kcal,prot,fat,carb,fiber,sugar,salt},barcode,tags[],servingSize}
     recipeCategories: [
       {id:'rcat_breakfast', name:{de:'Frühstück',en:'Breakfast',hu:'Reggeli'}},
-      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'10 órai'}},
+      {id:'rcat_snack', name:{de:'Zwischenmahlzeit',en:'Snack',hu:'Tízórai'}},
       {id:'rcat_lunch', name:{de:'Mittagessen',en:'Lunch',hu:'Ebéd'}},
       {id:'rcat_dinner', name:{de:'Abendessen',en:'Dinner',hu:'Vacsora'}},
       {id:'rcat_sauce_dip', name:{de:'Soße / Dips / Dressing',en:'Sauce / Dips / Dressing',hu:'Szósz / Dips / Öntet'}},
@@ -1389,7 +1389,7 @@ DB.settings = Object.assign({}, defaultData().settings, DB.settings);
 // Accounts created before Hungarian was added only have {de,en} names for the 4 default
 // meal categories (stored as-is in localStorage, not deep-merged with defaultData()).
 // Patch in the missing Hungarian names so switching to Magyar translates them too.
-const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora', snack:'10 órai'};
+const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora', snack:'Tízórai'};
 (function patchDefaultCategoryNames(){
   let changed = false;
   DB.mealCategories.forEach(c=>{
@@ -1412,6 +1412,20 @@ const DEFAULT_CATEGORY_HU = {breakfast:'Reggeli', lunch:'Ebéd', dinner:'Vacsora
   if(mealSnack && mealSnack.name.hu==='Snack'){ mealSnack.name.hu = '10 órai'; changed = true; }
   const rcatSnack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
   if(rcatSnack && rcatSnack.name.hu && rcatSnack.name.hu!=='10 órai'){ rcatSnack.name.hu = '10 órai'; changed = true; }
+  if(changed) saveDB();
+})();
+// A felhasználó kérésére (2026-12-30): a "10 órai" (számjeggyel) helyett "Tízórai" (kiírva,
+// szövegesen) a kívánt magyar elnevezés. A fenti fixSnackNameV1 ezt már "lezárta" a '10 órai'
+// értékre a saját flagjével, ezért ez egy ÚJ, külön flaggel futó, feltétel nélküli javítás, ami a
+// már mentett '10 órai' értéket (akármelyik korábbi migrációból is származik) 'Tízórai'-ra cseréli.
+(function fixSnackNameV2(){
+  if(DB.snackNameFixedV2) return;
+  DB.snackNameFixedV2 = true;
+  let changed = false;
+  const mealSnack = DB.mealCategories.find(c=>c.id==='snack');
+  if(mealSnack && mealSnack.name.hu!=='Tízórai'){ mealSnack.name.hu = 'Tízórai'; changed = true; }
+  const rcatSnack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
+  if(rcatSnack && rcatSnack.name.hu!=='Tízórai'){ rcatSnack.name.hu = 'Tízórai'; changed = true; }
   if(changed) saveDB();
 })();
 // A csillagozásnak korábban KÉT, egymástól független változata volt: a saját termékeknél/OFF-
@@ -1604,9 +1618,10 @@ function mergeBulkImportData(data){
   ];
   toAdd.forEach(c=>{ if(!DB.recipeCategories.find(x=>x.id===c.id)) DB.recipeCategories.push(c); });
   // 3) A "10 órai" kategória magyar felirata pontosítva (a felhasználó kérésére, 2026-12-25:
-  // a korábbi "10 órai / Uzsonna" kettőzés helyett egyszerűen csak "10 órai").
+  // a korábbi "10 órai / Uzsonna" kettőzés helyett egyszerűen csak "Tízórai" — 2026-12-30:
+  // számjegy helyett kiírva, ld. fixSnackNameV2 fentebb, ami a már élesben lévő adatokat javítja).
   const snack = DB.recipeCategories.find(c=>c.id==='rcat_snack');
-  if(snack) snack.name.hu = '10 órai';
+  if(snack) snack.name.hu = 'Tízórai';
   // 4) Sorrend a felhasználó által megadott sorrendnek megfelelően (ismeretlen/egyéni kategóriák a végére kerülnek).
   const order = ['rcat_breakfast','rcat_snack','rcat_lunch','rcat_dinner',mergedId,'rcat_bakery','rcat_side','rcat_soup','rcat_onepot','rcat_meat','rcat_veg'];
   const orderOf = id => { const i = order.indexOf(id); return i===-1 ? 999 : i; };
