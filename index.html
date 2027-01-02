@@ -1091,6 +1091,35 @@ body.pre-onboard nav.bottom, body.pre-onboard .fab{display:none!important;}
     <button class="btn secondary" id="pantry-suggest-cancel" data-i18n="cancel_btn">Abbrechen</button>
   </div>
 </div>
+<!-- A felhasználó kérésére (2027-01-02): a korábbi natív window.prompt()-os "hány csomagot
+     vettél" kérdés sok Androidos, "Kezdőképernyőhöz adva" (telepített PWA) módban futó
+     böngészőben EGYÁLLTALÁN NEM JELENIK MEG (a prompt() hívás csendben, hibaüzenet nélkül
+     elnyelődik) — emiatt a felhasználó bepipálta a tételt, de a Raktáron listába semmi nem
+     került. Ezért ez a funkció mostantól egy normál, az app saját stílusában megjelenő
+     modal-ablakkal működik, ami minden eszközön garantáltan látható. -->
+<div class="modal-bg" id="modal-pantry-buy">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="pantry_buy_modal_title">Wie viele Packungen hast du gekauft?</h2>
+    <p id="pantry-buy-info" style="font-size:13px;color:var(--muted);margin:0 0 10px;"></p>
+    <label data-i18n="pantry_buy_modal_packages_label">Anzahl Packungen</label>
+    <input type="number" id="pantry-buy-packages-input" min="0" step="1" inputmode="numeric">
+    <button class="btn" id="pantry-buy-confirm-btn" data-i18n="add_btn">Hinzufügen</button>
+    <button class="btn secondary" id="pantry-buy-cancel-btn" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+<!-- Ugyanazon okból (ld. fent): a Raktáron lista mennyiség-szerkesztése is natív prompt()-ot
+     használt korábban — ugyanúgy modal-ablakra cserélve. -->
+<div class="modal-bg" id="modal-pantry-edit">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 data-i18n="pantry_edit_modal_title">Menge im Vorrat bearbeiten</h2>
+    <label data-i18n="pantry_edit_modal_label">Neue Menge (g)</label>
+    <input type="number" id="pantry-edit-amount-input" min="0" step="1" inputmode="numeric">
+    <button class="btn" id="pantry-edit-save-btn" data-i18n="save_btn">Speichern</button>
+    <button class="btn secondary" id="pantry-edit-cancel-btn" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
 
 <!-- ============ COPY PLANNED DAY MODAL (heti tervezéshez: egy nap tervét gyorsan rámásolni a hét más napjaira) ============ -->
 <div class="modal-bg" id="modal-copyplanday">
@@ -2434,7 +2463,7 @@ de:{
   nav_recipes:'Rezepte', recipes_title:'Rezepte', no_recipes:'Noch keine Rezepte. Tippe oben rechts auf + um eins zu erstellen.', manage_recipes_link:'🍲 Rezepte verwalten', recipe_photo:'Foto (optional)', remove_photo:'Foto entfernen',
   duplicate_recipe:'Rezept duplizieren', copy_suffix:' (Kopie)', recipe_duplicated:'Rezept dupliziert — du kannst die Kopie jetzt anpassen.',
   recipe_category_label:'Kategorien', manage_recipe_cats:'🏷 Rezeptkategorien verwalten', no_recipes_in_cat:'Keine Rezepte in dieser Kategorie.', search_field_all:'Alle', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Zutaten', recipe_type_label:'Art des Gerichts', select_placeholder:'Auswählen…',
-  nav_planner:'Planer', nav_shopping:'Einkaufen', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt', planner_macro_title:'Geplante Kalorien- & Sportübersicht', planner_intake_row:'📋 Geplante Kalorienaufnahme', planner_sport_row:'🔥 Geplant verbrannt (Sport)', shopping_title:'Einkaufsliste', shopping_hint:'Automatisch aus dem Wochenplaner zusammengestellt — Zutaten der geplanten Rezepte (anteilig zur geplanten Menge) sowie einzeln geplante Lebensmittel.', shopping_manual_title:'Weitere Artikel', shopping_empty:'Für diese Woche ist noch nichts geplant.', shopping_have_home:'Zuhause vorhanden (nicht einkaufen)', shopping_in_cart:'In den Einkaufswagen gelegt', shopping_legend:'🏠 = zuhause vorhanden · 🛒 = eingekauft', shopping_share_empty:'Nichts mehr zu kaufen – alles schon erledigt! 🎉', shopping_show_home_items:'🏠 {n} zuhause vorhanden – anzeigen', shopping_hide_home_items:'🏠 Zuhause vorhandene wieder ausblenden', pantry_title:'Vorrat / Reste', pantry_covered_full:'✓ bereits vorhanden ({qty} g)', pantry_covered_partial:'{need} g zu kaufen ({have} g bereits vorhanden)', pantry_buy_prompt:'Erhältlich in {pkg}-g-Packungen. Wie viele Packungen hast du gekauft? (empfohlen: {n}, benötigt: {qty} g)', pantry_resolved_toast:'Bereits vorhanden — kein Einkauf nötig.', pantry_leftover_toast:'{qty} g {name} in den Vorrat gelegt.', pantry_edit_prompt:'Neue Menge (g):', pantry_clear_confirm:'Diesen Vorratseintrag löschen?', pantry_suggest_title:'🧺 Vorschläge aus dem Vorrat', pantry_suggest_badge:'{have}/{total} Zutaten (zumindest teilweise) vorhanden', pantry_suggest_complete_badge:'✅ Alles vorhanden, nichts einkaufen!', pantry_suggest_add_title:'Wann möchtest du das zubereiten?', pantry_suggest_add_day:'Tag',
+  nav_planner:'Planer', nav_shopping:'Einkaufen', planner_title:'Wochenplaner', planner_empty:'Noch nichts geplant', planner_daytotal:'Geplant gesamt', planner_daily_goal:'Tagesziel', planner_week_number:'KW {n}', added_in_activity:'In Aktivität hinzugefügt', planner_macro_title:'Geplante Kalorien- & Sportübersicht', planner_intake_row:'📋 Geplante Kalorienaufnahme', planner_sport_row:'🔥 Geplant verbrannt (Sport)', shopping_title:'Einkaufsliste', shopping_hint:'Automatisch aus dem Wochenplaner zusammengestellt — Zutaten der geplanten Rezepte (anteilig zur geplanten Menge) sowie einzeln geplante Lebensmittel.', shopping_manual_title:'Weitere Artikel', shopping_empty:'Für diese Woche ist noch nichts geplant.', shopping_have_home:'Zuhause vorhanden (nicht einkaufen)', shopping_in_cart:'In den Einkaufswagen gelegt', shopping_legend:'🏠 = zuhause vorhanden · 🛒 = eingekauft', shopping_share_empty:'Nichts mehr zu kaufen – alles schon erledigt! 🎉', shopping_show_home_items:'🏠 {n} zuhause vorhanden – anzeigen', shopping_hide_home_items:'🏠 Zuhause vorhandene wieder ausblenden', pantry_title:'Vorrat / Reste', pantry_covered_full:'✓ bereits vorhanden ({qty} g)', pantry_covered_partial:'{need} g zu kaufen ({have} g bereits vorhanden)', pantry_buy_prompt:'Erhältlich in {pkg}-g-Packungen. Wie viele Packungen hast du gekauft? (empfohlen: {n}, benötigt: {qty} g)', pantry_resolved_toast:'Bereits vorhanden — kein Einkauf nötig.', pantry_leftover_toast:'{qty} g {name} in den Vorrat gelegt.', pantry_edit_prompt:'Neue Menge (g):', pantry_clear_confirm:'Diesen Vorratseintrag löschen?', pantry_suggest_title:'🧺 Vorschläge aus dem Vorrat', pantry_suggest_badge:'{have}/{total} Zutaten (zumindest teilweise) vorhanden', pantry_suggest_complete_badge:'✅ Alles vorhanden, nichts einkaufen!', pantry_suggest_add_title:'Wann möchtest du das zubereiten?', pantry_suggest_add_day:'Tag', pantry_buy_modal_title:'Wie viele Packungen hast du gekauft?', pantry_buy_modal_info:'Erhältlich in {pkg}-g-Packungen · benötigt: {qty} g', pantry_buy_modal_packages_label:'Anzahl Packungen', pantry_edit_modal_title:'Menge im Vorrat bearbeiten', pantry_edit_modal_label:'Neue Menge (g)',
   tasks_title:'Aufgaben', add_task:'Aufgabe hinzufügen', task_text:'Was?', task_time_optional:'Uhrzeit (optional)', task_text_missing:'Bitte etwas eintragen.', add_to_calendar:'Zum Kalender hinzufügen',
   task_category:'Kategorie', manage_task_cats:'🎨 Kategorien verwalten', new_task_cat:'Neue Kategorie', task_repeat_weekly:'Jede Woche wiederholen', done_btn:'Fertig', no_category:'Ohne Kategorie', delete_series_confirm:'Diese wiederkehrende Aufgabe wirklich ganz löschen (alle Wochen)?',
   copy_plan_day:'Tag kopieren', copy_plan_title:'Tagesplan kopieren', copy_plan_from:'Von', copy_plan_to_days:'Auf welche Tage?', task_more_options:'+ Kategorie, Wiederholung...',
@@ -2529,7 +2558,7 @@ en:{
   nav_recipes:'Recipes', recipes_title:'Recipes', no_recipes:'No recipes yet. Tap + at the top right to create one.', manage_recipes_link:'🍲 Manage recipes', recipe_photo:'Photo (optional)', remove_photo:'Remove photo',
   duplicate_recipe:'Duplicate recipe', copy_suffix:' (Copy)', recipe_duplicated:'Recipe duplicated — you can now edit the copy.',
   recipe_category_label:'Categories', manage_recipe_cats:'🏷 Manage recipe categories', no_recipes_in_cat:'No recipes in this category.', search_field_all:'All', search_field_name:'Name', search_field_tags:'Tags', search_field_ingredients:'Ingredients', recipe_type_label:'Type of dish', select_placeholder:'Select…',
-  nav_planner:'Planner', nav_shopping:'Shopping', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity', planner_macro_title:'Planned calorie & exercise overview', planner_intake_row:'📋 Planned calorie intake', planner_sport_row:'🔥 Planned burned (exercise)', shopping_title:'Shopping list', shopping_hint:'Automatically built from the weekly planner — ingredients of planned recipes (scaled to the planned amount) plus individually planned foods.', shopping_manual_title:'Other items', shopping_empty:'Nothing planned for this week yet.', shopping_have_home:'Already have at home (don\'t need to buy)', shopping_in_cart:'Put in the shopping cart', shopping_legend:'🏠 = have at home · 🛒 = bought', shopping_share_empty:'Nothing left to buy – all done! 🎉', shopping_show_home_items:'🏠 {n} already at home – show', shopping_hide_home_items:'🏠 Hide items already at home again', pantry_title:'Pantry / Leftovers', pantry_covered_full:'✓ already have ({qty} g)', pantry_covered_partial:'{need} g to buy ({have} g already have)', pantry_buy_prompt:'Sold in {pkg} g packages. How many packages did you buy? (suggested: {n}, needed: {qty} g)', pantry_resolved_toast:'Already covered — no need to buy.', pantry_leftover_toast:'{qty} g {name} added to your pantry.', pantry_edit_prompt:'New amount (g):', pantry_clear_confirm:'Remove this pantry item?', pantry_suggest_title:'🧺 Suggested from your pantry', pantry_suggest_badge:'{have}/{total} ingredients at least partly in stock', pantry_suggest_complete_badge:'✅ Everything on hand, nothing to buy!', pantry_suggest_add_title:'When do you want to make this?', pantry_suggest_add_day:'Day',
+  nav_planner:'Planner', nav_shopping:'Shopping', planner_title:'Weekly planner', planner_empty:'Nothing planned yet', planner_daytotal:'Planned total', planner_daily_goal:'Daily goal', planner_week_number:'Wk {n}', added_in_activity:'Added in Activity', planner_macro_title:'Planned calorie & exercise overview', planner_intake_row:'📋 Planned calorie intake', planner_sport_row:'🔥 Planned burned (exercise)', shopping_title:'Shopping list', shopping_hint:'Automatically built from the weekly planner — ingredients of planned recipes (scaled to the planned amount) plus individually planned foods.', shopping_manual_title:'Other items', shopping_empty:'Nothing planned for this week yet.', shopping_have_home:'Already have at home (don\'t need to buy)', shopping_in_cart:'Put in the shopping cart', shopping_legend:'🏠 = have at home · 🛒 = bought', shopping_share_empty:'Nothing left to buy – all done! 🎉', shopping_show_home_items:'🏠 {n} already at home – show', shopping_hide_home_items:'🏠 Hide items already at home again', pantry_title:'Pantry / Leftovers', pantry_covered_full:'✓ already have ({qty} g)', pantry_covered_partial:'{need} g to buy ({have} g already have)', pantry_buy_prompt:'Sold in {pkg} g packages. How many packages did you buy? (suggested: {n}, needed: {qty} g)', pantry_resolved_toast:'Already covered — no need to buy.', pantry_leftover_toast:'{qty} g {name} added to your pantry.', pantry_edit_prompt:'New amount (g):', pantry_clear_confirm:'Remove this pantry item?', pantry_suggest_title:'🧺 Suggested from your pantry', pantry_suggest_badge:'{have}/{total} ingredients at least partly in stock', pantry_suggest_complete_badge:'✅ Everything on hand, nothing to buy!', pantry_suggest_add_title:'When do you want to make this?', pantry_suggest_add_day:'Day', pantry_buy_modal_title:'How many packages did you buy?', pantry_buy_modal_info:'Sold in {pkg} g packages · needed: {qty} g', pantry_buy_modal_packages_label:'Number of packages', pantry_edit_modal_title:'Edit pantry amount', pantry_edit_modal_label:'New amount (g)',
   tasks_title:'Tasks', add_task:'Add task', task_text:'What?', task_time_optional:'Time (optional)', task_text_missing:'Please enter something.', add_to_calendar:'Add to calendar',
   task_category:'Category', manage_task_cats:'🎨 Manage categories', new_task_cat:'New category', task_repeat_weekly:'Repeat every week', done_btn:'Done', no_category:'No category', delete_series_confirm:'Really delete this recurring task completely (all weeks)?',
   copy_plan_day:'Copy day', copy_plan_title:'Copy day plan', copy_plan_from:'From', copy_plan_to_days:'To which days?', task_more_options:'+ Category, repeat...',
@@ -2624,7 +2653,7 @@ hu:{
   nav_recipes:'Receptek', recipes_title:'Receptek', no_recipes:'Még nincs recept. Koppints a jobb felső + gombra egy létrehozásához.', manage_recipes_link:'🍲 Receptek kezelése', recipe_photo:'Fotó (opcionális)', remove_photo:'Fotó eltávolítása',
   duplicate_recipe:'Recept duplikálása', copy_suffix:' (Másolat)', recipe_duplicated:'Recept duplikálva — a másolatot most módosíthatod.',
   recipe_category_label:'Kategóriák', manage_recipe_cats:'🏷 Receptkategóriák kezelése', no_recipes_in_cat:'Nincs recept ebben a kategóriában.', search_field_all:'Mind', search_field_name:'Név', search_field_tags:'Címkék', search_field_ingredients:'Hozzávalók', recipe_type_label:'Milyen fajta étel?', select_placeholder:'Válassz…',
-  nav_planner:'Tervező', nav_shopping:'Bevásárlás', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva', planner_macro_title:'Tervezett kalória- és sportáttekintés', planner_intake_row:'📋 Tervezett bevitt kalória', planner_sport_row:'🔥 Tervezett elégetett kalória (sport)', shopping_title:'Bevásárlólista', shopping_hint:'A heti tervező alapján automatikusan összeállítva — a betervezett receptek hozzávalói (a tervezett mennyiséghez arányosítva), illetve az önállóan betervezett ételek.', shopping_manual_title:'További tételek', shopping_empty:'Erre a hétre még nincs semmi betervezve.', shopping_have_home:'Otthon megvan (nem kell megvenni)', shopping_in_cart:'Bevásárlókosárba tettem', shopping_legend:'🏠 = otthon megvan · 🛒 = megvásárolva', shopping_share_empty:'Nincs már mit vásárolni – minden el van intézve! 🎉', shopping_show_home_items:'🏠 {n} otthon megvan – megmutatás', shopping_hide_home_items:'🏠 Otthon meglévők újra elrejtése', pantry_title:'Raktáron / Maradék alapanyagok', pantry_covered_full:'✓ megvan otthon ({qty} g)', pantry_covered_partial:'{need} g kell még ({have} g már megvan otthon)', pantry_buy_prompt:'Ez {pkg} g-os kiszerelésben kapható. Hány csomagot vettél? (javasolt: {n}, szükséges: {qty} g)', pantry_resolved_toast:'Megvan otthon — nem kellett vásárolnod.', pantry_leftover_toast:'{qty} g {name} került a Raktáron listába.', pantry_edit_prompt:'Új mennyiség (g):', pantry_clear_confirm:'Törlöd ezt a raktár-tételt?', pantry_suggest_title:'🧺 Raktáron alapján ajánlott', pantry_suggest_badge:'{have}/{total} hozzávalóból van (legalább valamennyi) otthon', pantry_suggest_complete_badge:'✅ Minden megvan, nem kell vásárolni!', pantry_suggest_add_title:'Mikor szeretnéd elkészíteni?', pantry_suggest_add_day:'Nap',
+  nav_planner:'Tervező', nav_shopping:'Bevásárlás', planner_title:'Heti tervező', planner_empty:'Még nincs tervezve semmi', planner_daytotal:'Tervezett összesen', planner_daily_goal:'Napi cél', planner_week_number:'{n}. hét', added_in_activity:'Az Aktivität fülön hozzáadva', planner_macro_title:'Tervezett kalória- és sportáttekintés', planner_intake_row:'📋 Tervezett bevitt kalória', planner_sport_row:'🔥 Tervezett elégetett kalória (sport)', shopping_title:'Bevásárlólista', shopping_hint:'A heti tervező alapján automatikusan összeállítva — a betervezett receptek hozzávalói (a tervezett mennyiséghez arányosítva), illetve az önállóan betervezett ételek.', shopping_manual_title:'További tételek', shopping_empty:'Erre a hétre még nincs semmi betervezve.', shopping_have_home:'Otthon megvan (nem kell megvenni)', shopping_in_cart:'Bevásárlókosárba tettem', shopping_legend:'🏠 = otthon megvan · 🛒 = megvásárolva', shopping_share_empty:'Nincs már mit vásárolni – minden el van intézve! 🎉', shopping_show_home_items:'🏠 {n} otthon megvan – megmutatás', shopping_hide_home_items:'🏠 Otthon meglévők újra elrejtése', pantry_title:'Raktáron / Maradék alapanyagok', pantry_covered_full:'✓ megvan otthon ({qty} g)', pantry_covered_partial:'{need} g kell még ({have} g már megvan otthon)', pantry_buy_prompt:'Ez {pkg} g-os kiszerelésben kapható. Hány csomagot vettél? (javasolt: {n}, szükséges: {qty} g)', pantry_resolved_toast:'Megvan otthon — nem kellett vásárolnod.', pantry_leftover_toast:'{qty} g {name} került a Raktáron listába.', pantry_edit_prompt:'Új mennyiség (g):', pantry_clear_confirm:'Törlöd ezt a raktár-tételt?', pantry_suggest_title:'🧺 Raktáron alapján ajánlott', pantry_suggest_badge:'{have}/{total} hozzávalóból van (legalább valamennyi) otthon', pantry_suggest_complete_badge:'✅ Minden megvan, nem kell vásárolni!', pantry_suggest_add_title:'Mikor szeretnéd elkészíteni?', pantry_suggest_add_day:'Nap', pantry_buy_modal_title:'Hány csomagot vettél?', pantry_buy_modal_info:'Ez {pkg} g-os kiszerelésben kapható · szükséges: {qty} g', pantry_buy_modal_packages_label:'Csomagok száma', pantry_edit_modal_title:'Raktáron lévő mennyiség szerkesztése', pantry_edit_modal_label:'Új mennyiség (g)',
   tasks_title:'Teendők', add_task:'Teendő hozzáadása', task_text:'Mi?', task_time_optional:'Időpont (opcionális)', task_text_missing:'Kérlek, írj be valamit.', add_to_calendar:'Hozzáadás a naptárhoz',
   task_category:'Kategória', manage_task_cats:'🎨 Kategóriák kezelése', new_task_cat:'Új kategória', task_repeat_weekly:'Ismétlődjön minden héten', done_btn:'Kész', no_category:'Nincs kategória', delete_series_confirm:'Biztosan törlöd ezt az ismétlődő teendőt teljesen (minden héten)?',
   copy_plan_day:'Nap másolása', copy_plan_title:'Napi terv másolása', copy_plan_from:'Honnan', copy_plan_to_days:'Mely napokra?', task_more_options:'+ Kategória, ismétlődés...',
@@ -4091,9 +4120,18 @@ function buildShoppingItems(){
 // tudjuk, van-e hozzá megadva csomagolási méret (ld. #prd-packagesize), ami lehetővé teszi a
 // "hány csomagot vettél" automatikus javaslatot. OFF-termékekre és recepteknél kódolt, nem saját
 // termékre hivatkozó hozzávalókra ez nem talál semmit — ilyenkor nincs csomag-javaslat.
+// 2027-01-02-i javítás: a Saját termékek létrehozásakor (prd-save) nincs duplikátum-ellenőrzés,
+// így könnyen létrejöhet KÉT, azonos nevű termék (pl. ha a felhasználó egy már meglévő terméket
+// "+ Saját termék"-kel próbál szerkeszteni szerkesztés helyett, és emiatt egy új, második
+// bejegyzés jön létre) — ha csak az elsőt (a régebbit, csomagméret nélkülit) találnánk meg, a
+// csomagszám-javaslat soha nem jelenne meg, holott a felhasználó a MÁSIK, azonos nevű terméknél
+// már beállította a csomagolási méretet. Ezért több azonos nevű találat esetén azt részesítjük
+// előnyben, amelyiknek VAN megadva csomagolási mérete.
 function findOwnProductByName(name){
   const n = normText(name);
-  return DB.customFoods.find(f=>normText(localizedName(f.name))===n);
+  const matches = DB.customFoods.filter(f=>normText(localizedName(f.name))===n);
+  if(matches.length===0) return undefined;
+  return matches.find(f=>f.packageSize) || matches[0];
 }
 function renderPantrySection(){
   const wrap = document.getElementById('pantry-section');
@@ -4110,11 +4148,7 @@ function renderPantrySection(){
     row.style.cssText = 'justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);gap:8px;cursor:pointer;';
     row.innerHTML = `<span style="flex:1;min-width:0;overflow-wrap:anywhere;">${escapeHtml(e.key)}</span><b>${fmtShoppingQty(e.qty)} g</b><span class="del">✕</span>`;
     row.querySelector('span').addEventListener('click',()=>{
-      const val = prompt(t('pantry_edit_prompt'), String(Math.round(e.qty)));
-      if(val===null) return;
-      const n = parseFloat(val.replace(',','.'));
-      if(!isNaN(n) && n>0.5) DB.pantry[e.key] = n; else delete DB.pantry[e.key];
-      saveDB(); renderPantrySection(); renderShoppingScreen();
+      openPantryEditModal(e.key, e.qty);
     });
     row.querySelector('.del').addEventListener('click',(ev)=>{
       ev.stopPropagation();
@@ -4125,6 +4159,28 @@ function renderPantrySection(){
     el.appendChild(row);
   });
 }
+// 2027-01-02: ld. a fenti megjegyzést a modal-pantry-edit HTML-nél — a korábbi natív prompt()
+// helyett app-on belüli modal-ablak kéri be az új mennyiséget, ami minden eszközön megbízhatóan
+// megjelenik.
+let pantryEditKey = null;
+function openPantryEditModal(key, qty){
+  pantryEditKey = key;
+  document.getElementById('pantry-edit-amount-input').value = Math.round(qty);
+  openModal('modal-pantry-edit');
+}
+document.getElementById('pantry-edit-cancel-btn').addEventListener('click',()=>{
+  pantryEditKey = null;
+  closeModal('modal-pantry-edit');
+});
+document.getElementById('pantry-edit-save-btn').addEventListener('click',()=>{
+  if(pantryEditKey===null) return;
+  const n = parseFloat(String(document.getElementById('pantry-edit-amount-input').value).replace(',','.'));
+  if(!isNaN(n) && n>0.5) DB.pantry[pantryEditKey] = n; else delete DB.pantry[pantryEditKey];
+  pantryEditKey = null;
+  saveDB();
+  closeModal('modal-pantry-edit');
+  renderPantrySection(); renderShoppingScreen();
+});
 // A felhasználó kérésére (2026-12-29): amikor a bevásárlólistán kipipálunk egy grammban mért
 // tételt, aminek még van beszerzendő része (stillNeeded>0), és ismerjük a csomagolási méretét
 // (ld. a saját termék #prd-packagesize mezőjét), felajánljuk a szükséges mennyiséghez felfelé
@@ -4145,26 +4201,51 @@ function handlePantryCheckoff(it){
   }
   const product = findOwnProductByName(it.name);
   if(product && product.packageSize){
-    const suggested = Math.ceil(it.stillNeeded / product.packageSize);
-    const promptText = t('pantry_buy_prompt').replace('{pkg}', product.packageSize).replace('{n}', suggested).replace('{qty}', fmtShoppingQty(it.stillNeeded));
-    const input = prompt(promptText, String(suggested));
-    if(input===null) return false; // meggondolta magát — ne pipáljuk ki
-    const packages = Math.max(0, parseInt(input)||0);
-    const bought = packages*product.packageSize;
-    const leftover = bought - it.stillNeeded;
-    if(leftover>0.5){
-      DB.pantry[normText(it.name)] = leftover;
-      toast(t('pantry_leftover_toast').replace('{qty}', fmtShoppingQty(leftover)).replace('{name}', it.name));
-    } else {
-      delete DB.pantry[normText(it.name)];
-    }
-    return true;
+    // 2027-01-02: itt korábban egy natív prompt() kérdezte meg a csomagszámot — ld. a fenti
+    // megjegyzést a modal-pantry-buy HTML-nél arról, miért nem volt ez megbízható. A kérdést
+    // most a openPantryBuyModal() teszi fel (app-on belüli modal-ablakkal), ami a kipipálást
+    // és a Raktáron-listát is csak a felhasználó megerősítése UTÁN, aszinkron módon végzi el —
+    // ezért itt még NEM pipáljuk ki a négyzetet (return false), a modal gondoskodik róla.
+    openPantryBuyModal(it, product);
+    return false;
   }
   // Nincs hozzá ismert saját termék/csomagolási méret — egyszerű kipipálás, a korábbi raktári
   // mennyiség (ha volt) teljes egészében felhasználásra kerül, nem keletkezik új maradék.
   if(it.covered>0.5) delete DB.pantry[normText(it.name)];
   return true;
 }
+let pantryBuyCtx = null;
+function openPantryBuyModal(it, product){
+  const suggested = Math.ceil(it.stillNeeded / product.packageSize);
+  pantryBuyCtx = {it, product};
+  document.getElementById('pantry-buy-info').textContent = t('pantry_buy_modal_info').replace('{pkg}', product.packageSize).replace('{qty}', fmtShoppingQty(it.stillNeeded));
+  document.getElementById('pantry-buy-packages-input').value = suggested;
+  openModal('modal-pantry-buy');
+}
+document.getElementById('pantry-buy-cancel-btn').addEventListener('click',()=>{
+  pantryBuyCtx = null;
+  closeModal('modal-pantry-buy');
+});
+document.getElementById('pantry-buy-confirm-btn').addEventListener('click',()=>{
+  if(!pantryBuyCtx) return;
+  const {it, product} = pantryBuyCtx;
+  const packages = Math.max(0, parseInt(document.getElementById('pantry-buy-packages-input').value)||0);
+  const bought = packages*product.packageSize;
+  const leftover = bought - it.stillNeeded;
+  if(leftover>0.5){
+    DB.pantry[normText(it.name)] = leftover;
+    toast(t('pantry_leftover_toast').replace('{qty}', fmtShoppingQty(leftover)).replace('{name}', it.name));
+  } else {
+    delete DB.pantry[normText(it.name)];
+  }
+  const state = getShoppingWeekState();
+  state.checked[it.key] = true;
+  state.home[it.key] = false;
+  pantryBuyCtx = null;
+  saveDB();
+  closeModal('modal-pantry-buy');
+  renderShoppingScreen();
+});
 function renderShoppingScreen(){
   document.getElementById('shopping-week-label').textContent = t('planner_week_number').replace('{n}', isoWeekNumber(shoppingWeekStart));
   const state = getShoppingWeekState();
